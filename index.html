@@ -15,110 +15,60 @@
 <main class="wrap">
   <section class="hero">
     <h1>أهلاً بيك 👋</h1>
-    <p>فصل مس أسماء · اختار اسمك واكتب رقمك السرّي</p>
+    <p>فصل مس أسماء · اكتب اسمك ورقمك السرّي</p>
   </section>
-  <div id="students" class="student-grid"></div>
-  <p id="note" class="center-note">لحظة بنجيب الأسماء…</p>
-</main>
-<footer><a href="teacher.html">دخول المدرس 🔑</a></footer>
-
-<div class="modal" id="pinModal" hidden>
-  <div class="modal-card">
-    <div class="who-avatar" id="pinAvatar">؟</div>
-    <h2 id="pinWho">—</h2>
-    <p class="sub">اكتب رقمك السرّي</p>
+  <section class="card login-card">
+    <div class="big">🔑</div>
+    <h2>دخول الطلاب</h2>
+    <p class="sub">اكتب اسمك زي ما المدرس قالك، ورقمك السرّي</p>
+    <label class="field" for="nameInput">اسمك</label>
+    <input class="input" id="nameInput" type="text" autocomplete="name" autocapitalize="words"
+           spellcheck="false" maxlength="60" placeholder="اسمك">
+    <label class="field" for="pinInput">رقمك السرّي</label>
     <input class="input pin" id="pinInput" type="tel" inputmode="numeric" autocomplete="off"
            maxlength="4" placeholder="••••" aria-label="الرقم السرّي">
-    <p class="err" id="pinErr"></p>
-    <div class="modal-actions">
-      <button class="btn ghost" id="pinCancel" type="button">إلغاء</button>
-      <button class="btn" id="pinGo" type="button">دخول</button>
-    </div>
-  </div>
-</div>
+    <p class="err" id="err"></p>
+    <button class="btn ink" id="goBtn" type="button" style="width:100%">دخول</button>
+  </section>
+</main>
+<footer><a href="teacher.html">دخول المدرس 🔑</a></footer>
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
 <script src="app.js"></script>
 <script>
 (function () {
-  var box = document.getElementById('students');
-  var note = document.getElementById('note');
-  var modal = document.getElementById('pinModal');
-  var pinInput = document.getElementById('pinInput');
-  var pinErr = document.getElementById('pinErr');
-  var pinGo = document.getElementById('pinGo');
-  var current = null;
-  var session = UI.session();
+  var nameEl = document.getElementById('nameInput');
+  var pinEl = document.getElementById('pinInput');
+  var errEl = document.getElementById('err');
+  var goBtn = document.getElementById('goBtn');
 
-  function openPin(st) {
-    current = st;
-    document.getElementById('pinWho').textContent = st.name;
-    var av = document.getElementById('pinAvatar');
-    av.textContent = UI.initial(st.name);
-    av.style.background = UI.avatarColor(st.name);
-    pinInput.value = '';
-    pinErr.textContent = '';
-    modal.hidden = false;
-    setTimeout(function () { pinInput.focus(); }, 60);
-  }
+  function cleanPin(v) { return (v || '').replace(/[^0-9]/g, '').slice(0, 4); }
 
-  function closePin() {
-    modal.hidden = true;
-    current = null;
-  }
-
-  function submitPin() {
-    if (!current) return;
-    var pin = (pinInput.value || '').replace(/[^0-9]/g, '');
-    if (pin.length < 4) { pinErr.textContent = 'الرقم ٤ أرقام'; return; }
-    pinErr.textContent = '';
-    pinGo.disabled = true;
-    SB.rpc('student_enter', { p_student: current.id, p_pin: pin }).then(function (res) {
+  function submit() {
+    var name = (nameEl.value || '').replace(/\s+/g, ' ').trim();
+    var pin = cleanPin(pinEl.value);
+    if (!name) { errEl.textContent = 'اكتب اسمك'; nameEl.focus(); return; }
+    if (pin.length < 4) { errEl.textContent = 'الرقم السرّي ٤ أرقام'; pinEl.focus(); return; }
+    errEl.textContent = '';
+    goBtn.disabled = true;
+    SB.rpc('student_enter_by_name', { p_name: name, p_pin: pin }).then(function (res) {
       UI.setSession({ studentId: res.student.id, name: res.student.name, token: res.token });
       location.href = 'student.html';
     }).catch(function (e) {
-      pinGo.disabled = false;
-      var m = e && e.message;
-      if (m === 'bad_pin') pinErr.textContent = 'الرقم غلط، جرّب تاني';
-      else if (m === 'locked_out') pinErr.textContent = 'جرّبت كتير. استنى ٥ دقايق وجرّب تاني.';
-      else pinErr.textContent = 'حصلت مشكلة، جرّب تاني';
-      pinInput.value = '';
-      pinInput.focus();
+      goBtn.disabled = false;
+      errEl.textContent = 'الاسم أو الرقم غلط. جرّب تاني.';
+      pinEl.value = '';
+      pinEl.focus();
       console.error(e);
     });
   }
 
-  pinGo.addEventListener('click', submitPin);
-  document.getElementById('pinCancel').addEventListener('click', closePin);
-  pinInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitPin(); });
-  pinInput.addEventListener('input', function () {
-    pinInput.value = pinInput.value.replace(/[^0-9]/g, '').slice(0, 4);
-  });
-  modal.addEventListener('click', function (e) { if (e.target === modal) closePin(); });
-
-  SB.rpc('app_students').then(function (list) {
-    note.textContent = '';
-    if (!list || !list.length) {
-      note.textContent = 'مفيش أسماء لسه. المدرس يضيف الطلاب من صفحة المدرس.';
-      return;
-    }
-    list.forEach(function (st) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'student-btn';
-      b.innerHTML =
-        '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
-        '<span class="who">' + UI.esc(st.name) +
-        (session && session.studentId === st.id ? '<small>آخر مرة فتحت من هنا</small>' : '') +
-        '</span>';
-      b.addEventListener('click', function () { openPin(st); });
-      box.appendChild(b);
-    });
-  }).catch(function (e) {
-    note.textContent = 'مش قادر أجيب الأسماء دلوقتي. جرّب تحدّث الصفحة.';
-    console.error(e);
-  });
+  goBtn.addEventListener('click', submit);
+  nameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pinEl.focus(); } });
+  pinEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  pinEl.addEventListener('input', function () { pinEl.value = cleanPin(pinEl.value); });
+  nameEl.focus();
 })();
 </script>
 </body>
