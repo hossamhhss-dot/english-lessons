@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>دروسي</title>
+<title>Mrs Asmaa — دروسي</title>
 <meta name="theme-color" content="#1E2A5A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
 <link rel="stylesheet" href="app.css">
@@ -47,6 +47,7 @@
 
     var lessons = window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
     var currentId = student.current_lesson || (lessons[0] && lessons[0].id);
+    var allowed = state.lessons || [];
 
     lessons.forEach(function (lesson) {
       var p = UI.progressOf(progress, lesson.id);
@@ -54,9 +55,10 @@
       var total = p ? (p.sections_total || 0) : 0;
       var isCurrent = lesson.id === currentId;
       var started = !!p;
+      var unlocked = (allowed || []).indexOf(lesson.id) >= 0;
 
       var card = document.createElement('article');
-      card.className = 'lesson-card' + (isCurrent ? ' current' : '');
+      card.className = 'lesson-card' + (isCurrent ? ' current' : '') + (unlocked ? '' : ' locked-lesson');
 
       var head = '<div class="lesson-head">' +
         '<span class="emoji">' + lesson.emoji + '</span>' +
@@ -64,7 +66,8 @@
         '<div class="ar">' + UI.esc(lesson.titleAr || '') + ' · درس ' + lesson.order + '</div></div>' +
         (started ? '<span class="chip stars">⭐ ' + (p.stars || 0) + '</span>' : '') +
         (started ? '<span class="chip ' + UI.homeworkClass(p.homework_state) + '">' + UI.homeworkLabel(p.homework_state) + '</span>' : '') +
-        (isCurrent ? '<span class="chip current">درسك الحالي</span>' : '') +
+        (isCurrent && unlocked ? '<span class="chip current">درسك الحالي</span>' : '') +
+        (unlocked ? '' : '<span class="chip locked">🔒 مقفول</span>') +
         '</div>';
 
       var barPct = total ? UI.pct(done, total) : 0;
@@ -74,8 +77,10 @@
         '</span><span>' + (started ? 'آخر مرة: ' + UI.fmtWhen(UI.lastActivity([p])) : '') + '</span></div>';
 
       var btnLabel = started ? 'كمّل من هنا' : 'ابدأ الدرس';
-      var btn = '<p style="margin:16px 0 0"><a class="btn ' + (isCurrent ? '' : 'teal') + '" href="lesson.html?lesson=' +
-        encodeURIComponent(lesson.id) + '">' + btnLabel + ' ←</a></p>';
+      var btn = unlocked
+        ? '<p style="margin:16px 0 0"><a class="btn ' + (isCurrent ? '' : 'teal') + '" href="lesson.html?lesson=' +
+          encodeURIComponent(lesson.id) + '">' + btnLabel + ' ←</a></p>'
+        : '<p class="locked-note">الدرس ده مقفول. كلّم المدرس عشان يفتحه.</p>';
 
       card.innerHTML = head + bar + meta + btn;
       main.appendChild(card);
