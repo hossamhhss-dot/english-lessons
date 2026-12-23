@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دروسي</title>
+<meta name="theme-color" content="#1E2A5A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot">📚</span> <span id="hello">دروسي</span></span>
+    <span class="spacer"></span>
+    <button class="link" id="switch" type="button">تغيير الاسم</button>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <p class="center-note" id="note">لحظة…</p>
+</main>
+<footer><a href="teacher.html">دخول المدرس 🔑</a></footer>
+
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script src="app.js"></script>
+<script src="lessons.js"></script>
+<script>
+(function () {
+  var session = UI.session();
+  if (!session || !session.token) { location.replace('index.html'); return; }
+
+  document.getElementById('switch').addEventListener('click', function () {
+    UI.clearSession();
+    location.href = 'index.html';
+  });
+
+  var main = document.getElementById('main');
+  var note = document.getElementById('note');
+
+  SB.rpc('student_state', { p_token: session.token }).then(function (state) {
+    var student = state.student;
+    var progress = state.progress || [];
+    UI.setSession({ studentId: student.id, name: student.name, token: session.token });
+    document.getElementById('hello').textContent = 'أهلاً ' + student.name + ' 👋';
+    note.remove();
+
+    var lessons = window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
+    var currentId = student.current_lesson || (lessons[0] && lessons[0].id);
+
+    lessons.forEach(function (lesson) {
+      var p = UI.progressOf(progress, lesson.id);
+      var done = UI.doneCount(p);
+      var total = p ? (p.sections_total || 0) : 0;
+      var isCurrent = lesson.id === currentId;
+      var started = !!p;
+
+      var card = document.createElement('article');
+      card.className = 'lesson-card' + (isCurrent ? ' current' : '');
+
+      var head = '<div class="lesson-head">' +
+        '<span class="emoji">' + lesson.emoji + '</span>' +
+        '<div class="grow"><h3>' + UI.esc(lesson.title) + '</h3>' +
+        '<div class="ar">' + UI.esc(lesson.titleAr || '') + ' · درس ' + lesson.order + '</div></div>' +
+        (started ? '<span class="chip stars">⭐ ' + (p.stars || 0) + '</span>' : '') +
+        (started ? '<span class="chip ' + UI.homeworkClass(p.homework_state) + '">' + UI.homeworkLabel(p.homework_state) + '</span>' : '') +
+        (isCurrent ? '<span class="chip current">درسك الحالي</span>' : '') +
+        '</div>';
+
+      var barPct = total ? UI.pct(done, total) : 0;
+      var bar = '<div class="bar' + (isCurrent ? ' sun' : '') + '"><i style="width:' + barPct + '%"></i></div>';
+      var meta = '<div class="barmeta"><span>' +
+        (started ? 'خلصت ' + done + ' من ' + (total || '?') + ' أقسام' : 'لسه ما بدأتش') +
+        '</span><span>' + (started ? 'آخر مرة: ' + UI.fmtWhen(UI.lastActivity([p])) : '') + '</span></div>';
+
+      var btnLabel = started ? 'كمّل من هنا' : 'ابدأ الدرس';
+      var btn = '<p style="margin:16px 0 0"><a class="btn ' + (isCurrent ? '' : 'teal') + '" href="lesson.html?lesson=' +
+        encodeURIComponent(lesson.id) + '">' + btnLabel + ' ←</a></p>';
+
+      card.innerHTML = head + bar + meta + btn;
+      main.appendChild(card);
+    });
+  }).catch(function (e) {
+    if (e && e.message === 'bad_token') {
+      UI.clearSession();
+      location.replace('index.html');
+      return;
+    }
+    note.textContent = 'مش قادر أجيب بياناتك دلوقتي. جرّب تحدّث الصفحة.';
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>

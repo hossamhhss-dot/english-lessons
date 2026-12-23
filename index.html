@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دروس الإنجليزي</title>
+<meta name="theme-color" content="#1E2A5A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap"><span class="brand"><span class="dot">📚</span> دروس الإنجليزي</span></div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>أهلاً بيك 👋</h1>
+    <p>اختار اسمك عشان تكمّل درسك</p>
+  </section>
+  <div id="students" class="student-grid"></div>
+  <p id="note" class="center-note">لحظة بنجيب الأسماء…</p>
+</main>
+<footer><a href="teacher.html">دخول المدرس 🔑</a></footer>
+
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('students');
+  var note = document.getElementById('note');
+  var session = UI.session();
+
+  function enter(st, btn) {
+    btn.disabled = true;
+    var cached = UI.session();
+    if (cached && cached.studentId === st.id && cached.token) {
+      SB.rpc('student_state', { p_token: cached.token }).then(function () {
+        UI.setSession({ studentId: st.id, name: st.name, token: cached.token });
+        location.href = 'student.html';
+      }).catch(function () {
+        fresh();
+      });
+    } else {
+      fresh();
+    }
+    function fresh() {
+      SB.rpc('student_enter', { p_student: st.id }).then(function (res) {
+        UI.setSession({ studentId: res.student.id, name: res.student.name, token: res.token });
+        location.href = 'student.html';
+      }).catch(function (e) {
+        btn.disabled = false;
+        note.textContent = 'حصلت مشكلة، جرّب تاني.';
+        console.error(e);
+      });
+    }
+  }
+
+  SB.rpc('app_students').then(function (list) {
+    note.textContent = '';
+    if (!list || !list.length) {
+      note.textContent = 'مفيش أسماء لسه. المدرس يضيف الطلاب من صفحة المدرس.';
+      return;
+    }
+    list.forEach(function (st) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'student-btn';
+      b.innerHTML =
+        '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
+        '<span class="who">' + UI.esc(st.name) +
+        (session && session.studentId === st.id ? '<small>آخر مرة فتحت من هنا</small>' : '') +
+        '</span>';
+      b.addEventListener('click', function () { enter(st, b); });
+      box.appendChild(b);
+    });
+  }).catch(function (e) {
+    note.textContent = 'مش قادر أجيب الأسماء دلوقتي. جرّب تحدّث الصفحة.';
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>

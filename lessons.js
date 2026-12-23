@@ -1,0 +1,23 @@
+/* Lesson list. To add a lesson: drop its .html file in lessons/ and add one entry here.
+   Nothing else in the app needs to change. */
+window.LESSONS = [
+  {
+    id: 'present-simple',
+    order: 1,
+    emoji: '☀️',
+    title: 'Present Simple — Review',
+    titleAr: 'المضارع البسيط',
+    file: 'present-simple.html'
+  }
+];
+
+window.lessonById = function (id) {
+  for (var i = 0; i < window.LESSONS.length; i++) {
+    if (window.LESSONS[i].id === id) return window.LESSONS[i];
+  }
+  return null;
+};
+
+window.firstLesson = function () {
+  return window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; })[0];
+};

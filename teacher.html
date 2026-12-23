@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة المدرس</title>
+<meta name="theme-color" content="#1E2A5A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot">🔑</span> لوحة المدرس</span>
+    <span class="spacer"></span>
+    <a class="link" href="index.html" id="homeLink">صفحة الطلاب</a>
+    <button class="link" id="logout" type="button" hidden>خروج</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- login -->
+  <section class="card login-card" id="loginBox">
+    <div class="big">🔑</div>
+    <h2>دخول المدرس</h2>
+    <p class="sub">اكتب كلمة السر بتاعتك</p>
+    <label class="field" for="pw">كلمة السر</label>
+    <input class="input" id="pw" type="password" autocomplete="current-password" inputmode="text">
+    <p class="err" id="loginErr"></p>
+    <button class="btn ink" id="loginBtn" type="button" style="width:100%">دخول</button>
+  </section>
+
+  <!-- dashboard -->
+  <section id="dash" hidden>
+    <div class="card">
+      <h2>إضافة طالب</h2>
+      <p class="sub">اكتب اسم الطالب زي ما هيظهرله في صفحة البداية</p>
+      <div class="addbar">
+        <input class="input" id="newName" placeholder="اسم الطالب" maxlength="60">
+        <button class="btn teal" id="addBtn" type="button">إضافة</button>
+      </div>
+    </div>
+    <div id="students"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script src="app.js"></script>
+<script src="lessons.js"></script>
+<script>
+(function () {
+  var loginBox = document.getElementById('loginBox');
+  var dash = document.getElementById('dash');
+  var studentsBox = document.getElementById('students');
+  var logoutBtn = document.getElementById('logout');
+  var toastEl = document.getElementById('toast');
+
+  var auth = UI.teacher();
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function lessonsSorted() {
+    return window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
+  }
+
+  function lessonTitle(id) {
+    var l = window.lessonById(id);
+    return l ? l.title : id;
+  }
+
+  function showLogin() {
+    auth = null;
+    loginBox.hidden = false;
+    dash.hidden = true;
+    logoutBtn.hidden = true;
+  }
+
+  function login() {
+    var pw = document.getElementById('pw').value;
+    var err = document.getElementById('loginErr');
+    var btn = document.getElementById('loginBtn');
+    if (!pw) { err.textContent = 'اكتب كلمة السر'; return; }
+    err.textContent = '';
+    btn.disabled = true;
+    SB.rpc('teacher_login', { p_password: pw }).then(function (res) {
+      UI.setTeacher({ token: res.token, expires_at: res.expires_at });
+      auth = UI.teacher();
+      document.getElementById('pw').value = '';
+      btn.disabled = false;
+      load();
+    }).catch(function (e) {
+      btn.disabled = false;
+      if (e && e.message === 'bad_password') err.textContent = 'كلمة السر غلط';
+      else if (e && e.message === 'not_configured') err.textContent = 'لازم نضبط كلمة السر الأول';
+      else err.textContent = 'حصلت مشكلة، جرّب تاني';
+      console.error(e);
+    });
+  }
+
+  function load() {
+    if (!auth || !auth.token) { showLogin(); return; }
+    SB.rpc('teacher_dashboard', { p_token: auth.token }).then(function (res) {
+      loginBox.hidden = true;
+      dash.hidden = false;
+      logoutBtn.hidden = false;
+      render(res.students || []);
+    }).catch(function (e) {
+      if (e && e.message === 'unauthorized') { UI.clearTeacher(); showLogin(); return; }
+      toast('مش قادر أجيب البيانات');
+      console.error(e);
+    });
+  }
+
+  function render(list) {
+    studentsBox.innerHTML = '';
+    if (!list.length) {
+      studentsBox.innerHTML = '<p class="center-note">مفيش طلاب لسه. ضيف أول طالب من فوق.</p>';
+      return;
+    }
+    list.forEach(function (st) {
+      var card = document.createElement('article');
+      card.className = 'scard';
+
+      var opts = '<option value="">— اختار درس —</option>';
+      lessonsSorted().forEach(function (l) {
+        opts += '<option value="' + UI.esc(l.id) + '"' + (st.current_lesson === l.id ? ' selected' : '') + '>' +
+          UI.esc(l.title) + '</option>';
+      });
+
+      var head = '<div class="head">' +
+        '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
+        '<div class="grow"><div class="nm">' + UI.esc(st.name) + '</div>' +
+        '<div class="when">آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
+        '<select data-act="lesson" data-id="' + st.id + '" aria-label="الدرس الحالي">' + opts + '</select>' +
+        '</div>';
+
+      var plist = '<ul class="plist">';
+      var hasProgress = (st.progress || []).length > 0;
+      lessonsSorted().forEach(function (l) {
+        var p = UI.progressOf(st.progress, l.id);
+        if (!p) {
+          plist += '<li><div class="prow"><span class="lt">' + UI.esc(l.title) + '</span>' +
+            '<span class="pm">لسه ما بدأش</span></div></li>';
+          return;
+        }
+        var done = p.sections_done || [];
+        var total = p.sections_total || 0;
+        var titles = p.section_titles || {};
+        var tags = done.map(function (id) {
+          return '<span>' + UI.esc(titles[id] || id) + '</span>';
+        }).join('');
+        plist += '<li>' +
+          '<div class="prow">' +
+          '<span class="lt">' + UI.esc(l.title) + '</span>' +
+          '<span class="chip stars">⭐ ' + (p.stars || 0) + '</span>' +
+          '<span class="chip ' + UI.homeworkClass(p.homework_state) + '">' + UI.homeworkLabel(p.homework_state) + '</span>' +
+          '<span class="pm">' + done.length + ' من ' + (total || '?') + ' أقسام · ' + UI.fmtWhen(p.updated_at) + '</span>' +
+          '</div>' +
+          (tags ? '<div class="sectags">' + tags + '</div>' : '') +
+          '<div class="acts"><button type="button" data-act="reset" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '">تصفير الدرس</button></div>' +
+          '</li>';
+      });
+      plist += '</ul>';
+
+      var acts = '<div class="acts">' +
+        (hasProgress ? '<button type="button" class="danger" data-act="resetall" data-id="' + st.id + '">تصفير كل التقدّم</button>' : '') +
+        '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
+        '</div>';
+
+      card.innerHTML = head + plist + acts;
+      studentsBox.appendChild(card);
+    });
+  }
+
+  function addStudent() {
+    var input = document.getElementById('newName');
+    var name = (input.value || '').trim();
+    if (!name) { toast('اكتب اسم الطالب'); return; }
+    SB.rpc('teacher_add_student', { p_token: auth.token, p_name: name }).then(function () {
+      input.value = '';
+      toast('تمت الإضافة');
+      load();
+    }).catch(function (e) { toast('مش قادر أضيف الطالب'); console.error(e); });
+  }
+
+  studentsBox.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (el.getAttribute('data-act') !== 'lesson') return;
+    SB.rpc('teacher_set_lesson', { p_token: auth.token, p_student: el.getAttribute('data-id'), p_lesson: el.value || null })
+      .then(function () { toast('اتحفظ الدرس'); })
+      .catch(function (e) { toast('مش قادر أحفظ'); console.error(e); });
+  });
+
+  studentsBox.addEventListener('click', function (ev) {
+    var el = ev.target.closest('button[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var id = el.getAttribute('data-id');
+    if (act === 'reset') {
+      if (!confirm('تصفير تقدّم الطالب في الدرس ده؟')) return;
+      SB.rpc('teacher_reset_progress', { p_token: auth.token, p_student: id, p_lesson: el.getAttribute('data-lesson') })
+        .then(function () { toast('اتصفّر'); load(); })
+        .catch(function (e) { toast('مش قادر أصفّر'); console.error(e); });
+    } else if (act === 'resetall') {
+      if (!confirm('تصفير كل تقدّم الطالب؟')) return;
+      SB.rpc('teacher_reset_progress', { p_token: auth.token, p_student: id, p_lesson: null })
+        .then(function () { toast('اتصفّر'); load(); })
+        .catch(function (e) { toast('مش قادر أصفّر'); console.error(e); });
+    } else if (act === 'delete') {
+      if (!confirm('مسح الطالب نهائي؟ كل تقدّمه هيروح.')) return;
+      SB.rpc('teacher_remove_student', { p_token: auth.token, p_student: id })
+        .then(function () { toast('اتمسح'); load(); })
+        .catch(function (e) { toast('مش قادر أمسح'); console.error(e); });
+    }
+  });
+
+  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  document.getElementById('addBtn').addEventListener('click', addStudent);
+  document.getElementById('newName').addEventListener('keydown', function (e) { if (e.key === 'Enter') addStudent(); });
+  logoutBtn.addEventListener('click', function () {
+    if (auth && auth.token) SB.rpc('teacher_logout', { p_token: auth.token }).catch(function () {});
+    UI.clearTeacher();
+    showLogin();
+  });
+
+  if (auth && auth.token) load(); else showLogin();
+})();
+</script>
+</body>
+</html>

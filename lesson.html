@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الدرس</title>
+<meta name="theme-color" content="#1E2A5A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="lsbar">
+  <div class="wrap">
+    <a class="back" href="student.html">→ رجوع</a>
+    <div class="who"><span id="sname">—</span><small id="ltitle">—</small></div>
+    <span class="spacer"></span>
+    <span class="stat" title="النجوم">⭐ <b id="stars">0</b></span>
+    <span class="stat" title="الأقسام"><b id="secs">0</b>/<b id="tot">0</b></span>
+  </div>
+  <div class="lsprog"><i id="lsbar" style="width:0%"></i></div>
+</header>
+
+<div class="hwstrip">
+  <div class="wrap">
+    <span class="lbl">ورقة الواجب:</span>
+    <button type="button" id="hw-open">افتح الورقة 📄</button>
+    <button type="button" id="hw-printed" class="print">طبعت الورقة 🖨️</button>
+    <button type="button" id="hw-done">عملت الواجب ✅</button>
+    <span class="spacer" style="flex:1"></span>
+    <button type="button" id="jump">كمّل من هنا ⤵</button>
+  </div>
+</div>
+
+<details class="wrap sections" id="secbox" hidden>
+  <summary>الأقسام (دوس على قسم عشان تروحله)</summary>
+  <ul class="sec-list" id="seclist"></ul>
+</details>
+
+<div class="frame-wrap">
+  <iframe id="frame" title="الدرس" style="height:60vh"></iframe>
+</div>
+
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script src="app.js"></script>
+<script src="lessons.js"></script>
+<script>
+(function () {
+  var session = UI.session();
+  if (!session || !session.token) { location.replace('index.html'); return; }
+
+  var lesson = window.lessonById(UI.qs('lesson')) || window.firstLesson();
+  if (!lesson) { document.body.innerHTML = '<p class="center-note">مفيش دروس متسجلة.</p>'; return; }
+
+  var frame = document.getElementById('frame');
+  var sections = [];
+  var done = {};
+  var stars = 0;
+  var totalSections = 0;
+  var hwState = 'none';
+  var saveTimer = null;
+  var lastHeight = 0;
+
+  document.getElementById('sname').textContent = session.name || '';
+  document.getElementById('ltitle').textContent = lesson.title;
+  document.title = lesson.title;
+
+  function setStats() {
+    var n = Object.keys(done).length;
+    document.getElementById('stars').textContent = stars;
+    document.getElementById('secs').textContent = n;
+    document.getElementById('tot').textContent = totalSections || '?';
+    document.getElementById('lsbar').style.width = (totalSections ? UI.pct(n, totalSections) : 0) + '%';
+    var printed = document.getElementById('hw-printed');
+    var doneBtn = document.getElementById('hw-done');
+    printed.classList.toggle('on', hwState === 'printed' || hwState === 'done');
+    printed.classList.toggle('print', hwState === 'printed');
+    doneBtn.classList.toggle('on', hwState === 'done');
+    renderSectionList();
+  }
+
+  function renderSectionList() {
+    var box = document.getElementById('secbox');
+    var list = document.getElementById('seclist');
+    if (!sections.length) { box.hidden = true; return; }
+    box.hidden = false;
+    list.innerHTML = '';
+    sections.forEach(function (s) {
+      var li = document.createElement('li');
+      if (done[s.id]) li.className = 'done';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (done[s.id] ? '✓ ' : '') + s.title;
+      b.addEventListener('click', function () { scrollToSection(s.id); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+
+  function scrollToSection(id) {
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].id === id) {
+        var ft = frame.getBoundingClientRect().top + window.scrollY;
+        var top = ft + sections[i].el.getBoundingClientRect().top;
+        window.scrollTo({ top: Math.max(0, top - 90), behavior: 'smooth' });
+        return;
+      }
+    }
+  }
+
+  function firstUndone() {
+    for (var i = 0; i < sections.length; i++) {
+      if (!done[sections[i].id]) return sections[i].id;
+    }
+    return null;
+  }
+
+  function queueSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 800);
+  }
+
+  function save() {
+    saveTimer = null;
+    SB.rpc('save_progress', {
+      p_token: session.token,
+      p_lesson: lesson.id,
+      p_sections: Object.keys(done),
+      p_stars: stars,
+      p_homework: hwState,
+      p_sections_total: totalSections,
+      p_titles: sectionTitles()
+    }).catch(function (e) { console.error('save failed', e); });
+  }
+
+  function sectionTitles() {
+    var out = {};
+    sections.forEach(function (s) { out[s.id] = s.title; });
+    return out;
+  }
+
+  function markDone(id) {
+    if (done[id]) return;
+    done[id] = true;
+    setStats();
+    queueSave();
+  }
+
+  function setup(doc, win) {
+    var nodes = [].slice.call(doc.querySelectorAll('section[id]'));
+    if (!nodes.length) nodes = [].slice.call(doc.querySelectorAll('[data-lesson-section]'));
+    sections = nodes.map(function (n) {
+      var id = n.id || n.getAttribute('data-lesson-section');
+      if (!n.id) n.id = id;
+      var h = n.querySelector('h2, h3');
+      var title = n.getAttribute('data-lesson-title') || (h ? h.textContent.trim() : id);
+      return { id: id, title: title, el: n };
+    });
+    totalSections = sections.length;
+    setStats();
+    save();
+
+    var starEl = doc.querySelector('#starCount, [data-lesson-stars]');
+    if (starEl) {
+      var read = function () {
+        var v = parseInt((starEl.textContent || '').replace(/[^0-9]/g, ''), 10);
+        if (!isNaN(v) && v > stars) { stars = v; setStats(); queueSave(); }
+      };
+      var MO = win.MutationObserver || win.WebKitMutationObserver;
+      if (MO) new MO(read).observe(starEl, { childList: true, characterData: true, subtree: true });
+      read();
+    }
+
+    syncHeight();
+    setInterval(syncHeight, 1200);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', syncHeight);
+
+    var target = firstUndone();
+    if (target && Object.keys(done).length > 0) {
+      setTimeout(function () { scrollToSection(target); }, 500);
+    }
+  }
+
+  function syncHeight() {
+    try {
+      var doc = frame.contentDocument;
+      if (!doc || !doc.body) return;
+      var h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      if (h && Math.abs(h - lastHeight) > 4) {
+        lastHeight = h;
+        frame.style.height = h + 'px';
+      }
+    } catch (e) {}
+  }
+
+  function onScroll() {
+    if (!sections.length) return;
+    var line = window.scrollY + window.innerHeight * 0.65;
+    var ft = frame.getBoundingClientRect().top + window.scrollY;
+    sections.forEach(function (s) {
+      if (done[s.id]) return;
+      var r = s.el.getBoundingClientRect();
+      var top = ft + r.top;
+      var bottom = top + r.height;
+      if (bottom < line) markDone(s.id);
+    });
+  }
+
+  frame.addEventListener('load', function () {
+    try {
+      var doc = frame.contentDocument;
+      var win = frame.contentWindow;
+      if (!doc || !doc.body) throw new Error('empty frame');
+      setup(doc, win);
+    } catch (e) {
+      console.error(e);
+      document.querySelector('.frame-wrap').innerHTML =
+        '<p class="center-note">مش قادر أفتح الدرس. جرّب تحدّث الصفحة.</p>';
+    }
+  });
+
+  document.getElementById('hw-open').addEventListener('click', function () {
+    try {
+      var doc = frame.contentDocument;
+      var btn = doc.getElementById('openHwTop') || doc.getElementById('openHwBody');
+      if (!btn) {
+        var all = [].slice.call(doc.querySelectorAll('button, a'));
+        for (var i = 0; i < all.length; i++) {
+          if (/homework/i.test(all[i].textContent || '')) { btn = all[i]; break; }
+        }
+      }
+      if (btn) btn.click();
+      var ft = frame.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: Math.max(0, ft - 80), behavior: 'smooth' });
+    } catch (e) { console.error(e); }
+  });
+
+  document.getElementById('hw-printed').addEventListener('click', function () {
+    if (hwState !== 'done') hwState = 'printed';
+    setStats();
+    save();
+  });
+
+  document.getElementById('hw-done').addEventListener('click', function () {
+    hwState = 'done';
+    setStats();
+    save();
+  });
+
+  document.getElementById('jump').addEventListener('click', function () {
+    var t = firstUndone();
+    if (t) scrollToSection(t);
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  SB.rpc('student_state', { p_token: session.token }).then(function (state) {
+    UI.setSession({ studentId: state.student.id, name: state.student.name, token: session.token });
+    document.getElementById('sname').textContent = state.student.name;
+    var p = UI.progressOf(state.progress, lesson.id);
+    if (p) {
+      (p.sections_done || []).forEach(function (id) { done[id] = true; });
+      stars = p.stars || 0;
+      hwState = p.homework_state || 'none';
+    }
+    setStats();
+    frame.src = lesson.file;
+  }).catch(function (e) {
+    if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); return; }
+    console.error(e);
+    frame.src = lesson.file;
+  });
+})();
+</script>
+</body>
+</html>
