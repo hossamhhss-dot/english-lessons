@@ -227,3 +227,28 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
 .lockrow input{width:18px;height:18px;accent-color:var(--green)}
 .locked-screen{max-width:520px;margin:60px auto;text-align:center;padding:0 18px}
 .locked-screen .big{font-size:3rem}
+
+/* ---------- live control (teacher) ---------- */
+.teachnote{display:flex;align-items:center;gap:10px;background:#FFF4D6;border-bottom:3px solid var(--sun);
+  padding:10px 16px;font-weight:800;color:#4A3600;font-size:.95rem}
+.teachnote .tn-txt{flex:1;line-height:1.5}
+.teachnote .tn-x{background:transparent;border:0;font-size:1rem;color:#7A6500;cursor:pointer;padding:4px 8px}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#C9CDD8;margin-inline-end:7px;vertical-align:middle}
+.live-dot.on{background:var(--green);box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+.livebox{border:3px dashed var(--line);border-radius:16px;padding:8px 14px;margin:12px 0 14px;background:#FFFCF4}
+.livebox>summary{cursor:pointer;font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:8px;list-style:none}
+.livebox>summary::-webkit-details-marker{display:none}
+.livebox>summary::after{content:'▾';margin-inline-start:auto;color:var(--muted)}
+.livebox[open]>summary::after{content:'▴'}
+.livewhen{color:var(--muted);font-weight:700;font-size:.82rem}
+.livebody{margin-top:12px;display:grid;gap:12px}
+.live-lesson{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.live-lesson .lt{font-weight:800;font-size:.92rem}
+.livebtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.livebtns .sendlesson{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 14px;
+  font-family:inherit;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 3px 0 rgba(30,42,90,.25)}
+.live-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.live-chips button{background:#EEF1FB;border:2px solid #D6DCF2;border-radius:999px;padding:5px 11px;
+  font-size:.8rem;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer}
+.live-chips button:hover{background:#E1E7FA}
+.muted{color:var(--muted);font-size:.85rem;font-weight:600}

@@ -20,6 +20,12 @@
   <div class="lsprog"><i id="lsbar" style="width:0%"></i></div>
 </header>
 
+<div class="teachnote" id="teachnote" hidden>
+  <span class="tn-ico">👩‍🏫</span>
+  <span class="tn-txt" id="teachnote-text"></span>
+  <button type="button" class="tn-x" id="teachnote-x" aria-label="إخفاء">✕</button>
+</div>
+
 <div class="hwstrip">
   <div class="wrap">
     <span class="lbl">ورقة الواجب:</span>
@@ -68,6 +74,8 @@
   var tick = null;
   var resumeTarget = null;
   var resumeTries = 0;
+  var pollTimer = null;
+  var pendingSection = null;
 
   document.getElementById('sname').textContent = session.name || '';
   document.getElementById('ltitle').textContent = lesson.title;
@@ -257,6 +265,10 @@
         if (tabCurrent) markDone(tabCurrent);
         tabCurrent = cur;
       }
+      if (pendingSection) {
+        goToSection(pendingSection, 0);
+        pendingSection = null;
+      }
       if (resumeTarget) {
         if (cur === resumeTarget) {
           resumeTarget = null;
@@ -355,6 +367,9 @@
     }
   });
 
+  document.getElementById('teachnote-x').addEventListener('click', function () {
+    document.getElementById('teachnote').hidden = true;
+  });
   document.getElementById('hw-open').addEventListener('click', openHomework);
   document.getElementById('hw-printed').addEventListener('click', function () {
     if (hwState !== 'done') hwState = 'printed';
@@ -371,6 +386,70 @@
   });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', syncHeight);
+
+  /* ---------- live control from the teacher ---------- */
+  function notice(text) {
+    document.getElementById('teachnote-text').textContent = text;
+    document.getElementById('teachnote').hidden = false;
+  }
+
+  function sectionById(id) {
+    for (var i = 0; i < sections.length; i++) if (sections[i].id === id) return sections[i];
+    return null;
+  }
+
+  function goToSection(id, tries) {
+    var s = sectionById(id);
+    if (!s) {
+      if ((tries || 0) < 24) {
+        setTimeout(function () { goToSection(id, (tries || 0) + 1); }, 500);
+      }
+      return;
+    }
+    goTo(id);
+    notice('المدرس نقلك لـ «' + s.title + '» 👩‍🏫');
+  }
+
+  function remember(key, val) {
+    try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function recall(key) {
+    try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+  function forget(key) { try { sessionStorage.removeItem(key); } catch (e) {} }
+
+  function applyCommand(cmd) {
+    if (!cmd) return;
+    if (cmd.kind === 'open_lesson' && cmd.lesson_id) {
+      if (cmd.lesson_id === lesson.id) { notice('المدرس فتحلك الدرس ده 👩‍🏫'); return; }
+      remember('el.moved', { lesson: cmd.lesson_id, notice: 'المدرس فتحلك درس تاني 👩‍🏫' });
+      location.href = 'lesson.html?lesson=' + encodeURIComponent(cmd.lesson_id);
+      return;
+    }
+    if (cmd.kind === 'goto_section' && cmd.section_id) {
+      if (cmd.lesson_id && cmd.lesson_id !== lesson.id) {
+        remember('el.moved', { lesson: cmd.lesson_id, section: cmd.section_id });
+        location.href = 'lesson.html?lesson=' + encodeURIComponent(cmd.lesson_id);
+        return;
+      }
+      goToSection(cmd.section_id, 0);
+    }
+  }
+
+  function onePoll() {
+    if (!session || !session.token) return;
+    SB.rpc('student_poll', { p_token: session.token }).then(function (res) {
+      if (res && res.command) applyCommand(res.command);
+    }).catch(function (e) {
+      if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); }
+    });
+  }
+
+  function startLive() {
+    if (pollTimer) return;
+    pollTimer = setInterval(function () { if (!document.hidden) onePoll(); }, 6000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) onePoll(); });
+  }
 
   function showLocked() {
     document.querySelector('.hwstrip').hidden = true;
@@ -393,7 +472,14 @@
       hwState = p.homework_state || 'none';
     }
     setStats();
+    var moved = recall('el.moved');
+    if (moved && moved.lesson === lesson.id) {
+      forget('el.moved');
+      if (moved.section) pendingSection = moved.section;
+      else notice(moved.notice || 'المدرس نقلك هنا 👩‍🏫');
+    }
     frame.src = lesson.file;
+    startLive();
   }).catch(function (e) {
     if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); return; }
     console.error(e);

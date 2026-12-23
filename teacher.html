@@ -57,6 +57,7 @@
   var logoutBtn = document.getElementById('logout');
   var toastEl = document.getElementById('toast');
   var auth = UI.teacher();
+  var lastSig = null;
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -85,9 +86,11 @@
     SB.rpc('teacher_login', { p_password: pw }).then(function (res) {
       UI.setTeacher({ token: res.token, expires_at: res.expires_at });
       auth = UI.teacher();
+      lastSig = null;
       document.getElementById('pw').value = '';
       btn.disabled = false;
       load();
+      startRefresh();
     }).catch(function (e) {
       btn.disabled = false;
       if (e && e.message === 'bad_password') err.textContent = 'كلمة السر غلط';
@@ -97,13 +100,19 @@
     });
   }
 
-  function load() {
+  function load(silent) {
     if (!auth || !auth.token) { showLogin(); return; }
+    if (silent && studentsBox.contains(document.activeElement) &&
+        /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     SB.rpc('teacher_dashboard', { p_token: auth.token }).then(function (res) {
       loginBox.hidden = true;
       dash.hidden = false;
       logoutBtn.hidden = false;
-      render(res.students || []);
+      var list = res.students || [];
+      var sig = JSON.stringify(list);
+      if (silent && sig === lastSig) return;
+      lastSig = sig;
+      render(list);
     }).catch(function (e) {
       if (e && e.message === 'unauthorized') { UI.clearTeacher(); showLogin(); return; }
       toast('مش قادر أجيب البيانات');
@@ -112,6 +121,7 @@
   }
 
   function render(list) {
+    var keep = snapshotState();
     studentsBox.innerHTML = '';
     if (!list.length) {
       studentsBox.innerHTML = '<p class="center-note">مفيش طلاب لسه. ضيف أول طالب من فوق.</p>';
@@ -136,10 +146,12 @@
           UI.esc(l.title) + '</label>';
       });
 
+      var online = isOnline(st);
       var head = '<div class="head">' +
         '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
         '<div class="grow"><div class="nm">' + UI.esc(st.name) + '</div>' +
-        '<div class="when">آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
+        '<div class="when">' + (online ? '<span class="live-dot on"></span>متصلة دلوقتي · ' : '') +
+        'آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
         '<select data-act="lesson" data-id="' + st.id + '" aria-label="الدرس الحالي">' + opts + '</select>' +
         '</div>';
 
@@ -152,6 +164,13 @@
         '</div>';
 
       var lockRow = '<div class="lockrow"><span class="pinlbl">الدروس المفتوحة:</span>' + locks + '</div>';
+
+      var live = '<details class="livebox" data-live="' + st.id + '">' +
+        '<summary><span class="live-dot' + (online ? ' on' : '') + '"></span>تحكّم مباشر 🎮' +
+        '<span class="livewhen">' + (online ? 'متصلة دلوقتي' : 'آخر ظهور: ' + UI.fmtWhen(st.last_seen_at)) + '</span>' +
+        '</summary>' +
+        '<div class="livebody" data-livebody="' + st.id + '"><p class="muted">…</p></div>' +
+        '</details>';
 
       var plist = '<ul class="plist">';
       lessonsSorted().forEach(function (l) {
@@ -183,9 +202,136 @@
         '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
         '</div>';
 
-      card.innerHTML = head + pinRow + lockRow + plist + acts;
+      card.innerHTML = head + live + pinRow + lockRow + plist + acts;
       studentsBox.appendChild(card);
     });
+    restoreState(keep);
+  }
+
+  /* ---------- live control ---------- */
+  function isOnline(st) {
+    if (!st || !st.last_seen_at) return false;
+    return (Date.now() - new Date(st.last_seen_at).getTime()) < 120000;
+  }
+
+  function snapshotState() {
+    var keep = { open: {}, pins: {} };
+    [].forEach.call(studentsBox.querySelectorAll('details[data-live]'), function (d) {
+      if (d.open) keep.open[d.getAttribute('data-live')] = true;
+    });
+    [].forEach.call(studentsBox.querySelectorAll('input[data-pin-input]'), function (i) {
+      if (i.value) keep.pins[i.getAttribute('data-pin-input')] = i.value;
+    });
+    return keep;
+  }
+
+  function restoreState(keep) {
+    Object.keys(keep.open).forEach(function (id) {
+      var d = studentsBox.querySelector('details[data-live="' + id + '"]');
+      if (d) { d.open = true; fillLive(id, currentUnlocked(id)); }
+    });
+    Object.keys(keep.pins).forEach(function (id) {
+      var i = studentsBox.querySelector('input[data-pin-input="' + id + '"]');
+      if (i) i.value = keep.pins[id];
+    });
+  }
+
+  var sectionCache = {};
+
+  function slug(text, i) {
+    var s = String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return s || ('tab-' + i);
+  }
+
+  /* Same rules the lesson shell uses, so the ids match on both sides. */
+  function detectSections(file) {
+    if (sectionCache[file]) return Promise.resolve(sectionCache[file]);
+    return new Promise(function (resolve) {
+      var f = document.createElement('iframe');
+      f.setAttribute('aria-hidden', 'true');
+      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:700px;border:0';
+      document.body.appendChild(f);
+      var settled = false;
+      function finish() {
+        if (settled) return;
+        settled = true;
+        var out = [];
+        try {
+          var d = f.contentDocument;
+          var secEls = [].slice.call(d.querySelectorAll('section[id], [data-lesson-section]'));
+          var nav = d.querySelector('nav[aria-label*="section" i]') || d.querySelector('nav');
+          var btns = nav ? [].slice.call(nav.querySelectorAll('button')) : [];
+          if (secEls.length >= 2 || (secEls.length === 1 && btns.length < 2)) {
+            out = secEls.map(function (n) {
+              var id = n.id || n.getAttribute('data-lesson-section') || 'lesson';
+              var h = n.querySelector('h2, h3');
+              var title = n.getAttribute('data-lesson-title') || (h ? h.textContent.trim() : id);
+              return { id: id, title: title };
+            });
+          } else if (btns.length >= 2) {
+            var used = {};
+            out = btns.map(function (b, i) {
+              var title = (b.textContent || '').replace(/\s+/g, ' ').trim() || ('Tab ' + (i + 1));
+              var id = slug(title, i);
+              if (used[id]) { used[id]++; id = id + '-' + used[id]; } else { used[id] = 1; }
+              return { id: id, title: title };
+            });
+          }
+        } catch (e) { out = []; }
+        try { f.remove(); } catch (e) {}
+        sectionCache[file] = out;
+        resolve(out);
+      }
+      f.addEventListener('load', function () { setTimeout(finish, 2000); });
+      setTimeout(finish, 9000);
+      f.src = file;
+    });
+  }
+
+  function fillLive(id, unlocked) {
+    var body = studentsBox.querySelector('[data-livebody="' + id + '"]');
+    if (!body) return;
+    if (!unlocked.length) {
+      body.innerHTML = '<p class="muted">مفيش دروس مفتوحة للطالب ده. افتح درس من «الدروس المفتوحة» الأول.</p>';
+      return;
+    }
+    body.innerHTML = unlocked.map(function (lid) {
+      var l = window.lessonById(lid);
+      if (!l) return '';
+      return '<div class="live-lesson">' +
+        '<div class="lt">' + UI.esc(l.title) + '</div>' +
+        '<div class="livebtns">' +
+        '<button type="button" class="sendlesson" data-act="sendlesson" data-id="' + id + '" data-lesson="' + UI.esc(lid) + '">افتح الدرس عندها ▶</button>' +
+        '<span class="muted">أو ودّيها لقسم:</span>' +
+        '</div>' +
+        '<div class="live-chips" data-chips="' + id + '|' + lid + '"><span class="muted">بجيب الأقسام…</span></div>' +
+        '</div>';
+    }).join('');
+    unlocked.forEach(function (lid) {
+      var l = window.lessonById(lid);
+      if (!l) return;
+      detectSections(l.file).then(function (secs) {
+        var box = studentsBox.querySelector('[data-chips="' + id + '|' + lid + '"]');
+        if (!box) return;
+        if (!secs.length) { box.innerHTML = '<span class="muted">مفيش أقسام معروفة في الدرس ده</span>'; return; }
+        box.innerHTML = secs.map(function (s) {
+          return '<button type="button" data-act="sendsection" data-id="' + id + '" data-lesson="' + UI.esc(lid) +
+            '" data-section="' + UI.esc(s.id) + '">' + UI.esc(s.title) + '</button>';
+        }).join('');
+      });
+    });
+  }
+
+  function sendCommand(id, kind, lessonId, sectionId) {
+    SB.rpc('teacher_send_command', {
+      p_token: auth.token,
+      p_student: id,
+      p_kind: kind,
+      p_lesson: lessonId,
+      p_section: sectionId
+    }).then(function () {
+      toast(kind === 'open_lesson' ? 'اتبعت ✔ هيوصلها لو الصفحة مفتوحة' : 'اتبعت ✔ ودّيها للقسم ده');
+    }).catch(function (e) { toast('مش قادر أبعت الأمر'); console.error(e); });
   }
 
   function addStudent() {
@@ -253,6 +399,10 @@
       SB.rpc('teacher_remove_student', { p_token: auth.token, p_student: id })
         .then(function () { toast('اتمسح'); load(); })
         .catch(function (e) { toast('مش قادر أمسح'); console.error(e); });
+    } else if (act === 'sendlesson') {
+      sendCommand(id, 'open_lesson', el.getAttribute('data-lesson'), null);
+    } else if (act === 'sendsection') {
+      sendCommand(id, 'goto_section', el.getAttribute('data-lesson'), el.getAttribute('data-section'));
     } else if (act === 'newpin') {
       SB.rpc('teacher_new_pin', { p_token: auth.token, p_student: id })
         .then(function (res) { toast('الرقم السرّي الجديد: ' + res.pin); load(); })
@@ -267,6 +417,12 @@
     }
   });
 
+  studentsBox.addEventListener('toggle', function (ev) {
+    var d = ev.target;
+    if (!d || d.tagName !== 'DETAILS' || !d.hasAttribute('data-live') || !d.open) return;
+    fillLive(d.getAttribute('data-live'), currentUnlocked(d.getAttribute('data-live')));
+  }, true);
+
   document.getElementById('loginBtn').addEventListener('click', login);
   document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
   document.getElementById('addBtn').addEventListener('click', addStudent);
@@ -277,7 +433,15 @@
     showLogin();
   });
 
-  if (auth && auth.token) load(); else showLogin();
+  var refreshTimer = null;
+  function startRefresh() {
+    if (refreshTimer) return;
+    refreshTimer = setInterval(function () {
+      if (!document.hidden && auth && auth.token) load(true);
+    }, 8000);
+  }
+
+  if (auth && auth.token) { load(); startRefresh(); } else showLogin();
 })();
 </script>
 </body>

@@ -38,6 +38,26 @@
   var main = document.getElementById('main');
   var note = document.getElementById('note');
 
+  function remember(key, val) {
+    try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  function goToLesson(lessonId, sectionId, text) {
+    if (!lessonId) return;
+    remember('el.moved', sectionId ? { lesson: lessonId, section: sectionId } : { lesson: lessonId, notice: text });
+    location.href = 'lesson.html?lesson=' + encodeURIComponent(lessonId);
+  }
+
+  setInterval(function () {
+    if (document.hidden) return;
+    SB.rpc('student_poll', { p_token: session.token }).then(function (res) {
+      var cmd = res && res.command;
+      if (!cmd) return;
+      if (cmd.kind === 'open_lesson') goToLesson(cmd.lesson_id, null, 'المدرس فتحلك درس 👩‍🏫');
+      else if (cmd.kind === 'goto_section') goToLesson(cmd.lesson_id, cmd.section_id, null);
+    }).catch(function () {});
+  }, 6000);
+
   SB.rpc('student_state', { p_token: session.token }).then(function (state) {
     var student = state.student;
     var progress = state.progress || [];
