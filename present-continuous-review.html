@@ -26,7 +26,7 @@
   }
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
-    var fix = '<scr'+'ipt>(function(){var s=document.querySelector("section");if(s&&!s.id)s.id="review";})();</scr'+'ipt>';
+    var fix = '<scr'+'ipt>(function(){var s=document.querySelector("section");if(!s)return;if(!s.id)s.id="review";if(!s.querySelector("h2,h3")){var h=document.createElement("h2");h.textContent="Review Time";h.style.display="none";s.insertBefore(h,s.firstChild);}})();</scr'+'ipt>';
     document.write(texts.join('') + fix);
     document.close();
   }).catch(function (e) {
