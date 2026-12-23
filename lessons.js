@@ -18,6 +18,14 @@ window.LESSONS = [
     file: 'present-continuous-kids.html'
   },
   {
+    id: 'present-continuous-review',
+    order: 4,
+    emoji: '🌈',
+    title: 'Present Continuous — Review',
+    titleAr: 'المضارع المستمر · مراجعة',
+    file: 'present-continuous-review.html'
+  },
+  {
     id: 'present-simple-kids',
     order: 2,
     emoji: '🎈',
