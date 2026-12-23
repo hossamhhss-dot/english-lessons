@@ -9,7 +9,7 @@
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
 <script>
 (function () {
-  var parts = ['pc-kids-v2-p1.gz', 'pc-kids-v2-p2.gz', 'pc-kids-v2-p3.gz', 'pc-kids-v2-p4.gz'];
+  var parts = ['pc-kids-v2-p1.gz', 'pc-kids-v2-p2.gz', 'pc-kids-v2-p3.gz', 'pc-kids-v2-p4.gz', 'pc-hw3.gz'];
   function inflate(buf) {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
     var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
