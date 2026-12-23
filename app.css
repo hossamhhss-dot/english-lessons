@@ -336,3 +336,15 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
   .srow .nm{font-size:1.05rem}
   .detailname{font-size:1.15rem}
 }
+
+/* add-student control: first thing above the students list */
+.addbox.top{margin:0 0 14px}
+.addtoggle{
+  display:flex;align-items:center;gap:8px;width:100%;
+  background:var(--surface);border:3px dashed var(--line);border-radius:16px;
+  padding:14px 16px;font-weight:900;font-family:inherit;font-size:1.05rem;
+  color:var(--ink);cursor:pointer;box-shadow:var(--shadow);
+}
+.addtoggle:active{transform:translateY(1px)}
+.addform{margin-top:12px;background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.addform .sub{margin:0 0 10px}
