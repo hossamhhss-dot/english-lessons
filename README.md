@@ -1,6 +1,6 @@
-# English Lessons
+# Mrs Asmaa — English Lessons
 
-A small web app for English lessons. Students open it, tap their name, and continue from
+The English lessons app for Mrs Asmaa's class. Students open it, tap their name, and continue from
 where they stopped. The teacher signs in with a password and sees every student's progress.
 
 Live: https://hossamhhss-dot.github.io/english-lessons/
