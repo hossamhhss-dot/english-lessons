@@ -26,7 +26,8 @@
   }
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
-    document.write(texts.join(''));
+    var fix = '<scr'+'ipt>(function(){var s=document.querySelector("section");if(s&&!s.id)s.id="review";})();</scr'+'ipt>';
+    document.write(texts.join('') + fix);
     document.close();
   }).catch(function (e) {
     var el = document.getElementById('ld');
