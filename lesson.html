@@ -57,6 +57,7 @@
   var sections = [];
   var done = {};
   var stars = 0;
+  var starBaseline = null;
   var totalSections = 0;
   var hwState = 'none';
   var mode = 'scroll';       // 'scroll' = sections on one page, 'tabs' = one view at a time
@@ -202,8 +203,11 @@
     var raw = el.getAttribute('data-lesson-stars');
     if (raw === null) raw = el.getAttribute('aria-label') || el.textContent || '';
     var m = String(raw).match(/(\d+)\s*$/);
-    var v = m ? parseInt(m[1], 10) : 0;
-    if (!isNaN(v) && v > stars) { stars = v; setStats(); queueSave(); }
+    var shown = m ? parseInt(m[1], 10) : 0;
+    if (isNaN(shown)) shown = 0;
+    if (starBaseline === null) starBaseline = shown;
+    var earned = Math.max(0, shown - starBaseline);
+    if (earned > stars) { stars = earned; setStats(); queueSave(); }
   }
 
   function syncHeight() {
@@ -233,6 +237,15 @@
 
   function poll() {
     if (!doc) return;
+    if (!sections.length) {
+      var found = detectSections();
+      if (found.length) {
+        sections = found;
+        totalSections = sections.length;
+        setStats();
+        save();
+      }
+    }
     syncHeight();
     readStars();
     if (mode === 'tabs') {
@@ -244,8 +257,7 @@
     }
   }
 
-  function setup() {
-    sections = [];
+  function detectSections() {
     mode = 'scroll';
     navEl = null;
     tabCurrent = null;
@@ -253,27 +265,25 @@
     var tabs = detectTabs();
     var secEls = [].slice.call(doc.querySelectorAll('section[id], [data-lesson-section]'));
 
-    if (secEls.length >= 2) {
-      sections = secEls.map(function (n) {
-        var id = n.id || n.getAttribute('data-lesson-section');
+    if (secEls.length >= 2 || (secEls.length === 1 && tabs.length < 2)) {
+      return secEls.map(function (n) {
+        var id = n.id || n.getAttribute('data-lesson-section') || 'lesson';
         if (!n.id) n.id = id;
         var h = n.querySelector('h2, h3');
         var title = n.getAttribute('data-lesson-title') || (h ? h.textContent.trim() : id);
         return { id: id, title: title, el: n };
       });
-    } else if (tabs.length >= 2) {
-      mode = 'tabs';
-      sections = tabs;
-      tabCurrent = currentTabId();
-    } else if (secEls.length === 1) {
-      sections = secEls.map(function (n) {
-        var id = n.id || n.getAttribute('data-lesson-section') || 'lesson';
-        if (!n.id) n.id = id;
-        var h = n.querySelector('h2, h3');
-        return { id: id, title: n.getAttribute('data-lesson-title') || (h ? h.textContent.trim() : id), el: n };
-      });
     }
+    if (tabs.length >= 2) {
+      mode = 'tabs';
+      tabCurrent = currentTabId();
+      return tabs;
+    }
+    return [];
+  }
 
+  function setup() {
+    sections = detectSections();
     totalSections = sections.length;
     setStats();
     save();
