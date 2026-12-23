@@ -10,6 +10,14 @@ window.LESSONS = [
     file: 'present-simple.html'
   },
   {
+    id: 'present-continuous',
+    order: 3,
+    emoji: '🌤️',
+    title: 'Present Continuous Kids',
+    titleAr: 'المضارع المستمر',
+    file: 'present-continuous-kids.html'
+  },
+  {
     id: 'present-simple-kids',
     order: 2,
     emoji: '🎈',
