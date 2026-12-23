@@ -246,6 +246,7 @@
         totalSections = sections.length;
         setStats();
         save();
+        scheduleResume();
       }
     }
     syncHeight();
@@ -308,17 +309,16 @@
     if (tick) clearInterval(tick);
     tick = setInterval(poll, 700);
 
+    scheduleResume();
+  }
+
+  function scheduleResume() {
+    var t = firstUndone();
+    if (!t || Object.keys(done).length === 0) return;
     if (mode === 'tabs') {
-      var t = firstUndone();
-      if (t && Object.keys(done).length > 0 && t !== tabCurrent) {
-        resumeTarget = t;
-        resumeTries = 0;
-      }
+      if (t !== currentTabId()) { resumeTarget = t; resumeTries = 0; }
     } else {
-      var target = firstUndone();
-      if (target && Object.keys(done).length > 0) {
-        setTimeout(function () { goTo(target); }, 500);
-      }
+      setTimeout(function () { goTo(t); }, 500);
     }
   }
 
