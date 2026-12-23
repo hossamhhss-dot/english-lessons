@@ -9,8 +9,7 @@
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
 <script>
 (function () {
-  var parts = ['pc-rev-p1.gz', 'pc-rev-p2.gz', 'pc-rev-p3.gz', 'pc-rev-p4.gz'];
-  var alt = ['pc-rev-p1 (3).gz', 'pc-rev-p2 (3).gz', 'pc-rev-p3 (3).gz', 'pc-rev-p4 (3).gz'];
+  var parts = ['pc-rev2-p1.gz', 'pc-rev2-p2.gz', 'pc-rev2-p3.gz', 'pc-rev2-p4.gz'];
   function inflate(buf) {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
     var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -22,8 +21,8 @@
       return r.arrayBuffer();
     }).then(inflate);
   }
-  function load(u, i) {
-    return grab(u).catch(function () { return grab(alt[i]); });
+  function load(u) {
+    return grab(u);
   }
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
