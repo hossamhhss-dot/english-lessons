@@ -170,6 +170,7 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
 .scard .when{color:var(--muted);font-weight:600;font-size:.88rem}
 .scard .grow{flex:1;min-width:120px}
 .scard select{
+  min-width:190px;max-width:100%;
   border:3px solid var(--line);border-radius:14px;padding:9px 12px;font-weight:700;
   font-family:inherit;font-size:.95rem;background:#fff;color:var(--ink)
 }
@@ -179,7 +180,7 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
 .plist .lt{font-weight:900}
 .plist .pm{color:var(--muted);font-weight:700;font-size:.88rem}
 .plist .sectags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.plist .sectags span{background:#EEF1FF;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;color:#3B4A8C}
+.plist .sectags span{background:#EEF1FF;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;color:#3B4A8C;direction:ltr;unicode-bidi:isolate}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .acts button{
   border:3px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;
