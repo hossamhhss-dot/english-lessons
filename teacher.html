@@ -137,8 +137,25 @@
     return t;
   }
 
+  /* ---------- add a student (top of the list) ---------- */
+  function addBoxEl() {
+    var box = document.createElement('div');
+    box.className = 'addbox top';
+    box.innerHTML =
+      '<button type="button" class="addtoggle" data-act="toggleadd" aria-expanded="false">➕ إضافة طالب</button>' +
+      '<div class="addform" hidden>' +
+      '<p class="sub">الاسم زي ما هيظهرله، والرقم السرّي (سيبه فاضي ونجيبه إحنا)</p>' +
+      '<div class="addbar">' +
+      '<input class="input" data-new="name" placeholder="اسم الطالب" maxlength="60">' +
+      '<input class="input pinmini" data-new="pin" placeholder="الرقم" maxlength="4" inputmode="numeric">' +
+      '<button class="btn teal" type="button" data-act="addstudent">إضافة</button>' +
+      '</div></div>';
+    return box;
+  }
+
   /* ---------- list: names only ---------- */
   function renderList(list) {
+    studentsBox.appendChild(addBoxEl());
     list.forEach(function (st) {
       var row = document.createElement('button');
       row.type = 'button';
@@ -234,15 +251,7 @@
       '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
       '</div>';
 
-    var addBox = '<details class="addbox"><summary>➕ إضافة طالب جديد</summary>' +
-      '<p class="sub">الاسم زي ما هيظهرله، والرقم السرّي (سيبه فاضي ونجيبه إحنا)</p>' +
-      '<div class="addbar">' +
-      '<input class="input" data-new="name" placeholder="اسم الطالب" maxlength="60">' +
-      '<input class="input pinmini" data-new="pin" placeholder="الرقم" maxlength="4" inputmode="numeric">' +
-      '<button class="btn teal" type="button" data-act="addstudent">إضافة</button>' +
-      '</div></details>';
-
-    card.innerHTML = head + lockRow + pinRow + plist + acts + addBox;
+    card.innerHTML = head + lockRow + pinRow + plist + acts;
     studentsBox.appendChild(card);
   }
 
@@ -345,6 +354,17 @@
     if (!el) return;
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
+    if (act === 'toggleadd') {
+      var form = el.parentElement.querySelector('.addform');
+      var shown = !form.hidden;
+      form.hidden = shown;
+      el.setAttribute('aria-expanded', shown ? 'false' : 'true');
+      if (!shown) {
+        var f = form.querySelector('input[data-new="name"]');
+        if (f) f.focus();
+      }
+      return;
+    }
     if (act === 'open') {
       openId = id;
       render(lastData);
