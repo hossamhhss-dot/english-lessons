@@ -30,15 +30,6 @@
   </section>
 
   <section id="dash" hidden>
-    <div class="card">
-      <h2>إضافة طالب</h2>
-      <p class="sub">الاسم زي ما هيظهرله، والرقم السرّي (سيبه فاضي ونجيبه إحنا)</p>
-      <div class="addbar">
-        <input class="input" id="newName" placeholder="اسم الطالب" maxlength="60">
-        <input class="input pinmini" id="newPin" placeholder="الرقم" maxlength="4" inputmode="numeric">
-        <button class="btn teal" id="addBtn" type="button">إضافة</button>
-      </div>
-    </div>
     <div id="students"></div>
   </section>
 </main>
@@ -58,6 +49,8 @@
   var toastEl = document.getElementById('toast');
   var auth = UI.teacher();
   var lastSig = null;
+  var openId = null;   /* which student's details are open */
+  var lastData = [];   /* last dashboard payload, so opening a student needs no round trip */
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -105,13 +98,14 @@
     if (silent && studentsBox.contains(document.activeElement) &&
         /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (silent && [].some.call(
-          studentsBox.querySelectorAll('input[data-pin-input], textarea[data-note-input]'),
+          studentsBox.querySelectorAll('input[data-pin-input], textarea[data-note-input], input[data-new]'),
           function (i) { return (i.value || '').trim(); })) return;
     SB.rpc('teacher_dashboard', { p_token: auth.token }).then(function (res) {
       loginBox.hidden = true;
       dash.hidden = false;
       logoutBtn.hidden = false;
       var list = res.students || [];
+      lastData = list;
       var sig = JSON.stringify(list);
       if (silent && sig === lastSig) return;
       lastSig = sig;
@@ -126,86 +120,130 @@
   function render(list) {
     studentsBox.innerHTML = '';
     if (!list.length) {
-      studentsBox.innerHTML = '<p class="center-note">مفيش طلاب لسه. ضيف أول طالب من فوق.</p>';
+      studentsBox.innerHTML = '<p class="center-note">مفيش طلاب لسه.</p>';
       return;
     }
+    var open = null;
+    if (openId) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === openId) open = list[i];
+      if (!open) openId = null;
+    }
+    if (open) renderDetail(open); else renderList(list);
+  }
+
+  function totalStarsOf(st) {
+    var t = 0;
+    (st.progress || []).forEach(function (p) { t += (p.stars || 0); });
+    return t;
+  }
+
+  /* ---------- list: names only ---------- */
+  function renderList(list) {
     list.forEach(function (st) {
-      var card = document.createElement('article');
-      card.className = 'scard';
-
-      var opts = '<option value="">— اختار درس —</option>';
-      lessonsSorted().forEach(function (l) {
-        opts += '<option value="' + UI.esc(l.id) + '"' + (st.current_lesson === l.id ? ' selected' : '') + '>' +
-          UI.esc(l.title) + '</option>';
-      });
-
-      var unlocked = st.lessons || [];
-      var locks = '';
-      lessonsSorted().forEach(function (l) {
-        var on = unlocked.indexOf(l.id) >= 0;
-        locks += '<label class="' + (on ? 'on' : '') + '">' +
-          '<input type="checkbox" data-act="unlock" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
-          UI.esc(l.title) + '</label>';
-      });
-
-      var totalStars = 0;
-      (st.progress || []).forEach(function (p) { totalStars += (p.stars || 0); });
-      var head = '<div class="head">' +
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'srow';
+      row.setAttribute('data-act', 'open');
+      row.setAttribute('data-id', st.id);
+      row.innerHTML =
         '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
-        '<div class="grow"><div class="nm">' + UI.esc(st.name) + '</div>' +
-        '<div class="when">آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
-        '<span class="chip total">⭐ ' + totalStars + ' <small>المجموع</small></span>' +
-        '<select data-act="lesson" data-id="' + st.id + '" aria-label="الدرس الحالي">' + opts + '</select>' +
-        '</div>';
-
-      var pinRow = '<div class="pinrow">' +
-        '<span class="pinlbl">الرقم السرّي:</span>' +
-        '<b class="pinval">' + UI.esc(st.pin || '—') + '</b>' +
-        '<button type="button" data-act="newpin" data-id="' + st.id + '">رقم سرى جديد 🔄</button>' +
-        '<input class="input pinmini" data-pin-input="' + st.id + '" placeholder="رقم جديد" maxlength="4" inputmode="numeric">' +
-        '<button type="button" data-act="setpin" data-id="' + st.id + '">حفظ الرقم</button>' +
-        '</div>';
-
-      var lockRow = '<div class="lockrow"><span class="pinlbl">الدروس المفتوحة:</span>' + locks + '</div>';
-
-      var notesByLesson = {};
-      (st.notes || []).forEach(function (n) {
-        if (!notesByLesson[n.lesson_id]) notesByLesson[n.lesson_id] = [];
-        notesByLesson[n.lesson_id].push(n);
-      });
-
-      var plist = '<ul class="plist">';
-      lessonsSorted().forEach(function (l) {
-        var p = UI.progressOf(st.progress, l.id);
-        var open = unlocked.indexOf(l.id) >= 0;
-        var hw = hwResult(p);
-        var done = (p && p.sections_done) || [];
-        var total = (p && p.sections_total) || 0;
-        var titles = (p && p.section_titles) || {};
-        var tags = done.map(function (id) { return '<span>' + UI.esc(titles[id] || id) + '</span>'; }).join('');
-        plist += '<li class="lrow' + (open ? '' : ' shut') + '">' +
-          '<div class="prow">' +
-          '<span class="lt">' + (open ? '' : '🔒 ') + UI.esc(l.title) + '</span>' +
-          '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' +
-          (hw ? '<span class="chip ' + hw.cls + '">' + hw.label + '</span>' : '') +
-          '<span class="pm">' + (p ? done.length + ' من ' + (total || '?') + ' أقسام · ' + UI.fmtWhen(p.updated_at) : 'لسه ما بدأش') + '</span>' +
-          '</div>' +
-          (tags ? '<div class="sectags">' + tags + '</div>' : '') +
-          hwDetail(p) +
-          noteBox(st.id, l.id, notesByLesson[l.id] || []) +
-          '<div class="acts"><button type="button" data-act="reset" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '">تصفير الدرس</button></div>' +
-          '</li>';
-      });
-      plist += '</ul>';
-
-      var acts = '<div class="acts">' +
-        ((st.progress || []).length ? '<button type="button" class="danger" data-act="resetall" data-id="' + st.id + '">تصفير كل التقدّم</button>' : '') +
-        '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
-        '</div>';
-
-      card.innerHTML = head + lockRow + pinRow + plist + acts;
-      studentsBox.appendChild(card);
+        '<span class="nm">' + UI.esc(st.name) + '</span>' +
+        '<span class="stars">⭐ ' + totalStarsOf(st) + '</span>' +
+        '<span class="chev">‹</span>';
+      studentsBox.appendChild(row);
     });
+  }
+
+  /* ---------- one student's details ---------- */
+  function renderDetail(st) {
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'backbar';
+    back.setAttribute('data-act', 'back');
+    back.textContent = '→ كل الطلاب';
+    studentsBox.appendChild(back);
+
+    var card = document.createElement('article');
+    card.className = 'scard';
+
+    var opts = '<option value="">— اختار درس —</option>';
+    lessonsSorted().forEach(function (l) {
+      opts += '<option value="' + UI.esc(l.id) + '"' + (st.current_lesson === l.id ? ' selected' : '') + '>' +
+        UI.esc(l.title) + '</option>';
+    });
+
+    var unlocked = st.lessons || [];
+    var locks = '';
+    lessonsSorted().forEach(function (l) {
+      var on = unlocked.indexOf(l.id) >= 0;
+      locks += '<label class="' + (on ? 'on' : '') + '">' +
+        '<input type="checkbox" data-act="unlock" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
+        UI.esc(l.title) + '</label>';
+    });
+
+    var head = '<div class="head">' +
+      '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
+      '<div class="grow"><div class="detailname">' + UI.esc(st.name) + '</div>' +
+      '<div class="when">آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
+      '<span class="chip total">⭐ ' + totalStarsOf(st) + ' <small>المجموع</small></span>' +
+      '<select data-act="lesson" data-id="' + st.id + '" aria-label="الدرس الحالي">' + opts + '</select>' +
+      '</div>';
+
+    var pinRow = '<div class="pinrow">' +
+      '<span class="pinlbl">الرقم السرّي:</span>' +
+      '<b class="pinval">' + UI.esc(st.pin || '—') + '</b>' +
+      '<button type="button" data-act="newpin" data-id="' + st.id + '">رقم سرى جديد 🔄</button>' +
+      '<input class="input pinmini" data-pin-input="' + st.id + '" placeholder="رقم جديد" maxlength="4" inputmode="numeric">' +
+      '<button type="button" data-act="setpin" data-id="' + st.id + '">حفظ الرقم</button>' +
+      '</div>';
+
+    var lockRow = '<div class="lockrow"><span class="pinlbl">الدروس المفتوحة:</span>' + locks + '</div>';
+
+    var notesByLesson = {};
+    (st.notes || []).forEach(function (n) {
+      if (!notesByLesson[n.lesson_id]) notesByLesson[n.lesson_id] = [];
+      notesByLesson[n.lesson_id].push(n);
+    });
+
+    var plist = '<ul class="plist">';
+    lessonsSorted().forEach(function (l) {
+      var p = UI.progressOf(st.progress, l.id);
+      var open = unlocked.indexOf(l.id) >= 0;
+      var hw = hwResult(p);
+      var done = (p && p.sections_done) || [];
+      var total = (p && p.sections_total) || 0;
+      var titles = (p && p.section_titles) || {};
+      var tags = done.map(function (id) { return '<span>' + UI.esc(titles[id] || id) + '</span>'; }).join('');
+      plist += '<li class="lrow' + (open ? '' : ' shut') + '">' +
+        '<div class="prow">' +
+        '<span class="lt">' + (open ? '' : '🔒 ') + UI.esc(l.title) + '</span>' +
+        '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' +
+        (hw ? '<span class="chip ' + hw.cls + '">' + hw.label + '</span>' : '') +
+        '<span class="pm">' + (p ? done.length + ' من ' + (total || '?') + ' أقسام · ' + UI.fmtWhen(p.updated_at) : 'لسه ما بدأش') + '</span>' +
+        '</div>' +
+        (tags ? '<div class="sectags">' + tags + '</div>' : '') +
+        hwDetail(p) +
+        noteBox(st.id, l.id, notesByLesson[l.id] || []) +
+        '<div class="acts"><button type="button" data-act="reset" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '">تصفير الدرس</button></div>' +
+        '</li>';
+    });
+    plist += '</ul>';
+
+    var acts = '<div class="acts">' +
+      ((st.progress || []).length ? '<button type="button" class="danger" data-act="resetall" data-id="' + st.id + '">تصفير كل التقدّم</button>' : '') +
+      '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
+      '</div>';
+
+    var addBox = '<details class="addbox"><summary>➕ إضافة طالب جديد</summary>' +
+      '<p class="sub">الاسم زي ما هيظهرله، والرقم السرّي (سيبه فاضي ونجيبه إحنا)</p>' +
+      '<div class="addbar">' +
+      '<input class="input" data-new="name" placeholder="اسم الطالب" maxlength="60">' +
+      '<input class="input pinmini" data-new="pin" placeholder="الرقم" maxlength="4" inputmode="numeric">' +
+      '<button class="btn teal" type="button" data-act="addstudent">إضافة</button>' +
+      '</div></details>';
+
+    card.innerHTML = head + lockRow + pinRow + plist + acts + addBox;
+    studentsBox.appendChild(card);
   }
 
   /* ---------- homework result + notes ---------- */
@@ -257,8 +295,9 @@
   }
 
   function addStudent() {
-    var nameEl = document.getElementById('newName');
-    var pinEl = document.getElementById('newPin');
+    var nameEl = studentsBox.querySelector('input[data-new="name"]');
+    var pinEl = studentsBox.querySelector('input[data-new="pin"]');
+    if (!nameEl) return;
     var name = (nameEl.value || '').trim();
     var pin = (pinEl.value || '').replace(/[^0-9]/g, '');
     if (!name) { toast('اكتب اسم الطالب'); return; }
@@ -306,6 +345,22 @@
     if (!el) return;
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
+    if (act === 'open') {
+      openId = id;
+      render(lastData);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (act === 'back') {
+      openId = null;
+      render(lastData);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (act === 'addstudent') {
+      addStudent();
+      return;
+    }
     if (act === 'reset') {
       if (!confirm('تصفير تقدّم الطالب في الدرس ده؟')) return;
       SB.rpc('teacher_reset_progress', { p_token: auth.token, p_student: id, p_lesson: el.getAttribute('data-lesson') })
@@ -319,7 +374,7 @@
     } else if (act === 'delete') {
       if (!confirm('مسح الطالب نهائي؟ كل تقدّمه هيروح.')) return;
       SB.rpc('teacher_remove_student', { p_token: auth.token, p_student: id })
-        .then(function () { toast('اتمسح'); load(); })
+        .then(function () { toast('اتمسح'); openId = null; lastSig = null; load(); })
         .catch(function (e) { toast('مش قادر أمسح'); console.error(e); });
     } else if (act === 'addnote') {
       var lid = el.getAttribute('data-lesson');
@@ -365,8 +420,12 @@
 
   document.getElementById('loginBtn').addEventListener('click', login);
   document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  document.getElementById('addBtn').addEventListener('click', addStudent);
-  document.getElementById('newName').addEventListener('keydown', function (e) { if (e.key === 'Enter') addStudent(); });
+  studentsBox.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-new') === 'name') {
+      e.preventDefault();
+      addStudent();
+    }
+  });
   logoutBtn.addEventListener('click', function () {
     if (auth && auth.token) SB.rpc('teacher_logout', { p_token: auth.token }).catch(function () {});
     UI.clearTeacher();
