@@ -1,5 +1,5 @@
-/* Lesson list. To add a lesson: drop its .html file in lessons/ and add one entry here.
-   Nothing else in the app needs to change. */
+/* Lesson list. To add a lesson: drop its .html file in the repository root and add one
+   entry here. Nothing else in the app needs to change. */
 window.LESSONS = [
   {
     id: 'present-simple',
@@ -8,6 +8,14 @@ window.LESSONS = [
     title: 'Present Simple — Review',
     titleAr: 'المضارع البسيط',
     file: 'present-simple.html'
+  },
+  {
+    id: 'present-simple-kids',
+    order: 2,
+    emoji: '🎈',
+    title: 'Present Simple Kids',
+    titleAr: 'المضارع البسيط · لينا وميمى',
+    file: 'present-simple-kids.html'
   }
 ];
 
