@@ -254,3 +254,53 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
   font-size:.8rem;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer}
 .live-chips button:hover{background:#E1E7FA}
 .muted{color:var(--muted);font-size:.85rem;font-weight:600}
+
+/* ---------- stars, homework result, notes ---------- */
+.chip.total{background:var(--ink);color:#fff}
+.chip.total small{font-weight:700;font-size:.72rem;opacity:.75;margin-inline-start:3px}
+.chip.hw-score{background:#E8F7EE;color:#1F6B43}
+.starbar{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:var(--radius);
+  padding:14px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
+.starbar .big{font-size:1.7rem;font-weight:900}
+.starbar .lbl{font-weight:700;font-size:.95rem;opacity:.9}
+.lockrow{background:#FFFBF0;border:3px solid var(--sun);border-radius:16px;padding:12px 14px;margin:10px 0 12px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lockrow .pinlbl{font-weight:900;color:var(--ink)}
+.plist .lrow.shut{opacity:.62}
+.plist .lrow.shut .lt{text-decoration:line-through}
+.notebox{margin:10px 0 4px;border-top:2px dashed var(--line);padding-top:10px}
+.notebox .nbhead{font-weight:900;font-size:.88rem;color:var(--muted);margin-bottom:6px}
+.nlist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.nlist li{background:#FFFBF0;border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;
+  flex-wrap:wrap;gap:8px;align-items:baseline}
+.nlist .nbody{flex:1 1 100%;margin:0;font-weight:700;line-height:1.6;white-space:pre-wrap}
+.nlist .nd{color:var(--muted);font-size:.8rem;font-weight:700}
+.nlist .nedit,.nlist button{background:#EEF1FB;border:2px solid #D6DCF2;border-radius:999px;padding:4px 10px;
+  font-size:.78rem;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer}
+.ninput{width:100%;font-family:inherit;font-size:.92rem;font-weight:600;border:2px solid var(--line);
+  border-radius:12px;padding:9px 11px;background:#fff;color:var(--ink);resize:vertical;margin-bottom:8px}
+.ninput:focus{outline:3px solid rgba(255,197,49,.5);border-color:var(--sun)}
+.nadd{background:var(--teal);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-family:inherit;
+  font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 3px 0 rgba(43,179,163,.3)}
+.pnote{background:#FFF8E6;border:3px solid var(--sun);border-radius:16px;padding:12px 14px;margin:14px 0 0}
+.pnote .pnhead{font-weight:900;font-size:.88rem;color:#7A6500;margin-bottom:6px}
+.pnote p{margin:0;font-weight:700;line-height:1.7;white-space:pre-wrap}
+.pnote.old{background:#fff;border-color:var(--line);margin-top:8px}
+.pnote details{margin-top:8px}
+.pnote summary{cursor:pointer;font-weight:800;font-size:.85rem;color:var(--muted)}
+
+/* ---------- homework review ---------- */
+.hwbox{margin:10px 0 4px;border-top:2px dashed var(--line);padding-top:10px}
+.hwbox>summary{cursor:pointer;font-weight:800;font-size:.88rem;color:var(--ink)}
+.hwbox .hbhead{font-weight:800;font-size:.88rem}
+.hwbox .hbnone{margin:6px 0 0;color:var(--muted);font-weight:600;font-size:.85rem}
+.hwlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.hwlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;background:#fff;border:2px solid var(--line);
+  border-radius:12px;padding:7px 10px;font-size:.86rem}
+.hwlist .hq{flex:1 1 100%;font-weight:700;color:var(--ink)}
+.hwlist .ha{font-weight:800;color:var(--muted)}
+.hwlist .ok{color:#1F8A52;font-weight:900}
+.hwlist .no{color:#C94F4F;font-weight:900}
+.hwlist .na{color:var(--muted);font-weight:900}
+.myhw{margin:14px 0 0;background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 12px}
+.myhw>summary{cursor:pointer;font-weight:800;font-size:.9rem}

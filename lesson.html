@@ -20,12 +20,6 @@
   <div class="lsprog"><i id="lsbar" style="width:0%"></i></div>
 </header>
 
-<div class="teachnote" id="teachnote" hidden>
-  <span class="tn-ico">👩‍🏫</span>
-  <span class="tn-txt" id="teachnote-text"></span>
-  <button type="button" class="tn-x" id="teachnote-x" aria-label="إخفاء">✕</button>
-</div>
-
 <div class="hwstrip">
   <div class="wrap">
     <span class="lbl">ورقة الواجب:</span>
@@ -74,8 +68,8 @@
   var tick = null;
   var resumeTarget = null;
   var resumeTries = 0;
-  var pollTimer = null;
-  var pendingSection = null;
+  var hwSent = null;
+  var hwWatched = false;
 
   document.getElementById('sname').textContent = session.name || '';
   document.getElementById('ltitle').textContent = lesson.title;
@@ -259,10 +253,8 @@
     }
     syncHeight();
     readStars();
-    if (pendingSection && sections.length) {
-      goToSection(pendingSection, 0);
-      pendingSection = null;
-    }
+    saveHomework();
+    watchHomeworkDone();
     if (mode === 'tabs') {
       var cur = currentTabId();
       if (cur && cur !== tabCurrent) {
@@ -367,9 +359,6 @@
     }
   });
 
-  document.getElementById('teachnote-x').addEventListener('click', function () {
-    document.getElementById('teachnote').hidden = true;
-  });
   document.getElementById('hw-open').addEventListener('click', openHomework);
   document.getElementById('hw-printed').addEventListener('click', function () {
     if (hwState !== 'done') hwState = 'printed';
@@ -387,68 +376,76 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', syncHeight);
 
-  /* ---------- live control from the teacher ---------- */
-  function notice(text) {
-    document.getElementById('teachnote-text').textContent = text;
-    document.getElementById('teachnote').hidden = false;
-  }
-
-  function sectionById(id) {
-    for (var i = 0; i < sections.length; i++) if (sections[i].id === id) return sections[i];
+  /* ---------- homework: her answers + result, from the lesson itself ---------- */
+  function readHomework() {
+    if (!doc) return null;
+    var qs = doc.querySelectorAll('.q');
+    if (qs.length) {
+      var rows = [], score = 0, max = 0;
+      for (var i = 0; i < qs.length; i++) {
+        var q = qs[i];
+        var qt = q.querySelector('.qt');
+        var opts = q.querySelectorAll('.qop');
+        if (!opts.length) continue;
+        max++;
+        var picked = q.querySelector('.qop.picked');
+        var ok = null;
+        if (picked) {
+          if (picked.classList.contains('correct')) { ok = true; score++; }
+          else if (picked.classList.contains('wrong')) { ok = false; }
+        }
+        rows.push({
+          q: (qt ? qt.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 300),
+          a: picked ? (picked.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120) : '',
+          ok: ok
+        });
+      }
+      if (!max) return null;
+      return { score: score, max: max, detail: { kind: 'check', rows: rows } };
+    }
+    var bar = doc.querySelector('[role="progressbar"][aria-label*="Homework" i]');
+    if (bar) {
+      var answered = parseInt(bar.getAttribute('aria-valuenow') || '0', 10) || 0;
+      var total = parseInt(bar.getAttribute('aria-valuemax') || '0', 10) || 0;
+      if (!total) return null;
+      return { score: null, max: null, detail: { kind: 'answered', answered: answered, total: total } };
+    }
     return null;
   }
 
-  function goToSection(id, tries) {
-    var s = sectionById(id);
-    if (!s) {
-      if ((tries || 0) < 24) {
-        setTimeout(function () { goToSection(id, (tries || 0) + 1); }, 500);
-      }
+  function saveHomework() {
+    var hw = readHomework();
+    if (!hw) return;
+    var key = JSON.stringify(hw.detail);
+    if (key === hwSent) return;
+    if (hw.score === null) {
+      if (hw.detail.answered <= 0) return;
+      hwSent = key;
+      SB.rpc('save_homework', {
+        p_token: session.token, p_lesson: lesson.id,
+        p_score: hw.detail.answered, p_max: hw.detail.total, p_detail: hw.detail
+      }).catch(function (e) { console.error('hw save failed', e); });
       return;
     }
-    goTo(id);
-    notice('المدرس نقلك لـ «' + s.title + '» 👩‍🏫');
+    hwSent = key;
+    SB.rpc('save_homework', {
+      p_token: session.token, p_lesson: lesson.id,
+      p_score: hw.score, p_max: hw.max, p_detail: hw.detail
+    }).catch(function (e) { console.error('hw save failed', e); });
   }
 
-  function remember(key, val) {
-    try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-  }
-  function recall(key) {
-    try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { return null; }
-  }
-  function forget(key) { try { sessionStorage.removeItem(key); } catch (e) {} }
-
-  function applyCommand(cmd) {
-    if (!cmd) return;
-    if (cmd.kind === 'open_lesson' && cmd.lesson_id) {
-      if (cmd.lesson_id === lesson.id) { notice('المدرس فتحلك الدرس ده 👩‍🏫'); return; }
-      remember('el.moved', { lesson: cmd.lesson_id, notice: 'المدرس فتحلك درس تاني 👩‍🏫' });
-      location.href = 'lesson.html?lesson=' + encodeURIComponent(cmd.lesson_id);
-      return;
+  function watchHomeworkDone() {
+    if (!doc) return;
+    var btns = doc.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.getAttribute('data-hw-watch')) continue;
+      if (!/I Did My Homework/i.test(b.textContent || '')) continue;
+      b.setAttribute('data-hw-watch', '1');
+      b.addEventListener('click', function () {
+        if (hwState !== 'done') { hwState = 'done'; setStats(); save(); }
+      });
     }
-    if (cmd.kind === 'goto_section' && cmd.section_id) {
-      if (cmd.lesson_id && cmd.lesson_id !== lesson.id) {
-        remember('el.moved', { lesson: cmd.lesson_id, section: cmd.section_id });
-        location.href = 'lesson.html?lesson=' + encodeURIComponent(cmd.lesson_id);
-        return;
-      }
-      goToSection(cmd.section_id, 0);
-    }
-  }
-
-  function onePoll() {
-    if (!session || !session.token) return;
-    SB.rpc('student_poll', { p_token: session.token }).then(function (res) {
-      if (res && res.command) applyCommand(res.command);
-    }).catch(function (e) {
-      if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); }
-    });
-  }
-
-  function startLive() {
-    if (pollTimer) return;
-    pollTimer = setInterval(function () { if (!document.hidden) onePoll(); }, 6000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) onePoll(); });
   }
 
   function showLocked() {
@@ -472,14 +469,7 @@
       hwState = p.homework_state || 'none';
     }
     setStats();
-    var moved = recall('el.moved');
-    if (moved && moved.lesson === lesson.id) {
-      forget('el.moved');
-      if (moved.section) pendingSection = moved.section;
-      else notice(moved.notice || 'المدرس نقلك هنا 👩‍🏫');
-    }
     frame.src = lesson.file;
-    startLive();
   }).catch(function (e) {
     if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); return; }
     console.error(e);

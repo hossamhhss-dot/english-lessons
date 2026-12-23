@@ -38,25 +38,46 @@
   var main = document.getElementById('main');
   var note = document.getElementById('note');
 
-  function remember(key, val) {
-    try { sessionStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  function hwLabel(p) {
+    if (!p) return '';
+    if (p.homework_score != null && p.homework_max) return 'الواجب: ' + p.homework_score + ' / ' + p.homework_max;
+    if (p.homework_state === 'done') return 'عملت الواجب';
+    if (p.homework_state === 'printed') return 'طبعت الورقة';
+    return '';
   }
 
-  function goToLesson(lessonId, sectionId, text) {
-    if (!lessonId) return;
-    remember('el.moved', sectionId ? { lesson: lessonId, section: sectionId } : { lesson: lessonId, notice: text });
-    location.href = 'lesson.html?lesson=' + encodeURIComponent(lessonId);
+  function hwClass(p) {
+    if (!p) return 'hw-none';
+    if (p.homework_score != null && p.homework_max) return 'hw-score';
+    return UI.homeworkClass(p.homework_state);
   }
 
-  setInterval(function () {
-    if (document.hidden) return;
-    SB.rpc('student_poll', { p_token: session.token }).then(function (res) {
-      var cmd = res && res.command;
-      if (!cmd) return;
-      if (cmd.kind === 'open_lesson') goToLesson(cmd.lesson_id, null, 'المدرس فتحلك درس 👩‍🏫');
-      else if (cmd.kind === 'goto_section') goToLesson(cmd.lesson_id, cmd.section_id, null);
-    }).catch(function () {});
-  }, 6000);
+  function hwDetailHtml(p) {
+    var d = p && p.homework_detail;
+    if (!d || d.kind !== 'check') return '';
+    var rows = d.rows || [];
+    if (!rows.length) return '';
+    return '<details class="myhw"><summary>شوفي إجاباتك في الواجب</summary><ul class="hwlist">' + rows.map(function (r) {
+      var mark = r.ok === true ? '<span class="ok">✓</span>' : r.ok === false ? '<span class="no">✗</span>' : '<span class="na">—</span>';
+      return '<li>' + mark + '<span class="hq">' + UI.esc(r.q) + '</span><span class="ha">' +
+        (r.a ? UI.esc(r.a) : 'ما جاوبتش') + '</span></li>';
+    }).join('') + '</ul></details>';
+  }
+
+  function notesHtml(notes, lessonId) {
+    var mine = (notes || []).filter(function (n) { return n.lesson_id === lessonId; });
+    if (!mine.length) return '';
+    var latest = mine[0];
+    var older = mine.slice(1);
+    return '<div class="pnote">' +
+      '<div class="pnhead">📝 ملاحظة لولي الأمر · ' + UI.fmtWhen(latest.created_at) + '</div>' +
+      '<p>' + UI.esc(latest.body) + '</p>' +
+      (older.length ? '<details><summary>ملاحظات أقدم (' + older.length + ')</summary>' +
+        older.map(function (n) {
+          return '<div class="pnote old"><div class="pnhead">' + UI.fmtWhen(n.created_at) + '</div><p>' + UI.esc(n.body) + '</p></div>';
+        }).join('') + '</details>' : '') +
+      '</div>';
+  }
 
   SB.rpc('student_state', { p_token: session.token }).then(function (state) {
     var student = state.student;
@@ -68,6 +89,15 @@
     var lessons = window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
     var currentId = student.current_lesson || (lessons[0] && lessons[0].id);
     var allowed = state.lessons || [];
+    var notes = state.notes || [];
+
+    var totalStars = 0;
+    (progress || []).forEach(function (p) { totalStars += (p.stars || 0); });
+    var starBar = document.createElement('div');
+    starBar.className = 'starbar';
+    starBar.innerHTML = '<span class="big">⭐ ' + totalStars + '</span>' +
+      '<span class="lbl">مجموع نجومك في كل الدروس</span>';
+    main.appendChild(starBar);
 
     lessons.forEach(function (lesson) {
       var p = UI.progressOf(progress, lesson.id);
@@ -84,8 +114,8 @@
         '<span class="emoji">' + lesson.emoji + '</span>' +
         '<div class="grow"><h3>' + UI.esc(lesson.title) + '</h3>' +
         '<div class="ar">' + UI.esc(lesson.titleAr || '') + ' · درس ' + lesson.order + '</div></div>' +
-        (started ? '<span class="chip stars">⭐ ' + (p.stars || 0) + '</span>' : '') +
-        (started ? '<span class="chip ' + UI.homeworkClass(p.homework_state) + '">' + UI.homeworkLabel(p.homework_state) + '</span>' : '') +
+        (unlocked ? '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' : '') +
+        (hwLabel(p) ? '<span class="chip ' + hwClass(p) + '">' + hwLabel(p) + '</span>' : '') +
         (isCurrent && unlocked ? '<span class="chip current">درسك الحالي</span>' : '') +
         (unlocked ? '' : '<span class="chip locked">🔒 مقفول</span>') +
         '</div>';
@@ -102,7 +132,7 @@
           encodeURIComponent(lesson.id) + '">' + btnLabel + ' ←</a></p>'
         : '<p class="locked-note">الدرس ده مقفول. كلّم المدرس عشان يفتحه.</p>';
 
-      card.innerHTML = head + bar + meta + btn;
+      card.innerHTML = head + bar + meta + hwDetailHtml(p) + notesHtml(notes, lesson.id) + btn;
       main.appendChild(card);
     });
   }).catch(function (e) {

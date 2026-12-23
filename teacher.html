@@ -104,6 +104,9 @@
     if (!auth || !auth.token) { showLogin(); return; }
     if (silent && studentsBox.contains(document.activeElement) &&
         /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (silent && [].some.call(
+          studentsBox.querySelectorAll('input[data-pin-input], textarea[data-note-input]'),
+          function (i) { return (i.value || '').trim(); })) return;
     SB.rpc('teacher_dashboard', { p_token: auth.token }).then(function (res) {
       loginBox.hidden = true;
       dash.hidden = false;
@@ -121,7 +124,6 @@
   }
 
   function render(list) {
-    var keep = snapshotState();
     studentsBox.innerHTML = '';
     if (!list.length) {
       studentsBox.innerHTML = '<p class="center-note">مفيش طلاب لسه. ضيف أول طالب من فوق.</p>';
@@ -146,12 +148,13 @@
           UI.esc(l.title) + '</label>';
       });
 
-      var online = isOnline(st);
+      var totalStars = 0;
+      (st.progress || []).forEach(function (p) { totalStars += (p.stars || 0); });
       var head = '<div class="head">' +
         '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
         '<div class="grow"><div class="nm">' + UI.esc(st.name) + '</div>' +
-        '<div class="when">' + (online ? '<span class="live-dot on"></span>متصلة دلوقتي · ' : '') +
-        'آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
+        '<div class="when">آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
+        '<span class="chip total">⭐ ' + totalStars + ' <small>المجموع</small></span>' +
         '<select data-act="lesson" data-id="' + st.id + '" aria-label="الدرس الحالي">' + opts + '</select>' +
         '</div>';
 
@@ -165,33 +168,31 @@
 
       var lockRow = '<div class="lockrow"><span class="pinlbl">الدروس المفتوحة:</span>' + locks + '</div>';
 
-      var live = '<details class="livebox" data-live="' + st.id + '">' +
-        '<summary><span class="live-dot' + (online ? ' on' : '') + '"></span>تحكّم مباشر 🎮' +
-        '<span class="livewhen">' + (online ? 'متصلة دلوقتي' : 'آخر ظهور: ' + UI.fmtWhen(st.last_seen_at)) + '</span>' +
-        '</summary>' +
-        '<div class="livebody" data-livebody="' + st.id + '"><p class="muted">…</p></div>' +
-        '</details>';
+      var notesByLesson = {};
+      (st.notes || []).forEach(function (n) {
+        if (!notesByLesson[n.lesson_id]) notesByLesson[n.lesson_id] = [];
+        notesByLesson[n.lesson_id].push(n);
+      });
 
       var plist = '<ul class="plist">';
       lessonsSorted().forEach(function (l) {
         var p = UI.progressOf(st.progress, l.id);
-        if (!p) {
-          plist += '<li><div class="prow"><span class="lt">' + UI.esc(l.title) + '</span>' +
-            '<span class="pm">لسه ما بدأش</span></div></li>';
-          return;
-        }
-        var done = p.sections_done || [];
-        var total = p.sections_total || 0;
-        var titles = p.section_titles || {};
+        var open = unlocked.indexOf(l.id) >= 0;
+        var hw = hwResult(p);
+        var done = (p && p.sections_done) || [];
+        var total = (p && p.sections_total) || 0;
+        var titles = (p && p.section_titles) || {};
         var tags = done.map(function (id) { return '<span>' + UI.esc(titles[id] || id) + '</span>'; }).join('');
-        plist += '<li>' +
+        plist += '<li class="lrow' + (open ? '' : ' shut') + '">' +
           '<div class="prow">' +
-          '<span class="lt">' + UI.esc(l.title) + '</span>' +
-          '<span class="chip stars">⭐ ' + (p.stars || 0) + '</span>' +
-          '<span class="chip ' + UI.homeworkClass(p.homework_state) + '">' + UI.homeworkLabel(p.homework_state) + '</span>' +
-          '<span class="pm">' + done.length + ' من ' + (total || '?') + ' أقسام · ' + UI.fmtWhen(p.updated_at) + '</span>' +
+          '<span class="lt">' + (open ? '' : '🔒 ') + UI.esc(l.title) + '</span>' +
+          '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' +
+          (hw ? '<span class="chip ' + hw.cls + '">' + hw.label + '</span>' : '') +
+          '<span class="pm">' + (p ? done.length + ' من ' + (total || '?') + ' أقسام · ' + UI.fmtWhen(p.updated_at) : 'لسه ما بدأش') + '</span>' +
           '</div>' +
           (tags ? '<div class="sectags">' + tags + '</div>' : '') +
+          hwDetail(p) +
+          noteBox(st.id, l.id, notesByLesson[l.id] || []) +
           '<div class="acts"><button type="button" data-act="reset" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '">تصفير الدرس</button></div>' +
           '</li>';
       });
@@ -202,136 +203,57 @@
         '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
         '</div>';
 
-      card.innerHTML = head + live + pinRow + lockRow + plist + acts;
+      card.innerHTML = head + lockRow + pinRow + plist + acts;
       studentsBox.appendChild(card);
     });
-    restoreState(keep);
   }
 
-  /* ---------- live control ---------- */
-  function isOnline(st) {
-    if (!st || !st.last_seen_at) return false;
-    return (Date.now() - new Date(st.last_seen_at).getTime()) < 120000;
-  }
-
-  function snapshotState() {
-    var keep = { open: {}, pins: {} };
-    [].forEach.call(studentsBox.querySelectorAll('details[data-live]'), function (d) {
-      if (d.open) keep.open[d.getAttribute('data-live')] = true;
-    });
-    [].forEach.call(studentsBox.querySelectorAll('input[data-pin-input]'), function (i) {
-      if (i.value) keep.pins[i.getAttribute('data-pin-input')] = i.value;
-    });
-    return keep;
-  }
-
-  function restoreState(keep) {
-    Object.keys(keep.open).forEach(function (id) {
-      var d = studentsBox.querySelector('details[data-live="' + id + '"]');
-      if (d) { d.open = true; fillLive(id, currentUnlocked(id)); }
-    });
-    Object.keys(keep.pins).forEach(function (id) {
-      var i = studentsBox.querySelector('input[data-pin-input="' + id + '"]');
-      if (i) i.value = keep.pins[id];
-    });
-  }
-
-  var sectionCache = {};
-
-  function slug(text, i) {
-    var s = String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return s || ('tab-' + i);
-  }
-
-  /* Same rules the lesson shell uses, so the ids match on both sides. */
-  function detectSections(file) {
-    if (sectionCache[file]) return Promise.resolve(sectionCache[file]);
-    return new Promise(function (resolve) {
-      var f = document.createElement('iframe');
-      f.setAttribute('aria-hidden', 'true');
-      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:700px;border:0';
-      document.body.appendChild(f);
-      var settled = false;
-      function finish() {
-        if (settled) return;
-        settled = true;
-        var out = [];
-        try {
-          var d = f.contentDocument;
-          var secEls = [].slice.call(d.querySelectorAll('section[id], [data-lesson-section]'));
-          var nav = d.querySelector('nav[aria-label*="section" i]') || d.querySelector('nav');
-          var btns = nav ? [].slice.call(nav.querySelectorAll('button')) : [];
-          if (secEls.length >= 2 || (secEls.length === 1 && btns.length < 2)) {
-            out = secEls.map(function (n) {
-              var id = n.id || n.getAttribute('data-lesson-section') || 'lesson';
-              var h = n.querySelector('h2, h3');
-              var title = n.getAttribute('data-lesson-title') || (h ? h.textContent.trim() : id);
-              return { id: id, title: title };
-            });
-          } else if (btns.length >= 2) {
-            var used = {};
-            out = btns.map(function (b, i) {
-              var title = (b.textContent || '').replace(/\s+/g, ' ').trim() || ('Tab ' + (i + 1));
-              var id = slug(title, i);
-              if (used[id]) { used[id]++; id = id + '-' + used[id]; } else { used[id] = 1; }
-              return { id: id, title: title };
-            });
-          }
-        } catch (e) { out = []; }
-        try { f.remove(); } catch (e) {}
-        sectionCache[file] = out;
-        resolve(out);
-      }
-      f.addEventListener('load', function () { setTimeout(finish, 2000); });
-      setTimeout(finish, 9000);
-      f.src = file;
-    });
-  }
-
-  function fillLive(id, unlocked) {
-    var body = studentsBox.querySelector('[data-livebody="' + id + '"]');
-    if (!body) return;
-    if (!unlocked.length) {
-      body.innerHTML = '<p class="muted">مفيش دروس مفتوحة للطالب ده. افتح درس من «الدروس المفتوحة» الأول.</p>';
-      return;
+  /* ---------- homework result + notes ---------- */
+  function hwResult(p) {
+    if (!p) return null;
+    if (p.homework_score != null && p.homework_max) {
+      return { cls: 'hw-score', label: 'الواجب: ' + p.homework_score + ' / ' + p.homework_max };
     }
-    body.innerHTML = unlocked.map(function (lid) {
-      var l = window.lessonById(lid);
-      if (!l) return '';
-      return '<div class="live-lesson">' +
-        '<div class="lt">' + UI.esc(l.title) + '</div>' +
-        '<div class="livebtns">' +
-        '<button type="button" class="sendlesson" data-act="sendlesson" data-id="' + id + '" data-lesson="' + UI.esc(lid) + '">افتح الدرس عندها ▶</button>' +
-        '<span class="muted">أو ودّيها لقسم:</span>' +
-        '</div>' +
-        '<div class="live-chips" data-chips="' + id + '|' + lid + '"><span class="muted">بجيب الأقسام…</span></div>' +
-        '</div>';
-    }).join('');
-    unlocked.forEach(function (lid) {
-      var l = window.lessonById(lid);
-      if (!l) return;
-      detectSections(l.file).then(function (secs) {
-        var box = studentsBox.querySelector('[data-chips="' + id + '|' + lid + '"]');
-        if (!box) return;
-        if (!secs.length) { box.innerHTML = '<span class="muted">مفيش أقسام معروفة في الدرس ده</span>'; return; }
-        box.innerHTML = secs.map(function (s) {
-          return '<button type="button" data-act="sendsection" data-id="' + id + '" data-lesson="' + UI.esc(lid) +
-            '" data-section="' + UI.esc(s.id) + '">' + UI.esc(s.title) + '</button>';
-        }).join('');
-      });
-    });
+    if (p.homework_state === 'done') return { cls: 'hw-done', label: 'عملت الواجب' };
+    if (p.homework_state === 'printed') return { cls: 'hw-printed', label: 'طبعت الورقة' };
+    return null;
   }
 
-  function sendCommand(id, kind, lessonId, sectionId) {
-    SB.rpc('teacher_send_command', {
-      p_token: auth.token,
-      p_student: id,
-      p_kind: kind,
-      p_lesson: lessonId,
-      p_section: sectionId
-    }).then(function () {
-      toast(kind === 'open_lesson' ? 'اتبعت ✔ هيوصلها لو الصفحة مفتوحة' : 'اتبعت ✔ ودّيها للقسم ده');
-    }).catch(function (e) { toast('مش قادر أبعت الأمر'); console.error(e); });
+  function hwDetail(p) {
+    var d = p && p.homework_detail;
+    if (!d) return '';
+    if (d.kind === 'answered') {
+      return '<div class="hwbox"><div class="hbhead">📄 الواجب: جاوبت ' + (d.answered || 0) + ' من ' + (d.total || 0) +
+        '</div><p class="hbnone">الدرس ده مافيهوش تصحيح تلقائي — المدرس بيشوف إنها جاوبت بس.</p></div>';
+    }
+    var rows = d.rows || [];
+    if (!rows.length) return '';
+    var right = 0;
+    rows.forEach(function (r) { if (r.ok === true) right++; });
+    return '<details class="hwbox"><summary>📄 شوف إجابات الواجب (' + right + ' صح من ' + rows.length + ')</summary>' +
+      '<ul class="hwlist">' + rows.map(function (r) {
+        var mark = r.ok === true ? '<span class="ok">✓</span>' : r.ok === false ? '<span class="no">✗</span>' : '<span class="na">—</span>';
+        return '<li>' + mark + '<span class="hq">' + UI.esc(r.q) + '</span>' +
+          '<span class="ha">' + (r.a ? UI.esc(r.a) : 'ما جاوبتش') + '</span></li>';
+      }).join('') + '</ul></details>';
+  }
+
+  function noteBox(studentId, lessonId, notes) {
+    var list = notes.length
+      ? '<ul class="nlist">' + notes.map(function (n) {
+          return '<li data-note="' + n.id + '">' +
+            '<p class="nbody">' + UI.esc(n.body) + '</p>' +
+            '<span class="nd">' + UI.fmtWhen(n.created_at) +
+              (n.updated_at && n.updated_at !== n.created_at ? ' · اتعدلت' : '') + '</span>' +
+            '<button type="button" class="nedit" data-act="editnote" data-note="' + n.id + '">تعديل</button>' +
+            '</li>';
+        }).join('') + '</ul>'
+      : '';
+    return '<div class="notebox">' +
+      '<div class="nbhead">📝 ملاحظات لولي الأمر</div>' + list +
+      '<textarea class="ninput" data-note-input="' + studentId + '|' + lessonId + '" rows="2" placeholder="اكتب ملاحظة لولي الأمر…"></textarea>' +
+      '<button type="button" class="nadd" data-act="addnote" data-id="' + studentId + '" data-lesson="' + lessonId + '">حفظ الملاحظة</button>' +
+      '</div>';
   }
 
   function addStudent() {
@@ -399,10 +321,34 @@
       SB.rpc('teacher_remove_student', { p_token: auth.token, p_student: id })
         .then(function () { toast('اتمسح'); load(); })
         .catch(function (e) { toast('مش قادر أمسح'); console.error(e); });
-    } else if (act === 'sendlesson') {
-      sendCommand(id, 'open_lesson', el.getAttribute('data-lesson'), null);
-    } else if (act === 'sendsection') {
-      sendCommand(id, 'goto_section', el.getAttribute('data-lesson'), el.getAttribute('data-section'));
+    } else if (act === 'addnote') {
+      var lid = el.getAttribute('data-lesson');
+      var ta = studentsBox.querySelector('textarea[data-note-input="' + id + '|' + lid + '"]');
+      var body = (ta && ta.value || '').trim();
+      if (!body) { toast('اكتب الملاحظة الأول'); return; }
+      if (ta) ta.value = '';
+      SB.rpc('teacher_add_note', { p_token: auth.token, p_student: id, p_lesson: lid, p_body: body })
+        .then(function () { toast('اتحفظت الملاحظة'); lastSig = null; load(true); })
+        .catch(function (e) { toast('مش قادر أحفظ الملاحظة'); console.error(e); });
+    } else if (act === 'editnote') {
+      var nid = el.getAttribute('data-note');
+      var li = studentsBox.querySelector('li[data-note="' + nid + '"]');
+      if (!li) return;
+      var oldBody = li.querySelector('.nbody').textContent;
+      li.innerHTML = '<textarea class="ninput" rows="2">' + UI.esc(oldBody) + '</textarea>' +
+        '<button type="button" data-act="savenote" data-note="' + nid + '">حفظ التعديل</button>' +
+        '<button type="button" data-act="cancelnote">إلغاء</button>';
+    } else if (act === 'savenote') {
+      var nid2 = el.getAttribute('data-note');
+      var li2 = studentsBox.querySelector('li[data-note="' + nid2 + '"]');
+      var t2 = li2 ? li2.querySelector('textarea') : null;
+      var b2 = (t2 && t2.value || '').trim();
+      if (!b2) { toast('الملاحظة فاضية'); return; }
+      SB.rpc('teacher_edit_note', { p_token: auth.token, p_note: Number(nid2), p_body: b2 })
+        .then(function () { toast('اتعدلت الملاحظة'); lastSig = null; load(true); })
+        .catch(function (e) { toast('مش قادر أعدل الملاحظة'); console.error(e); });
+    } else if (act === 'cancelnote') {
+      lastSig = null; load(true);
     } else if (act === 'newpin') {
       SB.rpc('teacher_new_pin', { p_token: auth.token, p_student: id })
         .then(function (res) { toast('الرقم السرّي الجديد: ' + res.pin); load(); })
@@ -416,12 +362,6 @@
         .catch(function (e) { toast('مش قادر أحفظ الرقم'); console.error(e); });
     }
   });
-
-  studentsBox.addEventListener('toggle', function (ev) {
-    var d = ev.target;
-    if (!d || d.tagName !== 'DETAILS' || !d.hasAttribute('data-live') || !d.open) return;
-    fillLive(d.getAttribute('data-live'), currentUnlocked(d.getAttribute('data-live')));
-  }, true);
 
   document.getElementById('loginBtn').addEventListener('click', login);
   document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
