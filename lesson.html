@@ -66,6 +66,8 @@
   var saveTimer = null;
   var lastHeight = 0;
   var tick = null;
+  var resumeTarget = null;
+  var resumeTries = 0;
 
   document.getElementById('sname').textContent = session.name || '';
   document.getElementById('ltitle').textContent = lesson.title;
@@ -254,6 +256,18 @@
         if (tabCurrent) markDone(tabCurrent);
         tabCurrent = cur;
       }
+      if (resumeTarget) {
+        if (cur === resumeTarget) {
+          resumeTarget = null;
+        } else if (resumeTries < 6) {
+          resumeTries++;
+          for (var i = 0; i < sections.length; i++) {
+            if (sections[i].id === resumeTarget) { try { sections[i].el.click(); } catch (e) {} }
+          }
+        } else {
+          resumeTarget = null;
+        }
+      }
     }
   }
 
@@ -297,7 +311,8 @@
     if (mode === 'tabs') {
       var t = firstUndone();
       if (t && Object.keys(done).length > 0 && t !== tabCurrent) {
-        for (var i = 0; i < sections.length; i++) if (sections[i].id === t) sections[i].el.click();
+        resumeTarget = t;
+        resumeTries = 0;
       }
     } else {
       var target = firstUndone();
