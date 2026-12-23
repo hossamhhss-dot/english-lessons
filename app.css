@@ -338,7 +338,7 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
 }
 
 /* add-student control: first thing above the students list */
-.addbox.top{margin:0 0 14px}
+.addbox.top{margin:10px 0 14px}
 .addtoggle{
   display:flex;align-items:center;gap:8px;width:100%;
   background:var(--surface);border:3px dashed var(--line);border-radius:16px;
