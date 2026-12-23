@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>لوحة المدرس</title>
+<title>Mrs Asmaa — لوحة المدرس</title>
 <meta name="theme-color" content="#1E2A5A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
 <link rel="stylesheet" href="app.css">
@@ -11,32 +11,31 @@
 <body>
 <header class="topbar">
   <div class="wrap">
-    <span class="brand"><span class="dot">🔑</span> لوحة المدرس</span>
+    <span class="brand"><span class="dot">🔑</span> Mrs Asmaa · لوحة المدرس</span>
     <span class="spacer"></span>
-    <a class="link" href="index.html" id="homeLink">صفحة الطلاب</a>
+    <a class="link" href="index.html">صفحة الطلاب</a>
     <button class="link" id="logout" type="button" hidden>خروج</button>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- login -->
   <section class="card login-card" id="loginBox">
     <div class="big">🔑</div>
     <h2>دخول المدرس</h2>
-    <p class="sub">اكتب كلمة السر بتاعتك</p>
+    <p class="sub">Mrs Asmaa</p>
     <label class="field" for="pw">كلمة السر</label>
     <input class="input" id="pw" type="password" autocomplete="current-password" inputmode="text">
     <p class="err" id="loginErr"></p>
     <button class="btn ink" id="loginBtn" type="button" style="width:100%">دخول</button>
   </section>
 
-  <!-- dashboard -->
   <section id="dash" hidden>
     <div class="card">
       <h2>إضافة طالب</h2>
-      <p class="sub">اكتب اسم الطالب زي ما هيظهرله في صفحة البداية</p>
+      <p class="sub">الاسم زي ما هيظهرله، والرقم السرّي (سيبه فاضي ونجيبه إحنا)</p>
       <div class="addbar">
         <input class="input" id="newName" placeholder="اسم الطالب" maxlength="60">
+        <input class="input pinmini" id="newPin" placeholder="الرقم" maxlength="4" inputmode="numeric">
         <button class="btn teal" id="addBtn" type="button">إضافة</button>
       </div>
     </div>
@@ -57,22 +56,16 @@
   var studentsBox = document.getElementById('students');
   var logoutBtn = document.getElementById('logout');
   var toastEl = document.getElementById('toast');
-
   var auth = UI.teacher();
 
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
-    setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+    setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
   }
 
   function lessonsSorted() {
     return window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
-  }
-
-  function lessonTitle(id) {
-    var l = window.lessonById(id);
-    return l ? l.title : id;
   }
 
   function showLogin() {
@@ -134,6 +127,15 @@
           UI.esc(l.title) + '</option>';
       });
 
+      var unlocked = st.lessons || [];
+      var locks = '';
+      lessonsSorted().forEach(function (l) {
+        var on = unlocked.indexOf(l.id) >= 0;
+        locks += '<label class="' + (on ? 'on' : '') + '">' +
+          '<input type="checkbox" data-act="unlock" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
+          UI.esc(l.title) + '</label>';
+      });
+
       var head = '<div class="head">' +
         '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
         '<div class="grow"><div class="nm">' + UI.esc(st.name) + '</div>' +
@@ -141,8 +143,17 @@
         '<select data-act="lesson" data-id="' + st.id + '" aria-label="الدرس الحالي">' + opts + '</select>' +
         '</div>';
 
+      var pinRow = '<div class="pinrow">' +
+        '<span class="pinlbl">الرقم السرّي:</span>' +
+        '<b class="pinval">' + UI.esc(st.pin || '—') + '</b>' +
+        '<button type="button" data-act="newpin" data-id="' + st.id + '">رقم سرى جديد 🔄</button>' +
+        '<input class="input pinmini" data-pin-input="' + st.id + '" placeholder="رقم جديد" maxlength="4" inputmode="numeric">' +
+        '<button type="button" data-act="setpin" data-id="' + st.id + '">حفظ الرقم</button>' +
+        '</div>';
+
+      var lockRow = '<div class="lockrow"><span class="pinlbl">الدروس المفتوحة:</span>' + locks + '</div>';
+
       var plist = '<ul class="plist">';
-      var hasProgress = (st.progress || []).length > 0;
       lessonsSorted().forEach(function (l) {
         var p = UI.progressOf(st.progress, l.id);
         if (!p) {
@@ -153,9 +164,7 @@
         var done = p.sections_done || [];
         var total = p.sections_total || 0;
         var titles = p.section_titles || {};
-        var tags = done.map(function (id) {
-          return '<span>' + UI.esc(titles[id] || id) + '</span>';
-        }).join('');
+        var tags = done.map(function (id) { return '<span>' + UI.esc(titles[id] || id) + '</span>'; }).join('');
         plist += '<li>' +
           '<div class="prow">' +
           '<span class="lt">' + UI.esc(l.title) + '</span>' +
@@ -170,32 +179,58 @@
       plist += '</ul>';
 
       var acts = '<div class="acts">' +
-        (hasProgress ? '<button type="button" class="danger" data-act="resetall" data-id="' + st.id + '">تصفير كل التقدّم</button>' : '') +
+        ((st.progress || []).length ? '<button type="button" class="danger" data-act="resetall" data-id="' + st.id + '">تصفير كل التقدّم</button>' : '') +
         '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
         '</div>';
 
-      card.innerHTML = head + plist + acts;
+      card.innerHTML = head + pinRow + lockRow + plist + acts;
       studentsBox.appendChild(card);
     });
   }
 
   function addStudent() {
-    var input = document.getElementById('newName');
-    var name = (input.value || '').trim();
+    var nameEl = document.getElementById('newName');
+    var pinEl = document.getElementById('newPin');
+    var name = (nameEl.value || '').trim();
+    var pin = (pinEl.value || '').replace(/[^0-9]/g, '');
     if (!name) { toast('اكتب اسم الطالب'); return; }
-    SB.rpc('teacher_add_student', { p_token: auth.token, p_name: name }).then(function () {
-      input.value = '';
-      toast('تمت الإضافة');
+    if (pin && pin.length < 4) { toast('الرقم السرّي ٤ أرقام على الأقل'); return; }
+    var first = window.firstLesson();
+    SB.rpc('teacher_add_student', {
+      p_token: auth.token,
+      p_name: name,
+      p_pin: pin || null,
+      p_first_lesson: first ? first.id : null
+    }).then(function (res) {
+      nameEl.value = '';
+      pinEl.value = '';
+      toast('اتضاف ' + res.name + ' — رقمه السرّي: ' + res.pin);
       load();
     }).catch(function (e) { toast('مش قادر أضيف الطالب'); console.error(e); });
   }
 
+  function currentUnlocked(id) {
+    var boxes = studentsBox.querySelectorAll('input[data-act="unlock"][data-id="' + id + '"]');
+    var out = [];
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) out.push(boxes[i].getAttribute('data-lesson'));
+    return out;
+  }
+
   studentsBox.addEventListener('change', function (ev) {
     var el = ev.target;
-    if (el.getAttribute('data-act') !== 'lesson') return;
-    SB.rpc('teacher_set_lesson', { p_token: auth.token, p_student: el.getAttribute('data-id'), p_lesson: el.value || null })
-      .then(function () { toast('اتحفظ الدرس'); })
-      .catch(function (e) { toast('مش قادر أحفظ'); console.error(e); });
+    var act = el.getAttribute('data-act');
+    if (act === 'lesson') {
+      SB.rpc('teacher_set_lesson', { p_token: auth.token, p_student: el.getAttribute('data-id'), p_lesson: el.value || null })
+        .then(function () { toast('اتحفظ الدرس'); })
+        .catch(function (e) { toast('مش قادر أحفظ'); console.error(e); });
+    } else if (act === 'unlock') {
+      var id = el.getAttribute('data-id');
+      var list = currentUnlocked(id);
+      el.closest('label').classList.toggle('on', el.checked);
+      SB.rpc('teacher_set_lessons', { p_token: auth.token, p_student: id, p_lessons: list })
+        .then(function () { toast(list.length ? 'اتحفظت الدروس المفتوحة' : 'كل الدروس مقفولة للطالب ده'); })
+        .catch(function (e) { toast('مش قادر أحفظ'); console.error(e); });
+    }
   });
 
   studentsBox.addEventListener('click', function (ev) {
@@ -218,6 +253,17 @@
       SB.rpc('teacher_remove_student', { p_token: auth.token, p_student: id })
         .then(function () { toast('اتمسح'); load(); })
         .catch(function (e) { toast('مش قادر أمسح'); console.error(e); });
+    } else if (act === 'newpin') {
+      SB.rpc('teacher_new_pin', { p_token: auth.token, p_student: id })
+        .then(function (res) { toast('الرقم السرّي الجديد: ' + res.pin); load(); })
+        .catch(function (e) { toast('مش قادر أغير الرقم'); console.error(e); });
+    } else if (act === 'setpin') {
+      var input = studentsBox.querySelector('input[data-pin-input="' + id + '"]');
+      var pin = (input && input.value || '').replace(/[^0-9]/g, '');
+      if (pin.length < 4) { toast('الرقم ٤ أرقام على الأقل'); return; }
+      SB.rpc('teacher_set_pin', { p_token: auth.token, p_student: id, p_pin: pin })
+        .then(function (res) { toast('الرقم السرّي بقى: ' + res.pin); load(); })
+        .catch(function (e) { toast('مش قادر أحفظ الرقم'); console.error(e); });
     }
   });
 
