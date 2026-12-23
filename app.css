@@ -229,8 +229,10 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
 .locked-screen .big{font-size:3rem}
 
 /* ---------- live control (teacher) ---------- */
-.teachnote{display:flex;align-items:center;gap:10px;background:#FFF4D6;border-bottom:3px solid var(--sun);
-  padding:10px 16px;font-weight:800;color:#4A3600;font-size:.95rem}
+.teachnote{position:fixed;left:12px;right:12px;bottom:14px;z-index:60;display:flex;align-items:center;gap:10px;
+  background:#FFF4D6;border:3px solid var(--sun);border-radius:16px;box-shadow:0 10px 26px rgba(30,42,90,.22);
+  padding:12px 14px;font-weight:800;color:#4A3600;font-size:.95rem}
+.teachnote .tn-ico{font-size:1.3rem}
 .teachnote .tn-txt{flex:1;line-height:1.5}
 .teachnote .tn-x{background:transparent;border:0;font-size:1rem;color:#7A6500;cursor:pointer;padding:4px 8px}
 .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#C9CDD8;margin-inline-end:7px;vertical-align:middle}
