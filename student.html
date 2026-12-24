@@ -30,6 +30,9 @@
   var session = UI.session();
   if (!session || !session.token) { location.replace('index.html'); return; }
 
+  var main = document.getElementById('main');
+  var note = document.getElementById('note');
+
   main.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('[data-pick]') : null;
     if (!b) return;
@@ -42,9 +45,6 @@
     UI.clearSession();
     location.href = 'index.html';
   });
-
-  var main = document.getElementById('main');
-  var note = document.getElementById('note');
 
   function hwLabel(p) {
     if (!p) return '';
@@ -102,7 +102,6 @@
     note.remove();
 
     var lessons = window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
-    var currentId = student.current_lesson || (lessons[0] && lessons[0].id);
     var allowed = state.lessons || [];
     var notes = state.notes || [];
 
@@ -121,6 +120,7 @@
     var bookLessons = myBook ? lessons.filter(function (l) { return l.book === myBook.id; }) : [];
     var generalLessons = lessons.filter(function (l) { return !l.book; });
     var hasChooser = !!(myBook && bookLessons.length);
+    var currentId = student.current_lesson || (generalLessons[0] && generalLessons[0].id);
 
     if (hasChooser && !view) {
       var chooser = document.createElement('div');
