@@ -17,6 +17,15 @@ window.LESSONS = [
     book: 'connect-plus-2p'
   },
   {
+    id: 'connect-plus-2p-u2',
+    order: 2,
+    emoji: '🦁',
+    title: 'Unit 1 — Review & Homework',
+    titleAr: 'الوحدة ١ — مراجعة وواجب',
+    file: 'connect-plus-2p-u2.html',
+    book: 'connect-plus-2p'
+  },
+  {
     id: 'present-simple',
     order: 1,
     emoji: '☀️',
