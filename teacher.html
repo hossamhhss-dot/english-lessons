@@ -39,7 +39,7 @@
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script src="lessons.js"></script>
 <script>
 (function () {
@@ -510,7 +510,7 @@
     if (refreshTimer) return;
     refreshTimer = setInterval(function () {
       if (!document.hidden && auth && auth.token) load(true);
-    }, 8000);
+    }, 3000);
   }
 
   if (auth && auth.token) { load(); startRefresh(); } else showLogin();
