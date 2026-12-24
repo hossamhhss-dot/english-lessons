@@ -348,3 +348,9 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
 .addtoggle:active{transform:translateY(1px)}
 .addform{margin-top:12px;background:var(--surface);border:3px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
 .addform .sub{margin:0 0 10px}
+
+/* teacher password change card + its success note */
+.ok-note{background:#DEF7E6;border:2px solid #9BD8B0;border-radius:14px;padding:10px 14px;color:#1C6B3A;font-weight:800;margin:0 0 10px;line-height:1.6}
+.pwbox{margin-top:18px}
+.pwbox .addform .addbar{display:flex;gap:10px;flex-wrap:wrap}
+.pwbox .addform .input{flex:1;min-width:180px}
