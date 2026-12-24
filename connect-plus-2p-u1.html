@@ -57,6 +57,16 @@
     return document.querySelectorAll('[data-lesson-section]').length;
   }
 
+  /* the unit's own image points at an absolute /assets/ path from inside the artifact; the copy in
+     this repo sits under assets/_b/, so point it there */
+  function fixAssets() {
+    var imgs = document.querySelectorAll('img[src^="/assets/"]');
+    for (var i = 0; i < imgs.length; i++) {
+      var src = imgs[i].getAttribute('src');
+      if (src) imgs[i].setAttribute('src', src.replace(/^\//, ''));
+    }
+  }
+
   /* her stars live in the unit's own header counter ("You have N stars"): hand them to the app */
   function mirrorStars() {
     var el = document.querySelector('[aria-label$=" stars"]');
@@ -68,12 +78,14 @@
   function glue() {
     document.documentElement.setAttribute('data-lesson-kind', 'steps');
     hideOwnBadge();
+    fixAssets();
     tagStations();
     mirrorStars();
     var n = 0;
     var iv = setInterval(function () {
       n++;
       hideOwnBadge();
+      fixAssets();
       tagStations();
       mirrorStars();
       if (n > 1200) clearInterval(iv);
