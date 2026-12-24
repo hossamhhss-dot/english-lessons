@@ -30,6 +30,14 @@
   var session = UI.session();
   if (!session || !session.token) { location.replace('index.html'); return; }
 
+  main.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-pick]') : null;
+    if (!b) return;
+    view = b.getAttribute('data-pick');
+    lastSig = null;
+    fetchState(false);
+  });
+
   document.getElementById('switch').addEventListener('click', function () {
     UI.clearSession();
     location.href = 'index.html';
@@ -80,6 +88,7 @@
   }
 
   var lastSig = null;
+  var view = null;   /* null = chooser, 'general' = general course, '<book id>' = her book */
 
   function render(state) {
     var sig = JSON.stringify(state);
@@ -105,7 +114,41 @@
       '<span class="lbl">مجموع نجومك في كل الدروس</span>';
     main.appendChild(starBar);
 
-    lessons.forEach(function (lesson) {
+    /* her book (set by the teacher) — only she sees it */
+    var books = window.BOOKS || [];
+    var myBook = null;
+    for (var bi = 0; bi < books.length; bi++) if (books[bi].id === student.book) myBook = books[bi];
+    var bookLessons = myBook ? lessons.filter(function (l) { return l.book === myBook.id; }) : [];
+    var generalLessons = lessons.filter(function (l) { return !l.book; });
+    var hasChooser = !!(myBook && bookLessons.length);
+
+    if (hasChooser && !view) {
+      var chooser = document.createElement('div');
+      chooser.className = 'chooser';
+      chooser.innerHTML =
+        '<p class="choosehead">تختار إيه النهاردة؟</p>' +
+        '<button type="button" class="ctile" data-pick="general">' +
+        '<span class="cemoji">📚</span><span class="cname">الكورس العام</span>' +
+        '<span class="cmeta">' + generalLessons.length + ' دروس</span></button>' +
+        '<button type="button" class="ctile" data-pick="' + UI.esc(myBook.id) + '">' +
+        '<span class="cemoji">' + UI.esc(myBook.emoji || '📘') + '</span>' +
+        '<span class="cname">' + UI.esc(myBook.titleAr || myBook.title) + '</span>' +
+        '<span class="cmeta">' + bookLessons.length + ' دروس</span></button>';
+      main.appendChild(chooser);
+      return;
+    }
+
+    var shown = view ? (view === 'general' ? generalLessons : bookLessons) : generalLessons;
+    if (hasChooser) {
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'backlink';
+      back.textContent = '→ رجوع للاختيار';
+      back.addEventListener('click', function () { view = null; lastSig = null; fetchState(false); });
+      main.appendChild(back);
+    }
+
+    shown.forEach(function (lesson) {
       var p = UI.progressOf(progress, lesson.id);
       var done = UI.doneCount(p);
       var total = p ? (p.sections_total || 0) : 0;
