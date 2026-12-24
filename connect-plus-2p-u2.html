@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 1 — Review &amp; Homework</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for the book's second session. The unit itself (cp2p-u2-p1..p4.gz) is the Meta artifact
+   unchanged plus the homework capture script; everything else the app needs lives here. */
+(function () {
+  var parts = ['cp2p-u2-p1.gz', 'cp2p-u2-p2.gz', 'cp2p-u2-p3.gz', 'cp2p-u2-p4.gz'];
+
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); })
+      .then(inflate);
+  }
+
+  /* the unit's own image uses an absolute /assets/ path from inside the artifact; the copy in this
+     repo sits under assets/_b/, so point it there */
+  function fixAssets() {
+    var imgs = document.querySelectorAll('img[src^="/assets/"]');
+    for (var i = 0; i < imgs.length; i++) {
+      var src = imgs[i].getAttribute('src');
+      if (src) imgs[i].setAttribute('src', src.replace(/^\//, ''));
+    }
+  }
+
+  /* the unit's own star counter ("N / 9") feeds the app's star count */
+  function mirrorStars() {
+    var spans = document.querySelectorAll('header span');
+    for (var i = 0; i < spans.length; i++) {
+      var t = (spans[i].textContent || '').replace(/\s+/g, ' ').trim();
+      var m = t.match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (m) { document.documentElement.setAttribute('data-lesson-stars', m[1]); return; }
+    }
+  }
+
+  function glue() {
+    fixAssets();
+    mirrorStars();
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      fixAssets();
+      mirrorStars();
+      if (n > 1200) clearInterval(iv);
+    }, 700);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    glue();
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
