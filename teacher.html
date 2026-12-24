@@ -6,7 +6,7 @@
 <title>Mrs Asmaa — لوحة المدرس</title>
 <meta name="theme-color" content="#1E2A5A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -25,6 +25,7 @@
     <p class="sub">Mrs Asmaa</p>
     <label class="field" for="pw">كلمة السر</label>
     <input class="input" id="pw" type="password" autocomplete="current-password" inputmode="text">
+    <p class="ok-note" id="pwChanged" hidden>اتغيرت كلمة السر ✅ وكل الأجهزة اتسجلت خروج. ادخل بكلمة السر الجديدة.</p>
     <p class="err" id="loginErr"></p>
     <button class="btn ink" id="loginBtn" type="button" style="width:100%">دخول</button>
   </section>
@@ -153,6 +154,42 @@
     return box;
   }
 
+  /* ---------- change the teacher password ---------- */
+  function pwBoxEl() {
+    var box = document.createElement('div');
+    box.className = 'addbox pwbox';
+    box.innerHTML =
+      '<button type="button" class="addtoggle" data-act="togglepw" aria-expanded="false">🔑 تغيير كلمة السر</button>' +
+      '<div class="addform" hidden>' +
+      '<p class="sub">كلمة السر الجديدة (٦ حروف على الأقل). بعد الحفظ كل الأجهزة اللي داخلة كمدرس هتتسجل خروج.</p>' +
+      '<div class="addbar">' +
+      '<input class="input" type="password" data-pw="new" placeholder="كلمة السر الجديدة" autocomplete="new-password">' +
+      '<button class="btn ink" type="button" data-act="savepw">حفظ</button>' +
+      '</div></div>';
+    return box;
+  }
+
+  function changePassword() {
+    var inp = studentsBox.querySelector('input[data-pw="new"]');
+    var pw = (inp && inp.value) || '';
+    if (pw.length < 6) { toast('كلمة السر ٦ حروف على الأقل'); return; }
+    SB.rpc('teacher_set_password', { p_token: auth.token, p_new_password: pw }).then(function () {
+      if (inp) inp.value = '';
+      if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+      UI.clearTeacher();
+      auth = null;
+      showLogin();
+      var note = document.getElementById('pwChanged');
+      if (note) note.hidden = false;
+      toast('اتغيرت كلمة السر وكل الأجهزة اتسجلت خروج');
+    }).catch(function (e) {
+      if (e && e.message === 'weak_password') { toast('كلمة السر ٦ حروف على الأقل'); return; }
+      if (e && e.message === 'unauthorized') { UI.clearTeacher(); auth = null; showLogin(); return; }
+      toast('مش قادر أغير كلمة السر');
+      console.error(e);
+    });
+  }
+
   /* ---------- list: names only ---------- */
   function renderList(list) {
     studentsBox.appendChild(addBoxEl());
@@ -169,6 +206,7 @@
         '<span class="chev">‹</span>';
       studentsBox.appendChild(row);
     });
+    studentsBox.appendChild(pwBoxEl());
   }
 
   /* ---------- one student's details ---------- */
@@ -354,6 +392,21 @@
     if (!el) return;
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
+    if (act === 'togglepw') {
+      var pf = el.parentElement.querySelector('.addform');
+      var shownPw = !pf.hidden;
+      pf.hidden = shownPw;
+      el.setAttribute('aria-expanded', shownPw ? 'false' : 'true');
+      if (!shownPw) {
+        var pi = pf.querySelector('input[data-pw="new"]');
+        if (pi) pi.focus();
+      }
+      return;
+    }
+    if (act === 'savepw') {
+      changePassword();
+      return;
+    }
     if (act === 'toggleadd') {
       var form = el.parentElement.querySelector('.addform');
       var shown = !form.hidden;
