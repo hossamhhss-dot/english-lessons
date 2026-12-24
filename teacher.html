@@ -254,6 +254,14 @@
 
     var lockRow = '<div class="lockrow"><span class="pinlbl">الدروس المفتوحة:</span>' + locks + '</div>';
 
+    var bookOpts = '<option value="">— مفيش كتاب —</option>';
+    (window.BOOKS || []).forEach(function (b) {
+      bookOpts += '<option value="' + UI.esc(b.id) + '"' + (st.book === b.id ? ' selected' : '') + '>' +
+        UI.esc(b.title) + '</option>';
+    });
+    var bookRow = '<div class="lockrow bookrow"><span class="pinlbl">الكتاب:</span>' +
+      '<select data-act="setbook" data-id="' + st.id + '" aria-label="الكتاب">' + bookOpts + '</select></div>';
+
     var notesByLesson = {};
     (st.notes || []).forEach(function (n) {
       if (!notesByLesson[n.lesson_id]) notesByLesson[n.lesson_id] = [];
@@ -289,7 +297,7 @@
       '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
       '</div>';
 
-    card.innerHTML = head + lockRow + pinRow + plist + acts;
+    card.innerHTML = head + lockRow + bookRow + pinRow + plist + acts;
     studentsBox.appendChild(card);
   }
 
@@ -377,6 +385,11 @@
       SB.rpc('teacher_set_lesson', { p_token: auth.token, p_student: el.getAttribute('data-id'), p_lesson: el.value || null })
         .then(function () { toast('اتحفظ الدرس'); })
         .catch(function (e) { toast('مش قادر أحفظ'); console.error(e); });
+    } else if (act === 'setbook') {
+      var bid = el.getAttribute('data-id');
+      SB.rpc('teacher_set_book', { p_token: auth.token, p_student: bid, p_book: el.value || null })
+        .then(function () { toast(el.value ? 'اتحفظ الكتاب' : 'اتشال الكتاب'); lastSig = null; load(true); })
+        .catch(function (e) { toast('مش قادر أحفظ الكتاب'); console.error(e); });
     } else if (act === 'unlock') {
       var id = el.getAttribute('data-id');
       var list = currentUnlocked(id);
