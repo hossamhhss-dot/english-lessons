@@ -324,6 +324,11 @@
   }
 
   function setup() {
+    /* a book unit carries no homework row for now (its homework lives in a later session) */
+    if (lesson.book) {
+      var strip = document.querySelector('.hwstrip');
+      if (strip) strip.hidden = true;
+    }
     sections = detectSections();
     totalSections = sections.length;
     setStats();
