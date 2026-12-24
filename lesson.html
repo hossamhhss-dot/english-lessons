@@ -43,7 +43,7 @@
 <script src="config.js"></script>
 <script src="sb.js"></script>
 <script src="app.js?v=2"></script>
-<script src="lessons.js?v=3"></script>
+<script src="lessons.js?v=4"></script>
 <script>
 (function () {
   var session = UI.session();
@@ -324,8 +324,8 @@
   }
 
   function setup() {
-    /* a book unit carries no homework row for now (its homework lives in a later session) */
-    if (lesson.book) {
+    /* a lesson marked noHomework (the book's first unit) carries no homework row */
+    if (lesson.noHomework) {
       var strip = document.querySelector('.hwstrip');
       if (strip) strip.hidden = true;
     }
