@@ -111,7 +111,7 @@
     var s = null;
     for (var i = 0; i < sections.length; i++) if (sections[i].id === id) s = sections[i];
     if (!s) return;
-    if (mode === 'tabs') {
+    if (mode === 'tabs' || mode === 'steps') {
       try { s.el.click(); } catch (e) {}
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -119,6 +119,24 @@
     var ft = frame.getBoundingClientRect().top + window.scrollY;
     var top = ft + s.el.getBoundingClientRect().top;
     window.scrollTo({ top: Math.max(0, top - 150), behavior: 'smooth' });
+  }
+
+  /* steps mode: a step counts when she opens it. React re-renders the buttons, so re-bind
+     by the section attribute every poll. */
+  function bindSteps() {
+    if (!doc || mode !== 'steps') return;
+    sections.forEach(function (s) {
+      var el = s.el;
+      if (!el || !doc.contains(el)) {
+        var fresh = null;
+        try { fresh = doc.querySelector('[data-lesson-section="' + s.id + '"]'); } catch (e) {}
+        if (fresh) { s.el = fresh; el = fresh; }
+      }
+      if (el && !el.__stepBound) {
+        el.__stepBound = true;
+        el.addEventListener('click', function () { markDone(s.id); });
+      }
+    });
   }
 
   function firstUndone() {
@@ -252,6 +270,7 @@
       }
     }
     syncHeight();
+    bindSteps();
     readStars();
     saveHomework();
     watchHomeworkDone();
@@ -285,6 +304,9 @@
     var secEls = [].slice.call(doc.querySelectorAll('section[id], [data-lesson-section]'));
 
     if (secEls.length >= 2 || (secEls.length === 1 && tabs.length < 2)) {
+      /* a lesson made of steps (the book's stations) marks a section done when she opens it,
+         not when it scrolls past, because its steps share one screen */
+      try { if ((doc.documentElement.getAttribute('data-lesson-kind') || '') === 'steps') mode = 'steps'; } catch (e) {}
       return secEls.map(function (n) {
         var id = n.id || n.getAttribute('data-lesson-section') || 'lesson';
         if (!n.id) n.id = id;
@@ -308,6 +330,7 @@
     save();
 
     readStars();
+    bindSteps();
     syncHeight();
 
     if (tick) clearInterval(tick);
@@ -321,6 +344,8 @@
     if (!t || Object.keys(done).length === 0) return;
     if (mode === 'tabs') {
       if (t !== currentTabId()) { resumeTarget = t; resumeTries = 0; }
+    } else if (mode === 'steps') {
+      setTimeout(function () { goTo(t); }, 700);
     } else {
       setTimeout(function () { goTo(t); }, 500);
     }
