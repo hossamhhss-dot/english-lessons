@@ -23,7 +23,7 @@
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script src="lessons.js"></script>
 <script>
 (function () {
@@ -79,7 +79,13 @@
       '</div>';
   }
 
-  SB.rpc('student_state', { p_token: session.token }).then(function (state) {
+  var lastSig = null;
+
+  function render(state) {
+    var sig = JSON.stringify(state);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    main.innerHTML = '';
     var student = state.student;
     var progress = state.progress || [];
     UI.setSession({ studentId: student.id, name: student.name, token: session.token });
@@ -135,14 +141,25 @@
       card.innerHTML = head + bar + meta + hwDetailHtml(p) + notesHtml(notes, lesson.id) + btn;
       main.appendChild(card);
     });
-  }).catch(function (e) {
-    if (e && e.message === 'bad_token') {
-      UI.clearSession();
-      location.replace('index.html');
-      return;
-    }
-    note.textContent = 'مش قادر أجيب بياناتك دلوقتي. جرّب تحدّث الصفحة.';
-    console.error(e);
+  }
+
+  function fetchState(showError) {
+    return SB.rpc('student_state', { p_token: session.token }).then(function (state) {
+      render(state);
+    }).catch(function (e) {
+      if (e && e.message === 'bad_token') {
+        UI.clearSession();
+        location.replace('index.html');
+        return;
+      }
+      if (showError) note.textContent = 'مش قادر أجيب بياناتك دلوقتي. جرّب تحدّث الصفحة.';
+      console.error(e);
+    });
+  }
+
+  fetchState(true).then(function () {
+    /* keep this page in step with her other device: refresh every 3 s while visible */
+    POLL(function () { return fetchState(false); }, 3000);
   });
 })();
 </script>
