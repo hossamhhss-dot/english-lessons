@@ -1,6 +1,21 @@
 /* Lesson list. To add a lesson: drop its .html file in the repository root and add one
    entry here. Nothing else in the app needs to change. */
+/* Books a student can be given by the teacher. A lesson that belongs to a book carries
+   `book: '<book id>'`; lessons without a `book` are the general course. */
+window.BOOKS = [
+  { id: 'connect-plus-2p', title: 'Connect plus 2p', titleAr: 'Connect plus 2p', emoji: '📘' }
+];
+
 window.LESSONS = [
+  {
+    id: 'connect-plus-2p-u1',
+    order: 1,
+    emoji: '🐘',
+    title: 'Unit 1 — English Adventure',
+    titleAr: 'الوحدة ١ — مغامرة إنجليزية',
+    file: 'connect-plus-2p-u1.html',
+    book: 'connect-plus-2p'
+  },
   {
     id: 'present-simple',
     order: 1,
