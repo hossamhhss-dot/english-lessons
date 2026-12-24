@@ -267,7 +267,8 @@ begin
   if not public._teacher_ok(p_token) then raise exception 'unauthorized'; end if;
   if p_new_password is null or char_length(p_new_password) < 6 then raise exception 'weak_password'; end if;
   update public.teacher_auth set password_hash = extensions.crypt(p_new_password, extensions.gen_salt('bf', 10)), updated_at = now() where id = 1;
-  delete from public.teacher_sessions;
+  -- "where true" keeps Supabase's safeupdate guard happy; it still clears every session
+  delete from public.teacher_sessions where true;
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -769,3 +770,48 @@ begin
   into v;
   return v;
 end $$;
+-- Login by name + PIN instead of picking a name from a list.
+
+create or replace function public._norm_name(p text)
+returns text language sql immutable as $$
+  select regexp_replace(
+    translate(lower(coalesce(p, '')), 'أإآةىؤئًٌٍَُِّْـ', 'اااهيوي'),
+    '\s+', '', 'g');
+$$;
+
+create or replace function public.student_enter_by_name(p_name text, p_pin text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v public.students; v_token text; v_key text; v_pin text;
+begin
+  v_key := public._norm_name(p_name);
+  v_pin := btrim(coalesce(p_pin, ''));
+  if char_length(v_key) < 1 or char_length(v_key) > 60 then raise exception 'bad_login'; end if;
+  if v_pin !~ '^[0-9]{4,8}$' then raise exception 'bad_login'; end if;
+
+  select s.* into v
+    from public.students s
+   where s.archived_at is null
+     and public._norm_name(s.name) = v_key
+     and s.pin = v_pin
+   order by s.sort_order, s.created_at
+   limit 1;
+
+  if v.id is null then
+    update public.students s set
+      failed_attempts = s.failed_attempts + 1,
+      locked_until = case when s.failed_attempts + 1 >= 8 then now() + interval '5 minutes' else s.locked_until end
+    where s.archived_at is null and public._norm_name(s.name) = v_key;
+    raise exception 'bad_login';
+  end if;
+
+  if v.locked_until is not null and v.locked_until > now() then raise exception 'bad_login'; end if;
+
+  update public.students s set failed_attempts = 0, locked_until = null where s.id = v.id;
+  v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  insert into public.device_tokens(token_hash, student_id) values (md5(v_token), v.id);
+  return jsonb_build_object('token', v_token,
+    'student', jsonb_build_object('id', v.id, 'name', v.name));
+end $$;
+
+-- The public list of names is no longer needed and must not be callable.
+drop function if exists public.app_students();
