@@ -8,8 +8,13 @@
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
 <script>
+/* App glue for the book's first unit. The unit itself (cp2p-p1..p4.gz) is the Meta artifact
+   unchanged; everything the app needs to see it as a lesson lives here. */
 (function () {
   var parts = ['cp2p-p1.gz', 'cp2p-p2.gz', 'cp2p-p3.gz', 'cp2p-p4.gz'];
+  var NAMES = ['Numbers & Time', 'My Day', 'My Family', 'What Are You Doing?',
+               'Leo the Elephant', "Grandma's Birthday", 'Letters A–Z', 'Final Challenge'];
+
   function inflate(buf) {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
     var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -20,26 +25,66 @@
       .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); })
       .then(inflate);
   }
-  /* the lesson carries its own "Unit 1 ⭐" badge; the app shows the star count, so hide it */
+
+  /* the unit carries its own "Unit 1 \u2b50" badge; the app shows her count, so hide it */
   function hideOwnBadge() {
-    var pending = false;
-    function sweep() {
-      pending = false;
-      var spans = document.querySelectorAll('span');
-      for (var i = 0; i < spans.length; i++) {
-        var sp = spans[i];
-        if (!sp.children.length && sp.textContent.replace(/\s+/g, ' ').trim() === 'Unit 1 ⭐') sp.style.display = 'none';
-      }
+    var spans = document.querySelectorAll('span');
+    for (var i = 0; i < spans.length; i++) {
+      var sp = spans[i];
+      if (!sp.children.length && sp.textContent.replace(/\s+/g, ' ').trim() === 'Unit 1 \u2b50') sp.style.display = 'none';
     }
-    function soon() { if (!pending) { pending = true; setTimeout(sweep, 120); } }
-    sweep();
-    try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   }
+
+  /* the unit's stations are the lesson's sections: tag each station button for the app shell.
+     React re-renders them, so keep tagging. */
+  function tagStations() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('button'));
+    var tagged = document.querySelectorAll('[data-lesson-section]').length;
+    if (tagged >= NAMES.length) return tagged;
+    NAMES.forEach(function (name, i) {
+      var id = 'st-' + (i + 1);
+      if (document.querySelector('[data-lesson-section="' + id + '"]')) return;
+      for (var k = 0; k < btns.length; k++) {
+        var b = btns[k];
+        if (b.hasAttribute('data-lesson-section')) continue;
+        if ((b.textContent || '').indexOf(name) >= 0) {
+          b.setAttribute('data-lesson-section', id);
+          b.setAttribute('data-lesson-title', name);
+          break;
+        }
+      }
+    });
+    return document.querySelectorAll('[data-lesson-section]').length;
+  }
+
+  /* her stars live in the unit's own header counter ("You have N stars"): hand them to the app */
+  function mirrorStars() {
+    var el = document.querySelector('[aria-label$=" stars"]');
+    if (!el) return;
+    var m = (el.getAttribute('aria-label') || '').match(/(\d+)/);
+    if (m) document.documentElement.setAttribute('data-lesson-stars', m[1]);
+  }
+
+  function glue() {
+    document.documentElement.setAttribute('data-lesson-kind', 'steps');
+    hideOwnBadge();
+    tagStations();
+    mirrorStars();
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      hideOwnBadge();
+      tagStations();
+      mirrorStars();
+      if (n > 1200) clearInterval(iv);
+    }, 600);
+  }
+
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
     document.write(texts.join(''));
     document.close();
-    hideOwnBadge();
+    glue();
   }).catch(function (e) {
     var el = document.getElementById('ld');
     if (el) el.textContent = 'Could not load the lesson: ' + e.message;
