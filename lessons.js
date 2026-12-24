@@ -14,7 +14,8 @@ window.LESSONS = [
     title: 'Unit 1 — English Adventure',
     titleAr: 'الوحدة ١ — مغامرة إنجليزية',
     file: 'connect-plus-2p-u1.html',
-    book: 'connect-plus-2p'
+    book: 'connect-plus-2p',
+    noHomework: true
   },
   {
     id: 'connect-plus-2p-u2',
