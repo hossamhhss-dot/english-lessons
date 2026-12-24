@@ -42,7 +42,7 @@
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 <script src="lessons.js"></script>
 <script>
 (function () {
@@ -460,15 +460,44 @@
       '<p><a class="btn ghost" href="student.html">رجوع لدروسي</a></p></div>';
   }
 
+  var locked = false;
+
+  /* Fold a server state into the page WITHOUT touching the lesson frame, so the
+     student never loses her place when another device changes something. */
+  function applyState(state) {
+    if ((state.lessons || []).indexOf(lesson.id) < 0) {
+      if (!locked) { locked = true; showLocked(); }
+      return;
+    }
+    if (locked) { location.reload(); return; }   /* she was on the locked screen and it just opened */
+    var p = UI.progressOf(state.progress, lesson.id);
+    if (p) {
+      (p.sections_done || []).forEach(function (id) { done[id] = true; });
+      if ((p.stars || 0) > stars) stars = p.stars || 0;
+      if (p.homework_state === 'done') hwState = 'done';
+      else if (p.homework_state === 'printed' && hwState === 'none') hwState = 'printed';
+      if (!totalSections && p.sections_total) totalSections = p.sections_total;
+    }
+    setStats();
+  }
+
+  function refreshState() {
+    return SB.rpc('student_state', { p_token: session.token }).then(applyState).catch(function (e) {
+      if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); return; }
+      console.error(e);
+    });
+  }
+
   SB.rpc('student_state', { p_token: session.token }).then(function (state) {
     UI.setSession({ studentId: state.student.id, name: state.student.name, token: session.token });
     document.getElementById('sname').textContent = state.student.name;
-    if ((state.lessons || []).indexOf(lesson.id) < 0) { showLocked(); return; }
+    if ((state.lessons || []).indexOf(lesson.id) < 0) { locked = true; showLocked(); return; }
     var p = UI.progressOf(state.progress, lesson.id);
     if (p) {
       (p.sections_done || []).forEach(function (id) { done[id] = true; });
       stars = p.stars || 0;
       hwState = p.homework_state || 'none';
+      if (p.sections_total) totalSections = p.sections_total;
     }
     setStats();
     frame.src = lesson.file + (lesson.file.indexOf('?') < 0 ? '?v=' + Date.now() : '');
@@ -476,6 +505,9 @@
     if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); return; }
     console.error(e);
     frame.src = lesson.file + (lesson.file.indexOf('?') < 0 ? '?v=' + Date.now() : '');
+  }).then(function () {
+    /* keep stars, locks and homework in step with her other device: 3 s while visible */
+    POLL(refreshState, 3000);
   });
 })();
 </script>
