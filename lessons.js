@@ -58,5 +58,7 @@ window.lessonById = function (id) {
 };
 
 window.firstLesson = function () {
-  return window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; })[0];
+  /* the general course's first lesson — a book lesson is never "first" for a student */
+  var gen = window.LESSONS.filter(function (l) { return !l.book; });
+  return (gen.length ? gen : window.LESSONS).slice().sort(function (a, b) { return a.order - b.order; })[0];
 };
