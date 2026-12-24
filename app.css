@@ -354,3 +354,22 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
 .pwbox{margin-top:18px}
 .pwbox .addform .addbar{display:flex;gap:10px;flex-wrap:wrap}
 .pwbox .addform .input{flex:1;min-width:180px}
+
+/* student home: pick the general course or her book */
+.chooser{display:grid;gap:14px;margin-top:6px}
+.choosehead{font-weight:900;font-size:1.1rem;margin:6px 0 0;color:var(--ink)}
+.ctile{
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 14px;align-items:center;
+  text-align:start;background:var(--surface);border:3px solid var(--line);border-radius:20px;
+  padding:18px 20px;font-family:inherit;cursor:pointer;box-shadow:var(--shadow);color:var(--ink);
+}
+.ctile:active{transform:translateY(1px)}
+.ctile .cemoji{grid-row:1 / span 2;font-size:2rem}
+.ctile .cname{font-weight:900;font-size:1.15rem}
+.ctile .cmeta{color:var(--muted);font-weight:700;font-size:.9rem}
+.backlink{
+  display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--line);
+  border-radius:999px;padding:9px 16px;font-weight:900;font-family:inherit;cursor:pointer;
+  margin:0 0 12px;color:var(--ink);
+}
+.bookrow select{font-family:inherit;font-weight:800;border:3px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
