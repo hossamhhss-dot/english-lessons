@@ -108,3 +108,33 @@ window.UI = (function () {
     qs: qs
   };
 })();
+
+/* Live refresh helper.
+   Calls fn() every ms while the tab is visible, and once immediately when the tab
+   comes back. Nothing runs while the tab is hidden. Overlapping runs are skipped. */
+window.POLL = function (fn, ms) {
+  var timer = null, busy = false, stopped = false;
+  function tick() {
+    if (stopped || document.hidden || busy) return;
+    busy = true;
+    Promise.resolve()
+      .then(fn)
+      .catch(function (e) { console.error('poll', e); })
+      .then(function () { busy = false; });
+  }
+  function start() {
+    if (stopped || timer) return;
+    timer = setInterval(tick, ms);
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { stop(); } else { start(); tick(); }
+  });
+  start();
+  return {
+    stop: function () { stopped = true; stop(); },
+    tick: tick
+  };
+};
