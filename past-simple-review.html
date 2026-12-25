@@ -43,15 +43,77 @@
 
   /* the review's own star counter ("0/29") feeds the app's star count */
   function mirrorStars() {
-    var spans = document.querySelectorAll('header span');
-    for (var i = 0; i < spans.length; i++) {
-      var m = (spans[i].textContent || '').replace(/\s+/g, ' ').trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+    var els = document.querySelectorAll('header div, header span');
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].textContent || '').replace(/\s+/g, ' ').trim();
+      var m = t.match(/^(\d+)\s*\/\s*(\d+)$/);
       if (m) { document.documentElement.setAttribute('data-lesson-stars', m[1]); return; }
     }
   }
 
+
+  /* homework capture lives here so the parts never need re-uploading: part 1 marks an answer the
+     moment she picks it, part 2 has its own Check, so any tap refreshes what the app records */
+  function installCapture() {
+    var TOTAL = 10, store = {}, order = [];
+    function txt(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function add(q, a, ok) {
+      var k = q.slice(0, 120);
+      if (!store[k]) order.push(k);
+      store[k] = { q: q.slice(0, 300), a: (a || '').slice(0, 120), ok: !!ok };
+    }
+    function part1() {
+      var cards = Array.prototype.slice.call(document.querySelectorAll('div.rounded-3xl')).filter(function (c) {
+        return c.querySelectorAll('button').length >= 3 && /___/.test(c.textContent || '');
+      });
+      cards.forEach(function (c) {
+        var p = c.querySelector('p');
+        var q = p ? txt(p).replace(/^\d+\.\s*/, '') : '';
+        var btns = Array.prototype.slice.call(c.querySelectorAll('button'));
+        var corr = null, wrong = null;
+        btns.forEach(function (b) {
+          var k = b.className || '';
+          if (k.indexOf('bg-[#DCF7E8]') >= 0) corr = txt(b);
+          else if (k.indexOf('bg-[var(--pink)]') >= 0) wrong = txt(b);
+        });
+        if (!corr && !wrong) return;
+        add(q, wrong || corr, !wrong);
+      });
+    }
+    function part2() {
+      var box = document.querySelector('[aria-label="Your sentence"]');
+      if (!box) return;
+      var t = txt(box);
+      if (!/Perfect sentence|Not yet/.test(t)) return;
+      var words = Array.prototype.slice.call(box.querySelectorAll('button')).map(function (b) { return txt(b); }).join(' ');
+      add('Build the sentence', words, /Perfect sentence/.test(t));
+    }
+    function build() {
+      if (!order.length) return;
+      var score = order.filter(function (k) { return store[k].ok; }).length;
+      var box = document.getElementById('hw-record');
+      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      order.forEach(function (k) {
+        var r = store[k];
+        var q = document.createElement('div'); q.className = 'q';
+        var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = r.q; q.appendChild(qt);
+        var op = document.createElement('span'); op.className = 'qop picked ' + (r.ok ? 'correct' : 'wrong'); op.textContent = r.a; q.appendChild(op);
+        box.appendChild(q);
+      });
+      var sc = document.createElement('span'); sc.className = 'qscore'; sc.textContent = score + ' / ' + TOTAL; box.appendChild(sc);
+    }
+    var pending = null;
+    function soon() {
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(function () { pending = null; part1(); part2(); build(); }, 500);
+    }
+    document.addEventListener('click', soon, true);
+  }
+
   function glue() {
     document.documentElement.setAttribute('data-lesson-kind', 'steps');
+    installCapture();
     tagSteps();
     mirrorStars();
     var n = 0;
