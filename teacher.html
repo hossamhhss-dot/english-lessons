@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mrs Asmaa — لوحة المدرس</title>
+<meta name="theme-color" content="#1E2A5A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="app.css?v=4">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot">🔑</span> Mrs Asmaa · لوحة المدرس</span>
+    <span class="spacer"></span>
+    <a class="link" href="index.html">صفحة الطلاب</a>
+    <button class="link" id="logout" type="button" hidden>خروج</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card login-card" id="loginBox">
+    <div class="big">🔑</div>
+    <h2>دخول المدرس</h2>
+    <p class="sub">Mrs Asmaa</p>
+    <label class="field" for="pw">كلمة السر</label>
+    <input class="input" id="pw" type="password" autocomplete="current-password" inputmode="text">
+    <p class="ok-note" id="pwChanged" hidden>اتغيرت كلمة السر ✅ وكل الأجهزة اتسجلت خروج. ادخل بكلمة السر الجديدة.</p>
+    <p class="err" id="loginErr"></p>
+    <button class="btn ink" id="loginBtn" type="button" style="width:100%">دخول</button>
+  </section>
+
+  <section id="dash" hidden>
+    <div id="students"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script src="app.js?v=2"></script>
+<script src="lessons.js?v=11"></script>
+<script>
+(function () {
+  var loginBox = document.getElementById('loginBox');
+  var dash = document.getElementById('dash');
+  var studentsBox = document.getElementById('students');
+  var logoutBtn = document.getElementById('logout');
+  var toastEl = document.getElementById('toast');
+  var auth = UI.teacher();
+  var lastSig = null;
+  var openId = null;   /* which student's details are open */
+  var lastData = [];   /* last dashboard payload, so opening a student needs no round trip */
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+  }
+
+  function lessonsSorted() {
+    return window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
+  }
+
+  function showLogin() {
+    auth = null;
+    loginBox.hidden = false;
+    dash.hidden = true;
+    logoutBtn.hidden = true;
+  }
+
+  function login() {
+    var pw = document.getElementById('pw').value;
+    var err = document.getElementById('loginErr');
+    var btn = document.getElementById('loginBtn');
+    if (!pw) { err.textContent = 'اكتب كلمة السر'; return; }
+    err.textContent = '';
+    btn.disabled = true;
+    SB.rpc('teacher_login', { p_password: pw }).then(function (res) {
+      UI.setTeacher({ token: res.token, expires_at: res.expires_at });
+      auth = UI.teacher();
+      lastSig = null;
+      document.getElementById('pw').value = '';
+      btn.disabled = false;
+      load();
+      startRefresh();
+    }).catch(function (e) {
+      btn.disabled = false;
+      if (e && e.message === 'bad_password') err.textContent = 'كلمة السر غلط';
+      else if (e && e.message === 'not_configured') err.textContent = 'لازم نضبط كلمة السر الأول';
+      else err.textContent = 'حصلت مشكلة، جرّب تاني';
+      console.error(e);
+    });
+  }
+
+  function load(silent) {
+    if (!auth || !auth.token) { showLogin(); return; }
+    if (silent && studentsBox.contains(document.activeElement) &&
+        /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (silent && [].some.call(
+          studentsBox.querySelectorAll('input[data-pin-input], textarea[data-note-input], input[data-new]'),
+          function (i) { return (i.value || '').trim(); })) return;
+    SB.rpc('teacher_dashboard', { p_token: auth.token }).then(function (res) {
+      loginBox.hidden = true;
+      dash.hidden = false;
+      logoutBtn.hidden = false;
+      var list = res.students || [];
+      lastData = list;
+      var sig = JSON.stringify(list);
+      if (silent && sig === lastSig) return;
+      lastSig = sig;
+      render(list);
+    }).catch(function (e) {
+      if (e && e.message === 'unauthorized') { UI.clearTeacher(); showLogin(); return; }
+      toast('مش قادر أجيب البيانات');
+      console.error(e);
+    });
+  }
+
+  function render(list) {
+    studentsBox.innerHTML = '';
+    if (!list.length) {
+      studentsBox.innerHTML = '<p class="center-note">مفيش طلاب لسه.</p>';
+      return;
+    }
+    var open = null;
+    if (openId) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === openId) open = list[i];
+      if (!open) openId = null;
+    }
+    if (open) renderDetail(open); else renderList(list);
+  }
+
+  function totalStarsOf(st) {
+    var t = 0;
+    (st.progress || []).forEach(function (p) { t += (p.stars || 0); });
+    return t;
+  }
+
+  /* ---------- add a student (top of the list) ---------- */
+  function addBoxEl() {
+    var box = document.createElement('div');
+    box.className = 'addbox top';
+    box.innerHTML =
+      '<button type="button" class="addtoggle" data-act="toggleadd" aria-expanded="false">➕ إضافة طالب</button>' +
+      '<div class="addform" hidden>' +
+      '<p class="sub">الاسم زي ما هيظهرله، والرقم السرّي (سيبه فاضي ونجيبه إحنا)</p>' +
+      '<div class="addbar">' +
+      '<input class="input" data-new="name" placeholder="اسم الطالب" maxlength="60">' +
+      '<input class="input pinmini" data-new="pin" placeholder="الرقم" maxlength="4" inputmode="numeric">' +
+      '<button class="btn teal" type="button" data-act="addstudent">إضافة</button>' +
+      '</div></div>';
+    return box;
+  }
+
+  /* ---------- change the teacher password ---------- */
+  function pwBoxEl() {
+    var box = document.createElement('div');
+    box.className = 'addbox pwbox';
+    box.innerHTML =
+      '<button type="button" class="addtoggle" data-act="togglepw" aria-expanded="false">🔑 تغيير كلمة السر</button>' +
+      '<div class="addform" hidden>' +
+      '<p class="sub">كلمة السر الجديدة (٦ حروف على الأقل). بعد الحفظ كل الأجهزة اللي داخلة كمدرس هتتسجل خروج.</p>' +
+      '<div class="addbar">' +
+      '<input class="input" type="password" data-pw="new" placeholder="كلمة السر الجديدة" autocomplete="new-password">' +
+      '<button class="btn ink" type="button" data-act="savepw">حفظ</button>' +
+      '</div></div>';
+    return box;
+  }
+
+  function changePassword() {
+    var inp = studentsBox.querySelector('input[data-pw="new"]');
+    var pw = (inp && inp.value) || '';
+    if (pw.length < 6) { toast('كلمة السر ٦ حروف على الأقل'); return; }
+    SB.rpc('teacher_set_password', { p_token: auth.token, p_new_password: pw }).then(function () {
+      if (inp) inp.value = '';
+      if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+      UI.clearTeacher();
+      auth = null;
+      showLogin();
+      var note = document.getElementById('pwChanged');
+      if (note) note.hidden = false;
+      toast('اتغيرت كلمة السر وكل الأجهزة اتسجلت خروج');
+    }).catch(function (e) {
+      if (e && e.message === 'weak_password') { toast('كلمة السر ٦ حروف على الأقل'); return; }
+      if (e && e.message === 'unauthorized') { UI.clearTeacher(); auth = null; showLogin(); return; }
+      toast('مش قادر أغير كلمة السر');
+      console.error(e);
+    });
+  }
+
+  /* ---------- list: names only ---------- */
+  function renderList(list) {
+    studentsBox.appendChild(addBoxEl());
+    list.forEach(function (st) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'srow';
+      row.setAttribute('data-act', 'open');
+      row.setAttribute('data-id', st.id);
+      row.innerHTML =
+        '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
+        '<span class="nm">' + UI.esc(st.name) + '</span>' +
+        '<span class="stars">⭐ ' + totalStarsOf(st) + '</span>' +
+        '<span class="chev">‹</span>';
+      studentsBox.appendChild(row);
+    });
+    studentsBox.appendChild(pwBoxEl());
+  }
+
+  /* ---------- one student's details ---------- */
+  function renderDetail(st) {
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'backbar';
+    back.setAttribute('data-act', 'back');
+    back.textContent = '→ كل الطلاب';
+    studentsBox.appendChild(back);
+
+    var card = document.createElement('article');
+    card.className = 'scard';
+
+    var opts = '<option value="">— اختار درس —</option>';
+    lessonsSorted().forEach(function (l) {
+      opts += '<option value="' + UI.esc(l.id) + '"' + (st.current_lesson === l.id ? ' selected' : '') + '>' +
+        UI.esc(l.title) + '</option>';
+    });
+
+    var unlocked = st.lessons || [];
+    var locks = '';
+    lessonsSorted().forEach(function (l) {
+      var on = unlocked.indexOf(l.id) >= 0;
+      locks += '<label class="' + (on ? 'on' : '') + '">' +
+        '<input type="checkbox" data-act="unlock" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
+        UI.esc(l.title) + '</label>';
+    });
+
+    var head = '<div class="head">' +
+      '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
+      '<div class="grow"><div class="detailname">' + UI.esc(st.name) + '</div>' +
+      '<div class="when">آخر نشاط: ' + UI.fmtWhen(UI.lastActivity(st.progress)) + '</div></div>' +
+      '<span class="chip total">⭐ ' + totalStarsOf(st) + ' <small>المجموع</small></span>' +
+      '<select data-act="lesson" data-id="' + st.id + '" aria-label="الدرس الحالي">' + opts + '</select>' +
+      '</div>';
+
+    var pinRow = '<div class="pinrow">' +
+      '<span class="pinlbl">الرقم السرّي:</span>' +
+      '<b class="pinval">' + UI.esc(st.pin || '—') + '</b>' +
+      '<button type="button" data-act="newpin" data-id="' + st.id + '">رقم سرى جديد 🔄</button>' +
+      '<input class="input pinmini" data-pin-input="' + st.id + '" placeholder="رقم جديد" maxlength="4" inputmode="numeric">' +
+      '<button type="button" data-act="setpin" data-id="' + st.id + '">حفظ الرقم</button>' +
+      '</div>';
+
+    var lockRow = '<div class="lockrow"><span class="pinlbl">الدروس المفتوحة:</span>' + locks + '</div>';
+
+    var bookOpts = '<option value="">— مفيش كتاب —</option>';
+    (window.BOOKS || []).forEach(function (b) {
+      bookOpts += '<option value="' + UI.esc(b.id) + '"' + (st.book === b.id ? ' selected' : '') + '>' +
+        UI.esc(b.title) + '</option>';
+    });
+    var bookRow = '<div class="lockrow bookrow"><span class="pinlbl">الكتاب:</span>' +
+      '<select data-act="setbook" data-id="' + st.id + '" aria-label="الكتاب">' + bookOpts + '</select></div>';
+
+    var notesByLesson = {};
+    (st.notes || []).forEach(function (n) {
+      if (!notesByLesson[n.lesson_id]) notesByLesson[n.lesson_id] = [];
+      notesByLesson[n.lesson_id].push(n);
+    });
+
+    var plist = '<ul class="plist">';
+    lessonsSorted().forEach(function (l) {
+      var p = UI.progressOf(st.progress, l.id);
+      var open = unlocked.indexOf(l.id) >= 0;
+      var hw = hwResult(p);
+      var done = (p && p.sections_done) || [];
+      var total = (p && p.sections_total) || 0;
+      var titles = (p && p.section_titles) || {};
+      var tags = done.map(function (id) { return '<span>' + UI.esc(titles[id] || id) + '</span>'; }).join('');
+      plist += '<li class="lrow' + (open ? '' : ' shut') + '">' +
+        '<div class="prow">' +
+        '<span class="lt">' + (open ? '' : '🔒 ') + UI.esc(l.title) + '</span>' +
+        '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' +
+        (hw ? '<span class="chip ' + hw.cls + '">' + hw.label + '</span>' : '') +
+        '<span class="pm">' + (p ? done.length + ' من ' + (total || '?') + ' أقسام · ' + UI.fmtWhen(p.updated_at) : 'لسه ما بدأش') + '</span>' +
+        '</div>' +
+        (tags ? '<div class="sectags">' + tags + '</div>' : '') +
+        hwDetail(p) +
+        noteBox(st.id, l.id, notesByLesson[l.id] || []) +
+        '<div class="acts"><button type="button" data-act="reset" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '">تصفير الدرس</button></div>' +
+        '</li>';
+    });
+    plist += '</ul>';
+
+    var acts = '<div class="acts">' +
+      ((st.progress || []).length ? '<button type="button" class="danger" data-act="resetall" data-id="' + st.id + '">تصفير كل التقدّم</button>' : '') +
+      '<button type="button" class="danger" data-act="delete" data-id="' + st.id + '">مسح الطالب</button>' +
+      '</div>';
+
+    card.innerHTML = head + lockRow + bookRow + pinRow + plist + acts;
+    studentsBox.appendChild(card);
+  }
+
+  /* ---------- homework result + notes ---------- */
+  function hwResult(p) {
+    if (!p) return null;
+    if (p.homework_score != null && p.homework_max) {
+      return { cls: 'hw-score', label: 'الواجب: ' + p.homework_score + ' / ' + p.homework_max };
+    }
+    if (p.homework_state === 'done') return { cls: 'hw-done', label: 'عملت الواجب' };
+    if (p.homework_state === 'printed') return { cls: 'hw-printed', label: 'طبعت الورقة' };
+    return null;
+  }
+
+  function hwDetail(p) {
+    var d = p && p.homework_detail;
+    if (!d) return '';
+    if (d.kind === 'answered') {
+      return '<div class="hwbox"><div class="hbhead">📄 الواجب: جاوبت ' + (d.answered || 0) + ' من ' + (d.total || 0) +
+        '</div><p class="hbnone">الدرس ده مافيهوش تصحيح تلقائي — المدرس بيشوف إنها جاوبت بس.</p></div>';
+    }
+    var rows = d.rows || [];
+    if (!rows.length) return '';
+    var right = 0;
+    rows.forEach(function (r) { if (r.ok === true) right++; });
+    return '<details class="hwbox"><summary>📄 شوف إجابات الواجب (' + right + ' صح من ' + rows.length + ')</summary>' +
+      '<ul class="hwlist">' + rows.map(function (r) {
+        var mark = r.ok === true ? '<span class="ok">✓</span>' : r.ok === false ? '<span class="no">✗</span>' : '<span class="na">—</span>';
+        return '<li>' + mark + '<span class="hq">' + UI.esc(r.q) + '</span>' +
+          '<span class="ha">' + (r.a ? UI.esc(r.a) : 'ما جاوبتش') + '</span></li>';
+      }).join('') + '</ul></details>';
+  }
+
+  function noteBox(studentId, lessonId, notes) {
+    var list = notes.length
+      ? '<ul class="nlist">' + notes.map(function (n) {
+          return '<li data-note="' + n.id + '">' +
+            '<p class="nbody">' + UI.esc(n.body) + '</p>' +
+            '<span class="nd">' + UI.fmtWhen(n.created_at) +
+              (n.updated_at && n.updated_at !== n.created_at ? ' · اتعدلت' : '') + '</span>' +
+            '<button type="button" class="nedit" data-act="editnote" data-note="' + n.id + '">تعديل</button>' +
+            '</li>';
+        }).join('') + '</ul>'
+      : '';
+    return '<div class="notebox">' +
+      '<div class="nbhead">📝 ملاحظات لولي الأمر</div>' + list +
+      '<textarea class="ninput" data-note-input="' + studentId + '|' + lessonId + '" rows="2" placeholder="اكتب ملاحظة لولي الأمر…"></textarea>' +
+      '<button type="button" class="nadd" data-act="addnote" data-id="' + studentId + '" data-lesson="' + lessonId + '">حفظ الملاحظة</button>' +
+      '</div>';
+  }
+
+  function addStudent() {
+    var nameEl = studentsBox.querySelector('input[data-new="name"]');
+    var pinEl = studentsBox.querySelector('input[data-new="pin"]');
+    if (!nameEl) return;
+    var name = (nameEl.value || '').trim();
+    var pin = (pinEl.value || '').replace(/[^0-9]/g, '');
+    if (!name) { toast('اكتب اسم الطالب'); return; }
+    if (pin && pin.length < 4) { toast('الرقم السرّي ٤ أرقام على الأقل'); return; }
+    var first = window.firstLesson();
+    SB.rpc('teacher_add_student', {
+      p_token: auth.token,
+      p_name: name,
+      p_pin: pin || null,
+      p_first_lesson: first ? first.id : null
+    }).then(function (res) {
+      nameEl.value = '';
+      pinEl.value = '';
+      toast('اتضاف ' + res.name + ' — رقمه السرّي: ' + res.pin);
+      load();
+    }).catch(function (e) { toast('مش قادر أضيف الطالب'); console.error(e); });
+  }
+
+  function currentUnlocked(id) {
+    var boxes = studentsBox.querySelectorAll('input[data-act="unlock"][data-id="' + id + '"]');
+    var out = [];
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) out.push(boxes[i].getAttribute('data-lesson'));
+    return out;
+  }
+
+  studentsBox.addEventListener('change', function (ev) {
+    var el = ev.target;
+    var act = el.getAttribute('data-act');
+    if (act === 'lesson') {
+      SB.rpc('teacher_set_lesson', { p_token: auth.token, p_student: el.getAttribute('data-id'), p_lesson: el.value || null })
+        .then(function () { toast('اتحفظ الدرس'); })
+        .catch(function (e) { toast('مش قادر أحفظ'); console.error(e); });
+    } else if (act === 'setbook') {
+      var bid = el.getAttribute('data-id');
+      SB.rpc('teacher_set_book', { p_token: auth.token, p_student: bid, p_book: el.value || null })
+        .then(function () { toast(el.value ? 'اتحفظ الكتاب' : 'اتشال الكتاب'); lastSig = null; load(true); })
+        .catch(function (e) { toast('مش قادر أحفظ الكتاب'); console.error(e); });
+    } else if (act === 'unlock') {
+      var id = el.getAttribute('data-id');
+      var list = currentUnlocked(id);
+      el.closest('label').classList.toggle('on', el.checked);
+      SB.rpc('teacher_set_lessons', { p_token: auth.token, p_student: id, p_lessons: list })
+        .then(function () { toast(list.length ? 'اتحفظت الدروس المفتوحة' : 'كل الدروس مقفولة للطالب ده'); })
+        .catch(function (e) { toast('مش قادر أحفظ'); console.error(e); });
+    }
+  });
+
+  studentsBox.addEventListener('click', function (ev) {
+    var el = ev.target.closest('button[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var id = el.getAttribute('data-id');
+    if (act === 'togglepw') {
+      var pf = el.parentElement.querySelector('.addform');
+      var shownPw = !pf.hidden;
+      pf.hidden = shownPw;
+      el.setAttribute('aria-expanded', shownPw ? 'false' : 'true');
+      if (!shownPw) {
+        var pi = pf.querySelector('input[data-pw="new"]');
+        if (pi) pi.focus();
+      }
+      return;
+    }
+    if (act === 'savepw') {
+      changePassword();
+      return;
+    }
+    if (act === 'toggleadd') {
+      var form = el.parentElement.querySelector('.addform');
+      var shown = !form.hidden;
+      form.hidden = shown;
+      el.setAttribute('aria-expanded', shown ? 'false' : 'true');
+      if (!shown) {
+        var f = form.querySelector('input[data-new="name"]');
+        if (f) f.focus();
+      }
+      return;
+    }
+    if (act === 'open') {
+      openId = id;
+      render(lastData);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (act === 'back') {
+      openId = null;
+      render(lastData);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (act === 'addstudent') {
+      addStudent();
+      return;
+    }
+    if (act === 'reset') {
+      if (!confirm('تصفير تقدّم الطالب في الدرس ده؟')) return;
+      SB.rpc('teacher_reset_progress', { p_token: auth.token, p_student: id, p_lesson: el.getAttribute('data-lesson') })
+        .then(function () { toast('اتصفّر'); load(); })
+        .catch(function (e) { toast('مش قادر أصفّر'); console.error(e); });
+    } else if (act === 'resetall') {
+      if (!confirm('تصفير كل تقدّم الطالب؟')) return;
+      SB.rpc('teacher_reset_progress', { p_token: auth.token, p_student: id, p_lesson: null })
+        .then(function () { toast('اتصفّر'); load(); })
+        .catch(function (e) { toast('مش قادر أصفّر'); console.error(e); });
+    } else if (act === 'delete') {
+      if (!confirm('مسح الطالب نهائي؟ كل تقدّمه هيروح.')) return;
+      SB.rpc('teacher_remove_student', { p_token: auth.token, p_student: id })
+        .then(function () { toast('اتمسح'); openId = null; lastSig = null; load(); })
+        .catch(function (e) { toast('مش قادر أمسح'); console.error(e); });
+    } else if (act === 'addnote') {
+      var lid = el.getAttribute('data-lesson');
+      var ta = studentsBox.querySelector('textarea[data-note-input="' + id + '|' + lid + '"]');
+      var body = (ta && ta.value || '').trim();
+      if (!body) { toast('اكتب الملاحظة الأول'); return; }
+      if (ta) ta.value = '';
+      SB.rpc('teacher_add_note', { p_token: auth.token, p_student: id, p_lesson: lid, p_body: body })
+        .then(function () { toast('اتحفظت الملاحظة'); lastSig = null; load(true); })
+        .catch(function (e) { toast('مش قادر أحفظ الملاحظة'); console.error(e); });
+    } else if (act === 'editnote') {
+      var nid = el.getAttribute('data-note');
+      var li = studentsBox.querySelector('li[data-note="' + nid + '"]');
+      if (!li) return;
+      var oldBody = li.querySelector('.nbody').textContent;
+      li.innerHTML = '<textarea class="ninput" rows="2">' + UI.esc(oldBody) + '</textarea>' +
+        '<button type="button" data-act="savenote" data-note="' + nid + '">حفظ التعديل</button>' +
+        '<button type="button" data-act="cancelnote">إلغاء</button>';
+    } else if (act === 'savenote') {
+      var nid2 = el.getAttribute('data-note');
+      var li2 = studentsBox.querySelector('li[data-note="' + nid2 + '"]');
+      var t2 = li2 ? li2.querySelector('textarea') : null;
+      var b2 = (t2 && t2.value || '').trim();
+      if (!b2) { toast('الملاحظة فاضية'); return; }
+      SB.rpc('teacher_edit_note', { p_token: auth.token, p_note: Number(nid2), p_body: b2 })
+        .then(function () { toast('اتعدلت الملاحظة'); lastSig = null; load(true); })
+        .catch(function (e) { toast('مش قادر أعدل الملاحظة'); console.error(e); });
+    } else if (act === 'cancelnote') {
+      lastSig = null; load(true);
+    } else if (act === 'newpin') {
+      SB.rpc('teacher_new_pin', { p_token: auth.token, p_student: id })
+        .then(function (res) { toast('الرقم السرّي الجديد: ' + res.pin); load(); })
+        .catch(function (e) { toast('مش قادر أغير الرقم'); console.error(e); });
+    } else if (act === 'setpin') {
+      var input = studentsBox.querySelector('input[data-pin-input="' + id + '"]');
+      var pin = (input && input.value || '').replace(/[^0-9]/g, '');
+      if (pin.length < 4) { toast('الرقم ٤ أرقام على الأقل'); return; }
+      SB.rpc('teacher_set_pin', { p_token: auth.token, p_student: id, p_pin: pin })
+        .then(function (res) { toast('الرقم السرّي بقى: ' + res.pin); load(); })
+        .catch(function (e) { toast('مش قادر أحفظ الرقم'); console.error(e); });
+    }
+  });
+
+  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  studentsBox.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-new') === 'name') {
+      e.preventDefault();
+      addStudent();
+    }
+  });
+  logoutBtn.addEventListener('click', function () {
+    if (auth && auth.token) SB.rpc('teacher_logout', { p_token: auth.token }).catch(function () {});
+    UI.clearTeacher();
+    showLogin();
+  });
+
+  var refreshTimer = null;
+  function startRefresh() {
+    if (refreshTimer) return;
+    refreshTimer = setInterval(function () {
+      if (!document.hidden && auth && auth.token) load(true);
+    }, 3000);
+  }
+
+  if (auth && auth.token) { load(); startRefresh(); } else showLogin();
+})();
+</script>
+</body>
+</html>
