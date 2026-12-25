@@ -254,16 +254,19 @@
   }
 
   function readStars() {
-    if (!doc || !doc.body) return;
-    var own = ownStarEl();
-    if (own) own.style.display = 'none';
-    var b = doc.getElementById('app-stars');
+    if (doc && doc.body) {
+      var own = ownStarEl();
+      if (own) own.style.display = 'none';
+    }
+    /* the counter floats over the lesson (the frame is as tall as the whole lesson, so an
+       element inside it would sit at the very bottom of the page instead of on screen) */
+    var b = document.getElementById('app-stars');
     if (!b) {
-      b = doc.createElement('div');
+      b = document.createElement('div');
       b.id = 'app-stars';
       b.setAttribute('dir', 'ltr');
-      b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#1E2A5A;color:#fff;border-radius:999px;padding:9px 15px;font:800 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 20px rgba(30,42,90,.28);pointer-events:none';
-      doc.body.appendChild(b);
+      b.style.cssText = 'position:fixed;left:14px;bottom:16px;z-index:9999;background:#1E2A5A;color:#fff;border-radius:999px;padding:10px 16px;font:800 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 20px rgba(30,42,90,.35);pointer-events:none';
+      document.body.appendChild(b);
     }
     b.textContent = '\u2b50 ' + stars;
   }
