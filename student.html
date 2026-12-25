@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mrs Asmaa — دروسي</title>
+<meta name="theme-color" content="#1E2A5A">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<link rel="stylesheet" href="app.css?v=4">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot">📚</span> <span id="hello">دروسي</span></span>
+    <span class="spacer"></span>
+    <button class="link" id="switch" type="button">تغيير الاسم</button>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <p class="center-note" id="note">لحظة…</p>
+</main>
+<footer><a href="teacher.html">دخول المدرس 🔑</a></footer>
+
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script src="app.js?v=2"></script>
+<script src="lessons.js?v=11"></script>
+<script>
+(function () {
+  var session = UI.session();
+  if (!session || !session.token) { location.replace('index.html'); return; }
+
+  var main = document.getElementById('main');
+  var note = document.getElementById('note');
+
+  main.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-pick]') : null;
+    if (!b) return;
+    view = b.getAttribute('data-pick');
+    lastSig = null;
+    fetchState(false);
+  });
+
+  document.getElementById('switch').addEventListener('click', function () {
+    UI.clearSession();
+    location.href = 'index.html';
+  });
+
+  function hwLabel(p) {
+    if (!p) return '';
+    if (p.homework_score != null && p.homework_max) return 'الواجب: ' + p.homework_score + ' / ' + p.homework_max;
+    if (p.homework_state === 'done') return 'عملت الواجب';
+    if (p.homework_state === 'printed') return 'طبعت الورقة';
+    return '';
+  }
+
+  function hwClass(p) {
+    if (!p) return 'hw-none';
+    if (p.homework_score != null && p.homework_max) return 'hw-score';
+    return UI.homeworkClass(p.homework_state);
+  }
+
+  function hwDetailHtml(p) {
+    var d = p && p.homework_detail;
+    if (!d || d.kind !== 'check') return '';
+    var rows = d.rows || [];
+    if (!rows.length) return '';
+    return '<details class="myhw"><summary>شوفي إجاباتك في الواجب</summary><ul class="hwlist">' + rows.map(function (r) {
+      var mark = r.ok === true ? '<span class="ok">✓</span>' : r.ok === false ? '<span class="no">✗</span>' : '<span class="na">—</span>';
+      return '<li>' + mark + '<span class="hq">' + UI.esc(r.q) + '</span><span class="ha">' +
+        (r.a ? UI.esc(r.a) : 'ما جاوبتش') + '</span></li>';
+    }).join('') + '</ul></details>';
+  }
+
+  function notesHtml(notes, lessonId) {
+    var mine = (notes || []).filter(function (n) { return n.lesson_id === lessonId; });
+    if (!mine.length) return '';
+    var latest = mine[0];
+    var older = mine.slice(1);
+    return '<div class="pnote">' +
+      '<div class="pnhead">📝 ملاحظة لولي الأمر · ' + UI.fmtWhen(latest.created_at) + '</div>' +
+      '<p>' + UI.esc(latest.body) + '</p>' +
+      (older.length ? '<details><summary>ملاحظات أقدم (' + older.length + ')</summary>' +
+        older.map(function (n) {
+          return '<div class="pnote old"><div class="pnhead">' + UI.fmtWhen(n.created_at) + '</div><p>' + UI.esc(n.body) + '</p></div>';
+        }).join('') + '</details>' : '') +
+      '</div>';
+  }
+
+  var lastSig = null;
+  var view = null;   /* null = chooser, 'general' = general course, '<book id>' = her book */
+
+  function render(state) {
+    var sig = JSON.stringify(state);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    main.innerHTML = '';
+    var student = state.student;
+    var progress = state.progress || [];
+    UI.setSession({ studentId: student.id, name: student.name, token: session.token });
+    document.getElementById('hello').textContent = 'أهلاً ' + student.name + ' 👋';
+    note.remove();
+
+    var lessons = window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
+    var allowed = state.lessons || [];
+    var notes = state.notes || [];
+
+    var totalStars = 0;
+    (progress || []).forEach(function (p) { totalStars += (p.stars || 0); });
+    var starBar = document.createElement('div');
+    starBar.className = 'starbar';
+    starBar.innerHTML = '<span class="big">⭐ ' + totalStars + '</span>' +
+      '<span class="lbl">مجموع نجومك في كل الدروس</span>';
+    main.appendChild(starBar);
+
+    /* her book (set by the teacher) — only she sees it */
+    var books = window.BOOKS || [];
+    var myBook = null;
+    for (var bi = 0; bi < books.length; bi++) if (books[bi].id === student.book) myBook = books[bi];
+    var bookLessons = myBook ? lessons.filter(function (l) { return l.book === myBook.id; }) : [];
+    var generalLessons = lessons.filter(function (l) { return !l.book; });
+    var hasChooser = !!(myBook && bookLessons.length);
+    var currentId = student.current_lesson || (generalLessons[0] && generalLessons[0].id);
+
+    if (hasChooser && !view) {
+      var chooser = document.createElement('div');
+      chooser.className = 'chooser';
+      chooser.innerHTML =
+        '<p class="choosehead">تختار إيه النهاردة؟</p>' +
+        '<button type="button" class="ctile" data-pick="general">' +
+        '<span class="cemoji">📚</span><span class="cname">General English Course</span>' +
+        '<span class="cmeta">' + generalLessons.length + ' دروس</span></button>' +
+        '<button type="button" class="ctile" data-pick="' + UI.esc(myBook.id) + '">' +
+        '<span class="cemoji">' + UI.esc(myBook.emoji || '📘') + '</span>' +
+        '<span class="cname">' + UI.esc(myBook.titleAr || myBook.title) + '</span>' +
+        '<span class="cmeta">' + bookLessons.length + ' دروس</span></button>';
+      main.appendChild(chooser);
+      return;
+    }
+
+    var shown = view ? (view === 'general' ? generalLessons : bookLessons) : generalLessons;
+    if (hasChooser) {
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'backlink';
+      back.textContent = '→ رجوع للاختيار';
+      back.addEventListener('click', function () { view = null; lastSig = null; fetchState(false); });
+      main.appendChild(back);
+    }
+
+    shown.forEach(function (lesson) {
+      var p = UI.progressOf(progress, lesson.id);
+      var done = UI.doneCount(p);
+      var total = p ? (p.sections_total || 0) : 0;
+      var isCurrent = lesson.id === currentId;
+      var started = !!p;
+      var unlocked = (allowed || []).indexOf(lesson.id) >= 0;
+
+      var card = document.createElement('article');
+      card.className = 'lesson-card' + (isCurrent ? ' current' : '') + (unlocked ? '' : ' locked-lesson');
+
+      var head = '<div class="lesson-head">' +
+        '<span class="emoji">' + lesson.emoji + '</span>' +
+        '<div class="grow"><h3>' + UI.esc(lesson.title) + '</h3>' +
+        '<div class="ar">' + UI.esc(lesson.titleAr || '') + ' · درس ' + lesson.order + '</div></div>' +
+        (unlocked ? '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' : '') +
+        (hwLabel(p) ? '<span class="chip ' + hwClass(p) + '">' + hwLabel(p) + '</span>' : '') +
+        (isCurrent && unlocked ? '<span class="chip current">درسك الحالي</span>' : '') +
+        (unlocked ? '' : '<span class="chip locked">🔒 مقفول</span>') +
+        '</div>';
+
+      var barPct = total ? UI.pct(done, total) : 0;
+      var bar = '<div class="bar' + (isCurrent ? ' sun' : '') + '"><i style="width:' + barPct + '%"></i></div>';
+      var meta = '<div class="barmeta"><span>' +
+        (started ? 'خلصت ' + done + ' من ' + (total || '?') + ' أقسام' : 'لسه ما بدأتش') +
+        '</span><span>' + (started ? 'آخر مرة: ' + UI.fmtWhen(UI.lastActivity([p])) : '') + '</span></div>';
+
+      var btnLabel = started ? 'كمّل من هنا' : 'ابدأ الدرس';
+      var btn = unlocked
+        ? '<p style="margin:16px 0 0"><a class="btn ' + (isCurrent ? '' : 'teal') + '" href="lesson.html?lesson=' +
+          encodeURIComponent(lesson.id) + '">' + btnLabel + ' ←</a></p>'
+        : '<p class="locked-note">الدرس ده مقفول. كلّم المدرس عشان يفتحه.</p>';
+
+      card.innerHTML = head + bar + meta + hwDetailHtml(p) + notesHtml(notes, lesson.id) + btn;
+      main.appendChild(card);
+    });
+  }
+
+  function fetchState(showError) {
+    return SB.rpc('student_state', { p_token: session.token }).then(function (state) {
+      render(state);
+    }).catch(function (e) {
+      if (e && e.message === 'bad_token') {
+        UI.clearSession();
+        location.replace('index.html');
+        return;
+      }
+      if (showError) note.textContent = 'مش قادر أجيب بياناتك دلوقتي. جرّب تحدّث الصفحة.';
+      console.error(e);
+    });
+  }
+
+  fetchState(true).then(function () {
+    /* keep this page in step with her other device: refresh every 3 s while visible */
+    POLL(function () { return fetchState(false); }, 3000);
+  });
+})();
+</script>
+</body>
+</html>
