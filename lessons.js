@@ -91,8 +91,16 @@ window.LESSONS = [
     file: 'past-continuous-review.html'
   },
   {
-    id: 'future-simple-1',
+    id: 'can-cant-kids',
     order: 9,
+    emoji: '💪',
+    title: "Can / Can't — Lesson 1",
+    titleAr: 'أقدر / ما أقدرش — الدرس ١',
+    file: 'can-cant-kids.html'
+  },
+  {
+    id: 'future-simple-1',
+    order: 10,
     emoji: '🎈',
     title: 'Future Simple — Lesson 1',
     titleAr: 'المستقبل البسيط — الدرس ١',
@@ -100,7 +108,7 @@ window.LESSONS = [
   },
   {
     id: 'future-simple-review',
-    order: 10,
+    order: 11,
     emoji: '🌊',
     title: 'Future Simple — Review',
     titleAr: 'المستقبل البسيط · مراجعة',
