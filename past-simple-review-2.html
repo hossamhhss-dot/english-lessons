@@ -24,10 +24,90 @@
       .then(inflate);
   }
 
+
+  /* section titles: the review's own headings are h1/h2 inside each <section id> */
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var h = secs[i].querySelector('h1, h2');
+      if (h) secs[i].setAttribute('data-lesson-title', (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+    }
+  }
+
+  /* homework capture: part A are typed past forms, part B is choose-the-word; the lesson shows
+     "You got N / 10 in parts A and B" once checked. Any tap refreshes the app's #hw-record. */
+  function installCapture() {
+    var store = {}, order = [];
+    function txt(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function add(q, a, ok) {
+      var k = q.slice(0, 120);
+      if (!store[k]) order.push(k);
+      store[k] = { q: q.slice(0, 300), a: (a || '').slice(0, 120), ok: !!ok };
+    }
+    function verdict(cls) {
+      if (cls.indexOf('border-[var(--teal)]') >= 0) return true;
+      if (cls.indexOf('var(--red') >= 0 || cls.indexOf('var(--coral') >= 0) return false;
+      return null;
+    }
+    function capture() {
+      var hw = document.getElementById('homework');
+      if (!hw) return;
+      var ins = hw.querySelectorAll('input');
+      for (var i = 0; i < ins.length; i++) {
+        var v = verdict(ins[i].className || '');
+        if (v === null) continue;
+        add(ins[i].getAttribute('aria-label') || 'Write the past form', ins[i].value, v);
+      }
+      var blocks = hw.querySelectorAll('div > p');
+      for (var k = 0; k < blocks.length; k++) {
+        var p = blocks[k];
+        if (!/^\s*\d+\./.test(txt(p))) continue;
+        var group = p.parentElement;
+        var btns = Array.prototype.slice.call(group.querySelectorAll('button'));
+        var corr = null, wrong = null;
+        btns.forEach(function (b) {
+          var v2 = verdict(b.className || '');
+          if (v2 === true) corr = txt(b);
+          else if (v2 === false) wrong = txt(b);
+        });
+        if (!corr && !wrong) continue;
+        add(txt(p).replace(/^\d+\.\s*/, ''), wrong || corr, !wrong);
+      }
+    }
+    function build() {
+      if (!order.length) return;
+      var score = order.filter(function (k) { return store[k].ok; }).length;
+      var box = document.getElementById('hw-record');
+      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      order.forEach(function (k) {
+        var r = store[k];
+        var q = document.createElement('div'); q.className = 'q';
+        var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = r.q; q.appendChild(qt);
+        var op = document.createElement('span'); op.className = 'qop picked ' + (r.ok ? 'correct' : 'wrong'); op.textContent = r.a; q.appendChild(op);
+        box.appendChild(q);
+      });
+      var hw = document.getElementById('homework');
+      var m = hw ? (hw.innerText || '').match(/You got\s+(\d+)\s*\/\s*(\d+)/) : null;
+      var sc = document.createElement('span'); sc.className = 'qscore';
+      sc.textContent = m ? (m[1] + ' / ' + m[2]) : (score + ' / ' + order.length);
+      box.appendChild(sc);
+    }
+    var pending = null;
+    document.addEventListener('click', function () {
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(function () { pending = null; capture(); build(); }, 500);
+    }, true);
+  }
+
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
     document.write(texts.join(''));
     document.close();
+    tagTitles();
+    installCapture();
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
   }).catch(function (e) {
     var el = document.getElementById('ld');
     if (el) el.textContent = 'Could not load the lesson: ' + e.message;
