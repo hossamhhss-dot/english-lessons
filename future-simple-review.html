@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Simple — Review</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for the Future Simple review (Nour's beach day). The lesson itself is the Meta
+   artifact unchanged, stored as four gzipped base64 parts (fsr-p1.b64..fsr-p4.b64) because
+   GitHub's upload page refuses the binary parts. Its own <section id> blocks are the five
+   app sections. */
+(function () {
+  var parts = ['fsr-p1.b64', 'fsr-p2.b64', 'fsr-p3.b64', 'fsr-p4.b64'];
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+
+  /* section titles: the review's own h1/h2 headings (the first section's heading is an h1) */
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var h = secs[i].querySelector('h1, h2');
+      if (h) secs[i].setAttribute('data-lesson-title', (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40));
+    }
+  }
+
+  /* homework capture: A are typed "going to" forms (6), B is choose-the-word (4), C is her own
+     written sentences. The lesson marks A and B itself and shows "You got N / 10"; part C has no
+     automatic mark, so it is recorded as an answer and marked by a light rule (uses going to or
+     will, and is at least five words). Any tap refreshes the app's hidden #hw-record. */
+  function installCapture() {
+    var store = {}, order = [];
+    function txt(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function add(q, a, ok) {
+      var k = q.slice(0, 120);
+      if (!store[k]) order.push(k);
+      store[k] = { q: q.slice(0, 300), a: (a || '').slice(0, 120), ok: ok === null ? null : !!ok };
+    }
+    function verdict(cls) {
+      if (cls.indexOf('border-[var(--teal)]') >= 0) return true;
+      if (cls.indexOf('border-[var(--red)]') >= 0) return false;
+      return null;
+    }
+    function partA() {
+      var hw = document.getElementById('homework');
+      if (!hw) return;
+      var ins = hw.querySelectorAll('input[aria-label^="Future form of"]');
+      for (var i = 0; i < ins.length; i++) {
+        var v = verdict(ins[i].className || '');
+        if (v === null) continue;
+        var base = (ins[i].getAttribute('aria-label') || '').replace(/^Future form of\s*/, '');
+        add(base + ' → going to …', ins[i].value, v);
+      }
+    }
+    function partB() {
+      var hw = document.getElementById('homework');
+      if (!hw) return;
+      var ps = hw.querySelectorAll('div > p');
+      for (var k = 0; k < ps.length; k++) {
+        var p = ps[k];
+        if (!/^\s*\d+\./.test(txt(p))) continue;
+        var group = p.parentElement;
+        if (!group) continue;
+        var btns = group.querySelectorAll('button');
+        if (!btns.length) continue;
+        var corr = null, wrong = null;
+        for (var b = 0; b < btns.length; b++) {
+          var c = btns[b].className || '';
+          if (c.indexOf('bg-[#d9f3ee]') >= 0) corr = txt(btns[b]);
+          else if (c.indexOf('bg-[#ffe1dc]') >= 0) wrong = txt(btns[b]);
+        }
+        if (!corr && !wrong) continue;
+        add(txt(p).replace(/^\d+\.\s*/, ''), wrong || corr, !wrong);
+      }
+    }
+    function partC() {
+      var t = document.querySelector('textarea[aria-label="Write about tomorrow"]');
+      if (!t) return;
+      var v = (t.value || '').replace(/\s+/g, ' ').trim();
+      var ok = null;
+      if (v) ok = (/going to|will/i.test(v) && v.split(' ').length >= 5);
+      add('C. Write about tomorrow', v, ok);
+    }
+    function build() {
+      if (!order.length) return;
+      var score = order.filter(function (k) { return store[k].ok === true; }).length;
+      var box = document.getElementById('hw-record');
+      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      order.forEach(function (k) {
+        var r = store[k];
+        var q = document.createElement('div'); q.className = 'q';
+        var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = r.q; q.appendChild(qt);
+        var op = document.createElement('span');
+        op.className = 'qop picked' + (r.ok === true ? ' correct' : r.ok === false ? ' wrong' : '');
+        op.textContent = r.a; q.appendChild(op);
+        box.appendChild(q);
+      });
+      var hw = document.getElementById('homework');
+      var m = hw ? (hw.innerText || '').match(/You got\s+(\d+)\s*\/\s*(\d+)/) : null;
+      var sc = document.createElement('span'); sc.className = 'qscore';
+      sc.textContent = m ? (m[1] + ' / ' + m[2]) : (score + ' / ' + order.length);
+      box.appendChild(sc);
+    }
+    var pending = null;
+    function soon() {
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(function () { pending = null; partA(); partB(); partC(); build(); }, 500);
+    }
+    document.addEventListener('click', soon, true);
+    document.addEventListener('input', soon, true);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    tagTitles();
+    installCapture();
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
