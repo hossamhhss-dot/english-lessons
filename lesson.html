@@ -15,6 +15,7 @@
     <div class="who"><span id="sname">—</span><small id="ltitle">—</small></div>
     <span class="spacer"></span>
     <span class="stat" title="النجوم">⭐ <b id="stars">0</b></span>
+    <span class="stat" title="مجموع نجومك في كل الدروس">🏆 <b id="total">0</b></span>
     <span class="stat" title="الأقسام"><b id="secs">0</b> من <b id="tot">0</b></span>
   </div>
   <div class="lsprog"><i id="lsbar" style="width:0%"></i></div>
@@ -57,7 +58,7 @@
   var sections = [];
   var done = {};
   var stars = 0;
-  var starBaseline = null;
+  var totalStars = 0;
   var totalSections = 0;
   var hwState = 'none';
   var mode = 'scroll';       // 'scroll' = sections on one page, 'tabs' = one view at a time
@@ -76,6 +77,12 @@
   document.getElementById('ltitle').textContent = lesson.title;
   document.title = 'Mrs Asmaa — ' + lesson.title;
 
+  function sumStars(state) {
+    var t = 0, pr = (state && state.progress) || {};
+    for (var k in pr) { if (Object.prototype.hasOwnProperty.call(pr, k)) t += (pr[k].stars || 0); }
+    return t;
+  }
+
   function setStats() {
     /* count only sections this lesson actually has, and never more than the total: an early
        detection can find fewer sections than the lesson ends up with, and the count must not
@@ -87,7 +94,14 @@
       n = Object.keys(done).length;
     }
     if (totalSections && n > totalSections) n = totalSections;
+    /* Stars are hers: one for every section she finishes, counted from zero on every lesson.
+       The lesson's own built-in badge is never the starting point, so a lesson that already
+       shows a number (Present Simple Kids shows 48) cannot swallow what she earns. */
+    if (n > stars) { stars = n; queueSave(); }
     document.getElementById('stars').textContent = stars;
+    var totalEl = document.getElementById('total');
+    if (totalEl) totalEl.textContent = totalStars;
+    readStars();
     document.getElementById('secs').textContent = n;
     document.getElementById('tot').textContent = totalSections || '?';
     document.getElementById('lsbar').style.width = (totalSections ? UI.pct(n, totalSections) : 0) + '%';
@@ -229,17 +243,29 @@
     return null;
   }
 
-  function readStars() {
+  /* The lesson's own star badge is not the score any more: stars are the sections she finishes.
+     Hide that badge so two different numbers never sit on the same screen, and paint our counter
+     inside the lesson instead — the same counter on every lesson. */
+  function ownStarEl() {
+    if (!doc) return null;
     var el = doc.querySelector('[aria-label^="Your stars"], [aria-label^="your stars"], #starCount, [data-lesson-stars]');
-    if (!el) return;
-    var raw = el.getAttribute('data-lesson-stars');
-    if (raw === null) raw = el.getAttribute('aria-label') || el.textContent || '';
-    var m = String(raw).match(/(\d+)\s*$/);
-    var shown = m ? parseInt(m[1], 10) : 0;
-    if (isNaN(shown)) shown = 0;
-    if (starBaseline === null) starBaseline = shown;
-    var earned = Math.max(0, shown - starBaseline);
-    if (earned > stars) { stars = earned; setStats(); queueSave(); }
+    if (el && (el === doc.documentElement || el === doc.body)) return null;
+    return el;
+  }
+
+  function readStars() {
+    if (!doc || !doc.body) return;
+    var own = ownStarEl();
+    if (own) own.style.display = 'none';
+    var b = doc.getElementById('app-stars');
+    if (!b) {
+      b = doc.createElement('div');
+      b.id = 'app-stars';
+      b.setAttribute('dir', 'ltr');
+      b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483647;background:#1E2A5A;color:#fff;border-radius:999px;padding:9px 15px;font:800 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 20px rgba(30,42,90,.28);pointer-events:none';
+      doc.body.appendChild(b);
+    }
+    b.textContent = '\u2b50 ' + stars;
   }
 
   function syncHeight() {
@@ -535,6 +561,7 @@
       return;
     }
     if (locked) { location.reload(); return; }   /* she was on the locked screen and it just opened */
+    totalStars = sumStars(state);
     var p = UI.progressOf(state.progress, lesson.id);
     if (p) {
       (p.sections_done || []).forEach(function (id) { done[id] = true; });
@@ -557,6 +584,7 @@
     UI.setSession({ studentId: state.student.id, name: state.student.name, token: session.token });
     document.getElementById('sname').textContent = state.student.name;
     if ((state.lessons || []).indexOf(lesson.id) < 0) { locked = true; showLocked(); return; }
+    totalStars = sumStars(state);
     var p = UI.progressOf(state.progress, lesson.id);
     if (p) {
       (p.sections_done || []).forEach(function (id) { done[id] = true; });
