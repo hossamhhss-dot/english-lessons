@@ -40,7 +40,7 @@
 <script src="config.js"></script>
 <script src="sb.js"></script>
 <script src="app.js?v=2"></script>
-<script src="lessons.js?v=13"></script>
+<script src="lessons.js?v=14"></script>
 <script>
 (function () {
   var loginBox = document.getElementById('loginBox');
@@ -304,6 +304,10 @@
   /* ---------- homework result + notes ---------- */
   function hwResult(p) {
     if (!p) return null;
+    var wd = p.homework_detail;
+    if (wd && wd.kind === 'check' && (wd.rows || []).length && wd.rows.every(function (x) { return x.ok === null; })) {
+      return { cls: 'hw-done', label: 'الواجب: مكتوب ✍️' };
+    }
     if (p.homework_score != null && p.homework_max) {
       return { cls: 'hw-score', label: 'الواجب: ' + p.homework_score + ' / ' + p.homework_max };
     }
