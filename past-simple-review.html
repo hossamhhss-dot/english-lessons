@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past Simple — Review</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for the Past Simple review. The lesson itself (psr-p1..p4.gz) is the Meta artifact
+   unchanged plus the homework capture script. */
+(function () {
+  var parts = ['psr-p1.gz', 'psr-p2.gz', 'psr-p3.gz', 'psr-p4.gz'];
+  var NAMES = ['1. Story', '2. Words', '3. Choose', '4. Build', '5. Did / Was', '6. Homework', '7. Finish'];
+
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); })
+      .then(inflate);
+  }
+
+  /* the review is a set of steps: its step buttons are the app's sections */
+  function tagSteps() {
+    var btns = document.querySelectorAll('nav button:not([data-lesson-section])');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      for (var k = 0; k < NAMES.length; k++) {
+        if (t.indexOf(NAMES[k]) === 0) {
+          b.setAttribute('data-lesson-section', 'psr-' + (k + 1));
+          b.setAttribute('data-lesson-title', NAMES[k]);
+          break;
+        }
+      }
+    }
+  }
+
+  /* the review's own star counter ("0/29") feeds the app's star count */
+  function mirrorStars() {
+    var spans = document.querySelectorAll('header span');
+    for (var i = 0; i < spans.length; i++) {
+      var m = (spans[i].textContent || '').replace(/\s+/g, ' ').trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (m) { document.documentElement.setAttribute('data-lesson-stars', m[1]); return; }
+    }
+  }
+
+  function glue() {
+    document.documentElement.setAttribute('data-lesson-kind', 'steps');
+    tagSteps();
+    mirrorStars();
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      tagSteps();
+      mirrorStars();
+      if (n > 1200) clearInterval(iv);
+    }, 700);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    glue();
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
