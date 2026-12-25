@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past Simple — Lesson 1</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for the Past Simple lesson. The lesson itself (ps1-p1..p4.gz) is the Meta artifact
+   unchanged plus the homework capture script. */
+(function () {
+  var parts = ['ps1-p1.gz', 'ps1-p2.gz', 'ps1-p3.gz', 'ps1-p4.gz'];
+  var NAMES = ['Story', 'Story Words', 'The Rule', 'Talk', 'Games'];
+
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); })
+      .then(inflate);
+  }
+
+  /* the lesson's own sections become the app's sections (they carry no ids of their own) */
+  function tagSections() {
+    var secs = document.querySelectorAll('section:not([data-lesson-section])');
+    for (var i = 0; i < secs.length; i++) {
+      var s = secs[i];
+      var h = s.querySelector('h2');
+      var t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      for (var k = 0; k < NAMES.length; k++) {
+        if (t.indexOf(NAMES[k]) === 0) {
+          s.setAttribute('data-lesson-section', 'ps1-' + (k + 1));
+          s.setAttribute('data-lesson-title', NAMES[k]);
+          break;
+        }
+      }
+    }
+  }
+
+  function glue() {
+    tagSections();
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      tagSections();
+      if (n > 900) clearInterval(iv);
+    }, 700);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    glue();
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
