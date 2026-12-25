@@ -48,6 +48,8 @@
 
   function hwLabel(p) {
     if (!p) return '';
+    var wd = p.homework_detail;
+    if (wd && wd.kind === 'check' && (wd.rows || []).length && wd.rows.every(function (x) { return x.ok === null; })) return 'الواجب: مكتوب ✍️';
     if (p.homework_score != null && p.homework_max) return 'الواجب: ' + p.homework_score + ' / ' + p.homework_max;
     if (p.homework_state === 'done') return 'عملت الواجب';
     if (p.homework_state === 'printed') return 'طبعت الورقة';
