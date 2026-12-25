@@ -75,8 +75,16 @@ window.LESSONS = [
     file: 'past-simple-review.html'
   },
   {
-    id: 'future-simple-1',
+    id: 'past-continuous-kids',
     order: 7,
+    emoji: '🐱',
+    title: 'Past Continuous — Lesson 1',
+    titleAr: 'الماضي المستمر — الدرس ١',
+    file: 'past-continuous-kids.html'
+  },
+  {
+    id: 'future-simple-1',
+    order: 8,
     emoji: '🎈',
     title: 'Future Simple — Lesson 1',
     titleAr: 'المستقبل البسيط — الدرس ١',
@@ -84,7 +92,7 @@ window.LESSONS = [
   },
   {
     id: 'future-simple-review',
-    order: 8,
+    order: 9,
     emoji: '🌊',
     title: 'Future Simple — Review',
     titleAr: 'المستقبل البسيط · مراجعة',
