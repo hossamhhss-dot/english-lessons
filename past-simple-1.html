@@ -12,7 +12,8 @@
    unchanged plus the homework capture script. */
 (function () {
   var parts = ['ps1-p1.gz', 'ps1-p2.gz', 'ps1-p3.gz', 'ps1-p4.gz'];
-  var NAMES = ['Story', 'Story Words', 'The Rule', 'Talk', 'Games'];
+  /* longest title first, so "Story Words" is not caught by "Story" */
+  var SECTIONS = [['Story Words', 'ps1-2'], ['Story', 'ps1-1'], ['The Rule', 'ps1-3'], ['Talk', 'ps1-4'], ['Games', 'ps1-5']];
 
   function inflate(buf) {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
@@ -32,10 +33,10 @@
       var s = secs[i];
       var h = s.querySelector('h2');
       var t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
-      for (var k = 0; k < NAMES.length; k++) {
-        if (t.indexOf(NAMES[k]) === 0) {
-          s.setAttribute('data-lesson-section', 'ps1-' + (k + 1));
-          s.setAttribute('data-lesson-title', NAMES[k]);
+      for (var k = 0; k < SECTIONS.length; k++) {
+        if (t.indexOf(SECTIONS[k][0]) === 0) {
+          s.setAttribute('data-lesson-section', SECTIONS[k][1]);
+          s.setAttribute('data-lesson-title', SECTIONS[k][0]);
           break;
         }
       }
