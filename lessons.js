@@ -57,6 +57,22 @@ window.LESSONS = [
     title: 'Present Simple Kids',
     titleAr: 'المضارع البسيط · لينا وميمى',
     file: 'present-simple-kids.html'
+  },
+  {
+    id: 'past-simple-1',
+    order: 5,
+    emoji: '🪁',
+    title: 'Past Simple — Lesson 1',
+    titleAr: 'الماضي البسيط — الدرس ١',
+    file: 'past-simple-1.html'
+  },
+  {
+    id: 'past-simple-review',
+    order: 6,
+    emoji: '🦁',
+    title: 'Past Simple — Review',
+    titleAr: 'الماضي البسيط · مراجعة',
+    file: 'past-simple-review.html'
   }
 ];
 
