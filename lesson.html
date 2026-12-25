@@ -288,6 +288,7 @@
         scheduleResume();
       }
     }
+    tameNav();
     syncHeight();
     bindSteps();
     readStars();
@@ -312,6 +313,20 @@
         }
       }
     }
+  }
+
+  /* the lessons carry their own pill row of sections, which duplicates the app's strip and can
+     cover the lesson's own heading when it is sticky. On scroll lessons it is hidden inside the
+     frame; on tab lessons the same nav is how she moves between tabs, so it is left alone. */
+  function tameNav() {
+    if (!doc || mode !== 'scroll') return;
+    try {
+      if (doc.getElementById('app-nav-off')) return;
+      var st = doc.createElement('style');
+      st.id = 'app-nav-off';
+      st.textContent = 'nav[aria-label*="section" i]{display:none !important}';
+      (doc.head || doc.documentElement).appendChild(st);
+    } catch (e) {}
   }
 
   function detectSections() {
