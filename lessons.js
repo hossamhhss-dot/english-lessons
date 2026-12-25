@@ -73,6 +73,14 @@ window.LESSONS = [
     title: 'Past Simple — Review',
     titleAr: 'الماضي البسيط · مراجعة',
     file: 'past-simple-review.html'
+  },
+  {
+    id: 'future-simple-1',
+    order: 7,
+    emoji: '🎈',
+    title: 'Future Simple — Lesson 1',
+    titleAr: 'المستقبل البسيط — الدرس ١',
+    file: 'future-simple-1.html'
   }
 ];
 
