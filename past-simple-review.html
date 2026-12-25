@@ -86,7 +86,7 @@
       var t = txt(box);
       if (!/Perfect sentence|Not yet/.test(t)) return;
       var words = Array.prototype.slice.call(box.querySelectorAll('button')).map(function (b) { return txt(b); }).join(' ');
-      add('Build the sentence', words, /Perfect sentence/.test(t));
+      add('Build: ' + words.slice(0, 60), words, /Perfect sentence/.test(t));
     }
     function build() {
       if (!order.length) return;
