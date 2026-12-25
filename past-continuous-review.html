@@ -73,17 +73,19 @@
         var id = lab.getAttribute('for');
         var inp = id ? hw.querySelector('#' + id) : null;
         if (!inp) return;
+        if (/your turn/i.test(txt(lab))) { used[id] = true; return; }
         used[id] = true;
         var v = verdict(inp.className || '');
         if (v === null) return;
         add(txt(lab).replace(/\s*\((was \/ were|Was \/ Were)\)\s*$/, ''), inp.value, v);
       });
-      var free = [].slice.call(hw.querySelectorAll('input')).filter(function (i) { return !used[i.id]; })[0];
+      var free = [].slice.call(hw.querySelectorAll('input')).filter(function (i) { var l = hw.querySelector('label[for="' + i.id + '"]'); return !used[i.id] || (l && /your turn/i.test(l.textContent || '')); })[0];
       if (free) {
         var val = (free.value || '').replace(/\s+/g, ' ').trim();
         var ok = null;
         if (val) ok = (/\b[a-z]+ing\b/i.test(val) && val.split(' ').length >= 3);
-        add('✏️ Your turn: What were you doing yesterday at seven o\'clock?', val, ok);
+        var lab2 = hw.querySelector('label[for="' + free.id + '"]');
+        add(lab2 ? txt(lab2) : 'Your turn: what were you doing yesterday at seven o\'clock?', val, ok);
       }
     }
     function build() {
