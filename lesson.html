@@ -65,6 +65,7 @@
   var navEl = null;
   var saveTimer = null;
   var lastHeight = 0;
+  var sectionsFromTags = false;
   var tick = null;
   var resumeTarget = null;
   var resumeTries = 0;
@@ -259,7 +260,7 @@
 
   function poll() {
     if (!doc) return;
-    if (!sections.length) {
+    if (!sections.length || (!sectionsFromTags && doc.querySelectorAll('[data-lesson-section]').length >= 2)) {
       var found = detectSections();
       if (found.length) {
         sections = found;
@@ -302,6 +303,7 @@
 
     var tabs = detectTabs();
     var secEls = [].slice.call(doc.querySelectorAll('section[id], [data-lesson-section]'));
+    sectionsFromTags = doc.querySelectorAll('[data-lesson-section]').length >= 2;
 
     if (secEls.length >= 2 || (secEls.length === 1 && tabs.length < 2)) {
       /* a lesson made of steps (the book's stations) marks a section done when she opens it,
