@@ -137,8 +137,8 @@ footer a:hover{text-decoration:underline}
 .hwstrip button.on{border-color:var(--green);background:#DEF7E6;color:#1C6B3A}
 .hwstrip button.on.print{border-color:#4FA3F7;background:#DFF3FF;color:#155E7A}
 
-.sections{margin:0}
-.sections summary{cursor:pointer;font-weight:800;color:var(--muted);padding:10px 0}
+.sections{margin:0;background:var(--bg);position:relative;z-index:2}
+.sections summary{cursor:pointer;font-weight:800;color:var(--muted);padding:10px 0;background:var(--bg)}
 .sec-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .sec-list li button{
   border:3px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;
