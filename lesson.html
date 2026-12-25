@@ -77,7 +77,16 @@
   document.title = 'Mrs Asmaa — ' + lesson.title;
 
   function setStats() {
-    var n = Object.keys(done).length;
+    /* count only sections this lesson actually has, and never more than the total: an early
+       detection can find fewer sections than the lesson ends up with, and the count must not
+       be able to run past the total while the lesson is still drawing itself. */
+    var n = 0;
+    if (sections.length) {
+      for (var i = 0; i < sections.length; i++) if (done[sections[i].id]) n++;
+    } else {
+      n = Object.keys(done).length;
+    }
+    if (totalSections && n > totalSections) n = totalSections;
     document.getElementById('stars').textContent = stars;
     document.getElementById('secs').textContent = n;
     document.getElementById('tot').textContent = totalSections || '?';
@@ -260,9 +269,18 @@
 
   function poll() {
     if (!doc) return;
-    if (!sections.length || (!sectionsFromTags && doc.querySelectorAll('[data-lesson-section]').length >= 2)) {
+    /* the lessons are React artifacts: they draw their sections in stages, so a detection that
+       runs too early can catch fewer than the real number and leave the total one short. Watch
+       the document's own section count and detect again while it still disagrees. */
+    var live = 0, tagged = 0;
+    try {
+      live = doc.querySelectorAll('section[id], [data-lesson-section]').length;
+      tagged = doc.querySelectorAll('[data-lesson-section]').length;
+    } catch (e) {}
+    var changed = mode !== 'tabs' && live > 0 && live !== sections.length;
+    if (!sections.length || changed || (!sectionsFromTags && tagged >= 2)) {
       var found = detectSections();
-      if (found.length) {
+      if (found.length && (found.length !== sections.length || changed || !sections.length)) {
         sections = found;
         totalSections = sections.length;
         setStats();
