@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can / Can't — Lesson 1</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for Can / Can't (Maya and the school show). The lesson itself is the Meta artifact
+   unchanged, stored as four gzipped base64 parts (cck-p1.b64..cck-p4.b64). Its own <section id>
+   blocks are the six app sections. The lesson's homework is four offline tasks, so the app adds one
+   typed box for her three sentences and records what she writes, unmarked. */
+(function () {
+  var parts = ['cck-p1.b64', 'cck-p2.b64', 'cck-p3.b64', 'cck-p4.b64'];
+  var NAMES = { when: 'When?', story: 'Story', words: 'Words', grammar: 'Grammar', practice: 'Practice', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+  }
+
+  /* the typed box: one place to write the three sentences the homework asks for. React may re-draw
+     the homework section, so it is put back if it disappears; what she typed is kept. */
+  function writeBox() {
+    var hw = document.getElementById('homework');
+    if (!hw || hw.querySelector('#app-write')) return;
+    var old = window.__appWrite;
+    var wrap = document.createElement('div');
+    wrap.setAttribute('data-app-write', '1');
+    wrap.style.cssText = 'margin:24px 0 0;padding:16px;border:2px dashed #F0DFC2;border-radius:20px;background:#FFFDF7';
+    var lab = document.createElement('p');
+    lab.textContent = '✍️ Write your three sentences here — اكتبي جملك الثلاث هنا';
+    lab.style.cssText = 'font-weight:800;margin:0 0 8px;font-size:1rem;line-height:1.5';
+    var hint = document.createElement('p');
+    hint.textContent = 'I can …  ·  I can …  ·  I can\'t …';
+    hint.style.cssText = 'margin:0 0 8px;font-size:.9rem;color:#5B6488';
+    var ta = document.createElement('textarea');
+    ta.id = 'app-write';
+    ta.rows = 3;
+    ta.setAttribute('aria-label', 'Write your three sentences');
+    ta.style.cssText = 'width:100%;box-sizing:border-box;border:2px solid #F0DFC2;border-radius:16px;padding:10px 12px;font:inherit;background:#fff;color:#1E2A5A';
+    if (old) ta.value = old;
+    ta.addEventListener('input', function () { window.__appWrite = ta.value; });
+    wrap.appendChild(lab); wrap.appendChild(hint); wrap.appendChild(ta);
+    hw.appendChild(wrap);
+  }
+
+  /* homework capture: the lesson's own homework has nothing to mark, so the only row is what she
+     writes in the box, recorded with no right/wrong. */
+  function installCapture() {
+    function build() {
+      var ta = document.getElementById('app-write');
+      var box = document.getElementById('hw-record');
+      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      var q = document.createElement('div'); q.className = 'q';
+      var qt = document.createElement('div'); qt.className = 'qt';
+      qt.textContent = 'Write 3 sentences about you (two with can, one with can\'t)';
+      q.appendChild(qt);
+      var op = document.createElement('span'); op.className = 'qop picked';
+      op.textContent = ta ? (ta.value || '').replace(/\s+/g, ' ').trim() : '';
+      q.appendChild(op);
+      box.appendChild(q);
+    }
+    var pending = null;
+    function soon() {
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(function () { pending = null; writeBox(); build(); }, 600);
+    }
+    document.addEventListener('input', soon, true);
+    document.addEventListener('click', soon, true);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    tagTitles();
+    writeBox();
+    installCapture();
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); writeBox(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
