@@ -147,6 +147,14 @@ window.LESSONS = [
     file: 'this-that-these-those.html'
   },
   {
+    id: 'magic-box',
+    order: 18,
+    emoji: '🎁',
+    title: 'The Magic Box — Review',
+    titleAr: 'الصندوق السحري · مراجعة',
+    file: 'magic-box.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
