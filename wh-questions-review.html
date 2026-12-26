@@ -60,20 +60,22 @@
   var BOOT = function BOOT() {
   var labels = {};
   function D() { return window.document || document; }
-  function hwSection() { return D().getElementById('homework'); }
-  function cards(sec) {
-    return [].slice.call(sec.querySelectorAll('div[class*="ring-4"]')).filter(function (c) {
-      return c.querySelectorAll('button').length >= 2;
+  function num(d) { var s = d.querySelector('p span'); var t = s ? (s.textContent || '').trim() : ''; return /^\d+$/.test(t) ? parseInt(t, 10) : null; }
+  function blocks() {
+    return [].slice.call(D().querySelectorAll('div')).filter(function (d) {
+      var n = d.querySelectorAll('button').length;
+      if (n < 2 || n > 4) return false;
+      return num(d) !== null;
     });
   }
-  function qtext(card) {
-    var p = card.querySelector('p');
+  function clean(t) { return (t || '').replace(/\u2713|\u2717/g, '').replace(/\s+/g, ' ').trim(); }
+  function qtext(d) {
+    var p = d.querySelector('p');
     if (!p) return '';
     var c = p.cloneNode(true);
     var sp = c.querySelector('span');
-    if (sp && /^\d+$/.test((sp.textContent || '').trim())) sp.remove();
-    var t = (c.textContent || '').replace(/\u2b50/g, '').replace(/\s+/g, ' ').trim();
-    return t.slice(0, 120);
+    if (sp) sp.remove();
+    return clean(c.textContent).slice(0, 120);
   }
   function row(box, label, question, answer, ok) {
     var doc = D();
@@ -88,9 +90,7 @@
     box.appendChild(q);
   }
   function build() {
-    var sec = hwSection();
-    if (!sec) return;
-    var list = cards(sec);
+    var list = blocks();
     if (!list.length) return;
     var doc = D();
     var box = doc.getElementById('hw-record');
@@ -98,17 +98,15 @@
     var right = 0;
     box.innerHTML = '';
     for (var i = 0; i < list.length; i++) {
-      var card = list[i];
-      var pressed = card.querySelector('button[aria-pressed="true"]');
-      var pick = pressed ? (pressed.textContent || '').replace(/\s+/g, ' ').trim() : '';
-      if (!pick) continue;
-      if (!labels[i]) labels[i] = qtext(card);
-      var ok;
-      if (/ring-green-200/.test(card.className || '')) ok = true;
-      else if (/var\(--bad\)/.test(pressed.className || '')) ok = false;
-      else ok = null;
+      var d = list[i];
+      var n = num(d);
+      var pressed = d.querySelector('button[aria-pressed="true"]');
+      if (!pressed) continue;
+      var raw = pressed.textContent || '';
+      var ok = /\u2713/.test(raw) ? true : (/\u2717/.test(raw) ? false : null);
+      if (!labels[n]) labels[n] = qtext(d);
       if (ok === true) right++;
-      row(box, 'H' + (i + 1), labels[i], pick, ok);
+      row(box, 'H' + n, labels[n], clean(raw), ok);
     }
     var sc = doc.createElement('div');
     sc.className = 'qscore';
@@ -120,10 +118,11 @@
   D().addEventListener('click', function (ev) {
     var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
     if (!t) return;
-    var sec = hwSection();
-    if (!sec || !sec.contains(t)) return;
+    var d = t.closest('div');
+    while (d && num(d) === null) d = d.parentElement;
+    if (d) { var n = num(d); if (n && !labels[n]) labels[n] = qtext(d); }
     soon();
-    setTimeout(build, 700);
+    setTimeout(build, 600);
   }, true);
   build();
   setInterval(build, 1200);
