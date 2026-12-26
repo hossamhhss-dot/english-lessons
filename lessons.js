@@ -211,6 +211,14 @@ window.LESSONS = [
     file: 'how-much-many.html'
   },
   {
+    id: 'much-many-a-lot-of',
+    order: 26,
+    emoji: '🐉',
+    title: 'Much · Many · A Lot Of',
+    titleAr: 'much · many · a lot of — قصة بيب',
+    file: 'much-many-a-lot-of.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
