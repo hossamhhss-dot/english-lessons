@@ -69,12 +69,17 @@
     var picks = {};          /* question number -> { t, q, ok } */
 
     function hwSection() {
-      var ss = [].slice.call(document.querySelectorAll('section'));
-      for (var i = 0; i < ss.length; i++) {
-        var t = ss[i].innerText || '';
-        if (/\d+\s*\/\s*\d+/.test(t) && ss[i].querySelector('button')) return ss[i];
+      /* the homework view is the smallest box that shows "N / M" and holds the answer buttons */
+      var best = null, bestLen = 1e9;
+      var els = [].slice.call(document.querySelectorAll('section, div, main'));
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var txt = el.innerText || '';
+        if (!/\d+\s*\/\s*\d+/.test(txt)) continue;
+        if (el.querySelectorAll('button').length < 2) continue;
+        if (txt.length < bestLen) { best = el; bestLen = txt.length; }
       }
-      return null;
+      return best;
     }
 
     function questionLine(sec) {
