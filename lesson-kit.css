@@ -272,3 +272,53 @@ section { padding-top: 34px; }
    last section needs room below it to scroll past. Meta's artifacts carry a long tail too. */
 .tail { height: 560px; }
 body::after { content: ''; display: block; height: 560px; }
+
+/* ---------- games that pull a child in ---------- */
+.race-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+  font-weight: 900;
+}
+.race-head .timer, .race-head .score {
+  padding: 6px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  font-family: 'Fredoka', sans-serif;
+}
+.race-head .timer.low { background: var(--coral); color: #fff; }
+.race-head .mascot { margin-left: auto; font-size: 30px; line-height: 1; }
+.ritem .stem { font-weight: 900; font-size: 19px; margin: 6px 0 10px; }
+
+.mcols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mcol { display: grid; gap: 10px; align-content: start; }
+.mcol button {
+  padding: 12px 10px;
+  border: 2.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+.mcol button.on { background: var(--sun); border-color: var(--ink); }
+.mcol button.ok { background: var(--good); border-color: var(--good); color: #fff; }
+.mcol button.no { background: var(--bad); border-color: var(--bad); color: #fff; animation: shake .35s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.word .say { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); font-weight: 800; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px dashed var(--line);
+  background: #fff;
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--muted);
+}
+.badge.got { background: var(--good-soft); border-color: var(--good); color: var(--primary-dark); }
