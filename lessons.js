@@ -347,6 +347,14 @@ window.LESSONS = [
     file: 'gerund-infinitive.html'
   },
   {
+    id: 'too-enough',
+    order: 43,
+    emoji: '📦',
+    title: 'Too and Enough',
+    titleAr: 'too · enough — أكتر من اللازم وكفاية',
+    file: 'too-enough.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
