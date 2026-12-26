@@ -66,20 +66,25 @@
     /* singular items take "There is", plural ones "There are" */
     var KEY = ['is', 'are', 'is', 'are', 'is'];
 
-    var picks = {};          /* question number -> { t: her answer, ok: true|false|null } */
-    var lastQ = null;
+    var picks = {};          /* question number -> { t, q, ok } */
 
     function hwSection() {
-      var secs = [].slice.call(document.querySelectorAll('section'));
-      for (var i = 0; i < secs.length; i++) {
-        if (/Check/i.test(secs[i].innerText) || secs[i].querySelector('button[aria-pressed]')) return secs[i];
+      var ss = [].slice.call(document.querySelectorAll('section'));
+      for (var i = 0; i < ss.length; i++) {
+        var t = ss[i].innerText || '';
+        if (/\d+\s*\/\s*\d+/.test(t) && ss[i].querySelector('button')) return ss[i];
       }
       return null;
     }
 
-    function currentQ(sec) {
-      var m = (sec ? sec.innerText : '').match(/(\d+)\s*\/\s*(\d+)/);
-      return m ? parseInt(m[1], 10) : null;
+    function questionLine(sec) {
+      var els = [].slice.call(sec.querySelectorAll('p, h2, h3'));
+      var best = '';
+      for (var i = 0; i < els.length; i++) {
+        var t = (els[i].innerText || '').replace(/\s+/g, ' ').trim();
+        if (t.length > best.length && !/^(Learn|Story|Play|Homework|Next|Back)$/i.test(t)) best = t;
+      }
+      return best.slice(0, 120);
     }
 
     function build() {
@@ -96,10 +101,9 @@
         if (rec.ok === true) right++;
         row(box, 'H' + qs[i], rec.q || ('Question ' + qs[i]), rec.t, rec.ok);
       }
-      var m = sec.innerText.match(/(\d+)\s*\/\s*(\d+)\s*$/) || sec.innerText.match(/Score[:\s]+(\d+)/);
       var sc = document.createElement('div');
       sc.className = 'qscore';
-      sc.textContent = right + '/' + (qs.length || 5);
+      sc.textContent = right + '/5';
       box.appendChild(sc);
     }
 
@@ -108,25 +112,27 @@
       if (pending) clearTimeout(pending);
       pending = setTimeout(function () { pending = null; build(); }, 600);
     }
+    var SKIP = /^(Learn|Story|Play|Homework|Next|Back|Play again|Start the Story|Read the story)$/i;
     document.addEventListener('click', function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
       if (!t) return;
       var sec = hwSection();
       if (!sec || !sec.contains(t)) return;
-      var qn = currentQ(sec);
+      var label = (t.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!label || SKIP.test(label) || label.length > 24) return;
+      var before = sec.innerText;
+      var m = before.match(/(\d+)\s*\/\s*(\d+)/);
+      var qn = m ? parseInt(m[1], 10) : null;
       if (!qn) return;
-      var label = t.textContent.replace(/\s+/g, ' ').trim();
-      if (!label || label.length > 40) return;
-      var p = t.parentElement ? t.parentElement.querySelector('p, h2, h3') : null;
-      var rec = { t: label, q: p ? p.innerText.replace(/\s+/g, ' ').trim().slice(0, 120) : '', ok: null };
-      picks[qn] = rec;
+      var qline = questionLine(sec);
       setTimeout(function () {
-        var st = (t.style && (t.style.backgroundColor || t.style.color)) || '';
-        var cls = t.className || '';
-        if (st.indexOf('47, 168, 79') >= 0 || cls.indexOf('--teal') >= 0) rec.ok = true;
-        else if (st.indexOf('255, 107, 94') >= 0 || cls.indexOf('--coral') >= 0) rec.ok = false;
+        var txt = (sec.innerText || '');
+        var ok = null;
+        if (/look again|not quite|try again/i.test(txt)) ok = false;
+        else if (/\bright\b|correct|well done|perfect|great/i.test(txt)) ok = true;
+        picks[qn] = { t: label, q: qline, ok: ok };
         soon();
-      }, 400);
+      }, 700);
       soon();
     }, true);
     document.addEventListener('input', soon, true);
