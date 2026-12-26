@@ -339,6 +339,14 @@ window.LESSONS = [
     file: 'first-conditional.html'
   },
   {
+    id: 'gerund-infinitive',
+    order: 42,
+    emoji: '🎨',
+    title: 'Gerund and Infinitive',
+    titleAr: 'المصدر — enjoy + ing · want + to',
+    file: 'gerund-infinitive.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
