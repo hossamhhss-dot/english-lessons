@@ -195,6 +195,14 @@ window.LESSONS = [
     file: 'aan-some-any.html'
   },
   {
+    id: 'aan-some-any-review',
+    order: 24,
+    emoji: '🦊',
+    title: 'Review: a / an / some / any',
+    titleAr: 'مراجعة a · an · some · any — سلة البيك نيك',
+    file: 'aan-some-any-review.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
