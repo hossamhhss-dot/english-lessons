@@ -309,7 +309,7 @@
       return { cls: 'hw-done', label: 'الواجب: مكتوب ✍️' };
     }
     if (p.homework_score != null && p.homework_max) {
-      return { cls: 'hw-score', label: 'الواجب: ' + p.homework_score + ' / ' + p.homework_max };
+      return { cls: 'hw-score', label: 'الواجب: \u2066' + p.homework_score + ' / ' + p.homework_max + '\u2069' };
     }
     if (p.homework_state === 'done') return { cls: 'hw-done', label: 'عملت الواجب' };
     if (p.homework_state === 'printed') return { cls: 'hw-printed', label: 'طبعت الورقة' };
