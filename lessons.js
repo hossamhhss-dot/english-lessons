@@ -123,6 +123,14 @@ window.LESSONS = [
     file: 'as-as-kids.html'
   },
   {
+    id: 'comparisons-review',
+    order: 15,
+    emoji: '🐭',
+    title: 'Comparisons — Review',
+    titleAr: 'المقارنة · مراجعة',
+    file: 'comparisons-review.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
