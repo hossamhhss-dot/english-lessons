@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much? How many?</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for How much? How many? (Milo and the Hungry Volcano). The lesson itself is the Meta artifact
+   unchanged, stored as four gzipped base64 parts (hmm-p1.b64..hmm-p4.b64). Sections: story, words, talk, play,
+   homework. The homework is a build-the-question task (tap the words in order) that the lesson checks itself
+   ("Perfect!" or "Not yet"), plus notebook tasks that have nothing to mark. */
+  (function () {
+  var parts = ['hmm-p1.b64', 'hmm-p2.b64', 'hmm-p3.b64', 'hmm-p4.b64'];
+  var NAMES = { story: 'Story', words: 'Words', talk: 'Talk', play: 'Play', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function once(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+  function load(u, tries) {
+    tries = tries || 0;
+    return once(u).catch(function (e) {
+      if (tries < 2) return new Promise(function (z) { setTimeout(z, 500); }).then(function () { return load(u, tries + 1); });
+      throw new Error(u + ': ' + (e && e.message ? e.message : e));
+    });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+  }
+
+  /* homework capture: the lesson shows one question at a time and paints its own verdict line
+     ("Yes! ..." / "Look again! ..."), so each tap is recorded per question number with that
+     verdict and the lesson's own score out of 5. */
+  var BOOT = function BOOT() {
+  function D() { return window.document || document; }
+  function sec() { return D().getElementById('homework'); }
+  function row(box, label, question, answer, ok) {
+    var doc = D();
+    var q = doc.createElement('div'); q.className = 'q';
+    var qt = doc.createElement('div'); qt.className = 'qt';
+    qt.textContent = label + ' \u00b7 ' + question;
+    q.appendChild(qt);
+    var op = doc.createElement('span');
+    op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+    op.textContent = answer;
+    q.appendChild(op);
+    box.appendChild(q);
+  }
+  function build() {
+    var s = sec();
+    if (!s) return;
+    var doc = D();
+    var box = doc.getElementById('hw-record');
+    if (!box) { box = doc.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; doc.body.appendChild(box); }
+    var chips = [].slice.call(s.querySelectorAll('span[class*="rounded-full"][class*="border-"]')).filter(function (x) { return (x.textContent || '').trim().length > 0; });
+    var tray = null;
+    if (chips.length) {
+      tray = chips[0].parentElement;
+      chips = [].slice.call(tray.querySelectorAll('span[class*="rounded-full"]')).filter(function (x) { return (x.textContent || '').trim().length > 0; });
+    }
+    var verdictP = [].slice.call(s.querySelectorAll('p')).filter(function (p) { return /^(Perfect!|Not yet)/i.test((p.textContent || '').trim()); })[0];
+    var ok = verdictP ? /^Perfect/i.test((verdictP.textContent || '').trim()) : null;
+    box.innerHTML = '';
+    if (chips.length) {
+      var sentence = chips.map(function (c) { return (c.textContent || '').trim(); }).join(' ');
+      row(box, 'H1', 'Build the question: How many oranges do you have?', sentence, ok);
+    }
+    var sc = doc.createElement('div');
+    sc.className = 'qscore';
+    sc.textContent = (chips.length ? (ok === true ? '1' : '0') : '0') + '/1';
+    box.appendChild(sc);
+  }
+  var pend = null;
+  function soon() { if (pend) clearTimeout(pend); pend = setTimeout(function () { pend = null; build(); }, 250); }
+  D().addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!t) return;
+    var s = sec();
+    if (!s || !s.contains(t)) return;
+    soon();
+    setTimeout(build, 400);
+  }, true);
+  build();
+  setInterval(build, 1200);
+};
+
+
+  function start() {
+  parts.reduce(function (p, u) {
+    return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
+  }, Promise.resolve([])).then(function (texts) {
+    document.open();
+    document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
+    document.close();
+    try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 400);
+  else window.addEventListener('load', function () { setTimeout(start, 400); });
+})();
+</script>
+</body>
+</html>
