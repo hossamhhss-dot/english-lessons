@@ -107,6 +107,14 @@ window.LESSONS = [
     file: 'can-cant-review.html'
   },
   {
+    id: 'comparatives',
+    order: 13,
+    emoji: '🐇',
+    title: 'Comparatives',
+    titleAr: 'المقارنة — الدرس ١',
+    file: 'comparatives.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
