@@ -76,7 +76,7 @@
     var c = p.cloneNode(true);
     var sp = c.querySelector('span');
     if (sp && /^\d+\.?$/.test((sp.textContent || '').trim())) sp.remove();
-    var blanks = [].slice.call(c.querySelectorAll('span')).filter(function (x) { return /ffc53d/.test(x.getAttribute('style') || ''); });
+    var blanks = [].slice.call(c.querySelectorAll('span')).filter(function (x) { var st = x.getAttribute('style') || ''; return /ffc53d|255,\s*197,\s*61/i.test(st); });
     for (var i = 0; i < blanks.length; i++) blanks[i].textContent = '___';
     return (c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120);
   }
