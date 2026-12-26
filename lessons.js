@@ -307,6 +307,14 @@ window.LESSONS = [
     file: 'going-to.html'
   },
   {
+    id: 'present-perfect-review-2',
+    order: 38,
+    emoji: '🏅',
+    title: 'Present Perfect Review — More Words',
+    titleAr: 'مراجعة المضارع التام — كلمات أكتر',
+    file: 'present-perfect-review-2.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
