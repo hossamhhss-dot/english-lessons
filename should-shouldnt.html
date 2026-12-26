@@ -94,7 +94,7 @@
       total++;
       var val = (inp.value || '').trim();
       var cls = inp.className || '';
-      var ok = /--good/.test(cls) ? true : (/--bad/.test(cls) ? false : null);
+      var ok = /\[var\(--good/.test(cls) ? true : (/\[var\(--bad/.test(cls) ? false : null);
       if (!val && ok === null) continue;
       if (ok === true) right++;
       rows.push({ q: (inp.getAttribute('aria-label') || '').replace(/^Answer:\s*/, '').replace(/\s*___\s*/g, ' ___ '), a: val, ok: ok });
@@ -109,18 +109,18 @@
       var chosen = null, ok2 = null;
       for (var b = 0; b < btns.length; b++) {
         var c = btns[b].className || '';
-        if (/--bad/.test(c)) { chosen = btns[b]; ok2 = false; break; }
+        if (/\[var\(--bad\)\]/.test(c)) { chosen = btns[b]; ok2 = false; break; }
       }
       if (!chosen) {
         for (var b2 = 0; b2 < btns.length; b2++) {
           var c2 = btns[b2].className || '';
-          if (/--primary/.test(c2)) { chosen = btns[b2]; ok2 = null; break; }
+          if (/\[var\(--primary\)\]/.test(c2)) { chosen = btns[b2]; ok2 = null; break; }
         }
       }
       if (!chosen) {
         for (var b3 = 0; b3 < btns.length; b3++) {
           var c3 = btns[b3].className || '';
-          if (/--good/.test(c3)) { chosen = btns[b3]; ok2 = true; break; }
+          if (/\[var\(--good\)\]/.test(c3)) { chosen = btns[b3]; ok2 = true; break; }
         }
       }
       if (!chosen) continue;
