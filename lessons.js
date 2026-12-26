@@ -259,6 +259,14 @@ window.LESSONS = [
     file: 'should-shouldnt.html'
   },
   {
+    id: 'review-more-words-1',
+    order: 32,
+    emoji: '📝',
+    title: 'Review — More Words',
+    titleAr: 'مراجعة — كلمات أكتر: must · الأوامر · have got · should',
+    file: 'review-more-words-1.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
