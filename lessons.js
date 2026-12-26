@@ -283,6 +283,14 @@ window.LESSONS = [
     file: 'object-pronouns.html'
   },
   {
+    id: 'possessive-pronouns',
+    order: 35,
+    emoji: '🧣',
+    title: 'Possessive Pronouns',
+    titleAr: 'ضمائر الملكية — mine · yours · his · hers · ours · theirs',
+    file: 'possessive-pronouns.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
