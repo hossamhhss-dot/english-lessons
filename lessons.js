@@ -163,6 +163,14 @@ window.LESSONS = [
     file: 'prepositions.html'
   },
   {
+    id: 'wh-questions',
+    order: 20,
+    emoji: '❓',
+    title: 'Wh- Questions',
+    titleAr: 'كلمات السؤال — What · Where · When · Who',
+    file: 'wh-questions.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
