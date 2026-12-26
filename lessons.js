@@ -131,6 +131,14 @@ window.LESSONS = [
     file: 'comparisons-review.html'
   },
   {
+    id: 'there-is-are',
+    order: 16,
+    emoji: '🌳',
+    title: 'There is / There are',
+    titleAr: 'فيه واحد · فيه كتير',
+    file: 'there-is-are.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
