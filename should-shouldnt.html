@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should / Shouldn't</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for Should / Shouldn't (giving advice: should · shouldn't · Should I…? Yes, you should. / No, you
+   shouldn't. — Leo feels sick). The lesson itself is the Meta artifact unchanged, stored as four gzipped
+   base64 parts (ss-p1.b64..ss-p4.b64). Sections: story, words, conversation, games, homework. Homework is
+   "Write should or shouldn't" (five typed blanks) plus "Answer the questions" (three Yes/No questions), all
+   marked by its own "Check my homework"; a final "Your turn!" advice box cannot be marked. */
+  (function () {
+  var parts = ['ss-p1.b64', 'ss-p2.b64', 'ss-p3.b64', 'ss-p4.b64'];
+  var NAMES = { story: 'Story', words: 'Words', conversation: 'Conversation', games: 'Games', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function once(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+  function load(u, tries) {
+    tries = tries || 0;
+    return once(u).catch(function (e) {
+      if (tries < 2) return new Promise(function (z) { setTimeout(z, 500); }).then(function () { return load(u, tries + 1); });
+      throw new Error(u + ': ' + (e && e.message ? e.message : e));
+    });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+    var ps = document.querySelectorAll('p');
+    for (var k = 0; k < ps.length; k++) {
+      if (/^\s*\d+\s*\/\s*\d+\s*stars?\s*$/i.test(ps[k].textContent || '')) {
+        var card = ps[k].closest ? ps[k].closest('.chunk') : null;
+        if (card) card.setAttribute('data-lesson-stars', '1');
+      }
+    }
+  }
+
+  /* homework capture: five typed blanks plus three Yes/No questions. The lesson is React-controlled, so
+     everything is read from the DOM on a timer and after every keystroke and tap. After "Check my homework"
+     a blank carries bg/ring-[var(--good)] when right and [var(--bad)] when wrong (with the answer beside it);
+     a Yes/No button carries [var(--primary)] while chosen, then [var(--good)] when it was the right one or
+     [var(--bad)] when the chosen one was wrong. The final advice box has no verdict and is not recorded. */
+  var BOOT = function BOOT() {
+  function D() { return window.document || document; }
+  function row(box, label, question, answer, ok) {
+    var doc = D();
+    var q = doc.createElement('div'); q.className = 'q';
+    var qt = doc.createElement('div'); qt.className = 'qt';
+    qt.textContent = label + ' \u00b7 ' + question;
+    q.appendChild(qt);
+    var op = doc.createElement('span');
+    op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+    op.textContent = answer;
+    q.appendChild(op);
+    box.appendChild(q);
+  }
+  function build() {
+    var s = D().getElementById('homework');
+    if (!s) return;
+    var doc = D();
+    var box = doc.getElementById('hw-record');
+    if (!box) { box = doc.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; doc.body.appendChild(box); }
+    var rows = [], total = 0, right = 0;
+    var inputs = [].slice.call(s.querySelectorAll('input[aria-label^="Answer: "]'));
+    for (var i = 0; i < inputs.length; i++) {
+      var inp = inputs[i];
+      total++;
+      var val = (inp.value || '').trim();
+      var cls = inp.className || '';
+      var ok = /--good/.test(cls) ? true : (/--bad/.test(cls) ? false : null);
+      if (!val && ok === null) continue;
+      if (ok === true) right++;
+      rows.push({ q: (inp.getAttribute('aria-label') || '').replace(/^Answer:\s*/, '').replace(/\s*___\s*/g, ' ___ '), a: val, ok: ok });
+    }
+    var qps = [].slice.call(s.querySelectorAll('p')).filter(function (p) { return /\?\s*$/.test(p.textContent || ''); });
+    for (var j = 0; j < qps.length; j++) {
+      var wrap = qps[j].parentElement;
+      if (!wrap) continue;
+      var btns = [].slice.call(wrap.querySelectorAll('button'));
+      if (!btns.length) continue;
+      total++;
+      var chosen = null, ok2 = null;
+      for (var b = 0; b < btns.length; b++) {
+        var c = btns[b].className || '';
+        if (/--bad/.test(c)) { chosen = btns[b]; ok2 = false; break; }
+      }
+      if (!chosen) {
+        for (var b2 = 0; b2 < btns.length; b2++) {
+          var c2 = btns[b2].className || '';
+          if (/--primary/.test(c2)) { chosen = btns[b2]; ok2 = null; break; }
+        }
+      }
+      if (!chosen) {
+        for (var b3 = 0; b3 < btns.length; b3++) {
+          var c3 = btns[b3].className || '';
+          if (/--good/.test(c3)) { chosen = btns[b3]; ok2 = true; break; }
+        }
+      }
+      if (!chosen) continue;
+      if (ok2 === true) right++;
+      rows.push({ q: (qps[j].textContent || '').replace(/\s+/g, ' ').trim(), a: (chosen.textContent || '').replace(/\s+/g, ' ').trim(), ok: ok2 });
+    }
+    if (!rows.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '';
+    for (var r = 0; r < rows.length; r++) row(box, 'H' + (r + 1), rows[r].q, rows[r].a, rows[r].ok);
+    var sc = doc.createElement('div');
+    sc.className = 'qscore';
+    sc.textContent = right + '/' + total;
+    box.appendChild(sc);
+  }
+  var pend = null;
+  function soon() { if (pend) clearTimeout(pend); pend = setTimeout(function () { pend = null; build(); }, 250); }
+  D().addEventListener('input', soon, true);
+  D().addEventListener('click', function () { soon(); setTimeout(build, 500); }, true);
+  build();
+  setInterval(build, 1500);
+};
+
+
+  function start() {
+  parts.reduce(function (p, u) {
+    return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
+  }, Promise.resolve([])).then(function (texts) {
+    document.open();
+    document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
+    document.close();
+    try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 400);
+  else window.addEventListener('load', function () { setTimeout(start, 400); });
+})();
+</script>
+</body>
+</html>
