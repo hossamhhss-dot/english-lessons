@@ -203,6 +203,14 @@ window.LESSONS = [
     file: 'aan-some-any-review.html'
   },
   {
+    id: 'how-much-many',
+    order: 25,
+    emoji: '🌋',
+    title: 'How much? How many?',
+    titleAr: 'How much · How many — بركان جبل بوب',
+    file: 'how-much-many.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
