@@ -51,11 +51,12 @@
      writes in the box, recorded with no right/wrong. */
   function installCapture() {
     function row(box, label, question, answer, ok) {
-      var q = document.createElement('div'); q.className = 'q';
-      var qt = document.createElement('div'); qt.className = 'qt';
+      var doc = window.document || document;
+      var q = doc.createElement('div'); q.className = 'q';
+      var qt = doc.createElement('div'); qt.className = 'qt';
       qt.textContent = label + ' · ' + question;
       q.appendChild(qt);
-      var op = document.createElement('span');
+      var op = doc.createElement('span');
       op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
       op.textContent = answer;
       q.appendChild(op);
@@ -95,8 +96,12 @@
     }
 
     function build() {
+      try { buildNow(); } catch (e) { window.__preErr = 'build:' + e.message; }
+    }
+
+    function buildNow() {
       var sec = hwSection();
-      if (!sec) return;
+      if (!sec) { window.__preErr = 'nosec'; return; }
       var box = D().getElementById('hw-record');
       if (!box) { box = D().createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; D().body.appendChild(box); }
       box.innerHTML = '';
