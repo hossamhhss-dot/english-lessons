@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wh- Questions Review</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for Wh- Questions Review (Whose · What · Who · Where · Why · How many). The lesson itself is the Meta artifact unchanged,
+   stored as four gzipped base64 parts (wq-p1.b64..wq-p4.b64). Its own <section id> blocks are the app's four
+   sections: story, questions, game, homework. The homework is five pick-the-word questions the lesson marks
+   itself (the card turns green when right, a wrong pick shakes red and can be retried). */
+  (function () {
+  var parts = ['wqr-p1.b64', 'wqr-p2.b64', 'wqr-p3.b64', 'wqr-p4.b64'];
+  var NAMES = { story: 'Story', learn: 'Wh- Words', game: 'Game', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function once(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+  function load(u, tries) {
+    tries = tries || 0;
+    return once(u).catch(function (e) {
+      if (tries < 2) return new Promise(function (z) { setTimeout(z, 500); }).then(function () { return load(u, tries + 1); });
+      throw new Error(u + ': ' + (e && e.message ? e.message : e));
+    });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+  }
+
+  /* homework capture: the lesson shows one question at a time and paints its own verdict line
+     ("Yes! ..." / "Look again! ..."), so each tap is recorded per question number with that
+     verdict and the lesson's own score out of 5. */
+  var BOOT = function BOOT() {
+  var labels = {};
+  function D() { return window.document || document; }
+  function hwSection() { return D().getElementById('homework'); }
+  function cards(sec) {
+    return [].slice.call(sec.querySelectorAll('div[class*="ring-4"]')).filter(function (c) {
+      return c.querySelectorAll('button').length >= 2;
+    });
+  }
+  function qtext(card) {
+    var p = card.querySelector('p');
+    if (!p) return '';
+    var c = p.cloneNode(true);
+    var sp = c.querySelector('span');
+    if (sp && /^\d+$/.test((sp.textContent || '').trim())) sp.remove();
+    var t = (c.textContent || '').replace(/\u2b50/g, '').replace(/\s+/g, ' ').trim();
+    return t.slice(0, 120);
+  }
+  function row(box, label, question, answer, ok) {
+    var doc = D();
+    var q = doc.createElement('div'); q.className = 'q';
+    var qt = doc.createElement('div'); qt.className = 'qt';
+    qt.textContent = label + ' \u00b7 ' + question;
+    q.appendChild(qt);
+    var op = doc.createElement('span');
+    op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+    op.textContent = answer;
+    q.appendChild(op);
+    box.appendChild(q);
+  }
+  function build() {
+    var sec = hwSection();
+    if (!sec) return;
+    var list = cards(sec);
+    if (!list.length) return;
+    var doc = D();
+    var box = doc.getElementById('hw-record');
+    if (!box) { box = doc.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; doc.body.appendChild(box); }
+    var right = 0;
+    box.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+      var card = list[i];
+      var pressed = card.querySelector('button[aria-pressed="true"]');
+      var pick = pressed ? (pressed.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (!pick) continue;
+      if (!labels[i]) labels[i] = qtext(card);
+      var ok;
+      if (/ring-green-200/.test(card.className || '')) ok = true;
+      else if (/var\(--bad\)/.test(pressed.className || '')) ok = false;
+      else ok = null;
+      if (ok === true) right++;
+      row(box, 'H' + (i + 1), labels[i], pick, ok);
+    }
+    var sc = doc.createElement('div');
+    sc.className = 'qscore';
+    sc.textContent = right + '/' + list.length;
+    box.appendChild(sc);
+  }
+  var pend = null;
+  function soon() { if (pend) clearTimeout(pend); pend = setTimeout(function () { pend = null; build(); }, 250); }
+  D().addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!t) return;
+    var sec = hwSection();
+    if (!sec || !sec.contains(t)) return;
+    soon();
+    setTimeout(build, 700);
+  }, true);
+  build();
+  setInterval(build, 1200);
+};
+
+
+  function start() {
+  parts.reduce(function (p, u) {
+    return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
+  }, Promise.resolve([])).then(function (texts) {
+    document.open();
+    document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
+    document.close();
+    try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 400);
+  else window.addEventListener('load', function () { setTimeout(start, 400); });
+})();
+</script>
+</body>
+</html>
