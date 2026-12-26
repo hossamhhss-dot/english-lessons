@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This · That · These · Those</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for This · That · These · Those (The Red Kite Story). The lesson itself is the Meta artifact
+   unchanged, stored as four gzipped base64 parts (ttt-p1.b64..ttt-p4.b64). It is a TAB lesson: its own
+   nav buttons (Story, Rule, Play, Homework) are the app sections. The homework is a pick-the-word list the
+   lesson marks itself, so the capture reads the chosen option (aria-pressed) and the verdict the lesson
+   paints on each row after Check. */
+(function () {
+  var parts = ['ttt-p1.b64', 'ttt-p2.b64', 'ttt-p3.b64', 'ttt-p4.b64'];
+  var NAMES = { story: 'Story', words: 'Words', rule: 'Rule', practice: 'Practice', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+  }
+
+  /* homework capture: the lesson's own homework has nothing to mark, so the only row is what she
+     writes in the box, recorded with no right/wrong. */
+  function installCapture() {
+    function row(box, label, question, answer, ok) {
+      var q = document.createElement('div'); q.className = 'q';
+      var qt = document.createElement('div'); qt.className = 'qt';
+      qt.textContent = label + ' · ' + question;
+      q.appendChild(qt);
+      var op = document.createElement('span');
+      op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+      op.textContent = answer;
+      q.appendChild(op);
+      box.appendChild(q);
+    }
+
+    /* the answer key the lesson marks with (homework items 1-6, in order) */
+    /* singular items take "There is", plural ones "There are" */
+    var KEY = ['is', 'are', 'is', 'are', 'is'];
+
+    function hwList() {
+      var ols = [].slice.call(document.querySelectorAll('ol'));
+      for (var i = 0; i < ols.length; i++) {
+        if (ols[i].querySelector('button[aria-pressed]')) return ols[i];
+      }
+      return null;
+    }
+
+    function build() {
+      var ol = hwList();
+      if (!ol) return;
+      var box = document.getElementById('hw-record');
+      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      var lis = [].slice.call(ol.querySelectorAll('li'));
+      var right = 0, total = 0;
+      for (var i = 0; i < lis.length; i++) {
+        var li = lis[i];
+        var opts = [].slice.call(li.querySelectorAll('button[aria-pressed]'));
+        if (!opts.length) continue;
+        var picked = opts.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0];
+        if (!picked) continue;
+        var bc = (li.style.borderColor || '').replace(/\s+/g, '');
+        var ok = bc.indexOf('47,168,79') >= 0 ? true : (bc.indexOf('255,107,94') >= 0 ? false : null);
+        total++;
+        if (ok === true) right++;
+        var p = li.querySelector('p');
+        row(box, 'H' + (i + 1), p ? p.innerText.replace(/\s+/g, ' ').trim() : '', picked.textContent.trim(), ok);
+      }
+      var m = document.body.innerText.match(/You got\s+(\d+)\s+of\s+(\d+)/);
+      var sc = document.createElement('div');
+      sc.className = 'qscore';
+      sc.textContent = m ? (m[1] + '/' + m[2]) : (right + '/' + (total || lis.length));
+      box.appendChild(sc);
+    }
+
+    var pending = null;
+    function soon() {
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(function () { pending = null; build(); }, 600);
+    }
+    document.addEventListener('input', soon, true);
+    document.addEventListener('click', soon, true);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    tagTitles();
+    installCapture();
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
