@@ -64,7 +64,9 @@
   function cards() {
     var s = sec();
     if (!s) return [];
-    return [].slice.call(s.querySelectorAll('div')).filter(function (d) { return d.querySelectorAll('button').length === 4; });
+    return [].slice.call(s.querySelectorAll('div')).filter(function (d) {
+      return d.querySelectorAll('button').length === 4 && !!d.querySelector('p span');
+    });
   }
   function qtext(d) {
     var p = d.querySelector('p');
