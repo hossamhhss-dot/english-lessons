@@ -49,119 +49,96 @@
 
   /* homework capture: the lesson's own homework has nothing to mark, so the only row is what she
      writes in the box, recorded with no right/wrong. */
-  function installCapture() {
-    function row(box, label, question, answer, ok) {
-      var doc = window.document || document;
-      var q = doc.createElement('div'); q.className = 'q';
-      var qt = doc.createElement('div'); qt.className = 'qt';
-      qt.textContent = label + ' · ' + question;
-      q.appendChild(qt);
-      var op = doc.createElement('span');
-      op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
-      op.textContent = answer;
-      q.appendChild(op);
-      box.appendChild(q);
+  var BOOT = function BOOT() {
+  var picks = {};
+  function D() { return window.document || document; }
+  function hwSection() {
+    var els = [].slice.call(D().querySelectorAll('section, div, main'));
+    var best = null, bestLen = 1e9;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], txt = el.innerText || '';
+      if (!/\d+\s*\/\s*\d+/.test(txt)) continue;
+      if (el.querySelectorAll('button').length < 2) continue;
+      if (txt.length < bestLen) { best = el; bestLen = txt.length; }
     }
-
-    /* the answer key the lesson marks with (homework items 1-6, in order) */
-    /* singular items take "There is", plural ones "There are" */
-    var KEY = ['is', 'are', 'is', 'are', 'is'];
-
-    var picks = {};          /* question number -> { t, q, ok } */
-
-    function D() { return window.document || document; }
-
-    function hwSection() {
-      /* the homework view is the smallest box that shows "N / M" and holds the answer buttons */
-      var best = null, bestLen = 1e9;
-      var els = [].slice.call(D().querySelectorAll('section, div, main'));
-      for (var i = 0; i < els.length; i++) {
-        var el = els[i];
-        var txt = el.innerText || '';
-        if (!/\d+\s*\/\s*\d+/.test(txt)) continue;
-        if (el.querySelectorAll('button').length < 2) continue;
-        if (txt.length < bestLen) { best = el; bestLen = txt.length; }
-      }
-      return best;
-    }
-
-    function questionLine(sec) {
-      var els = [].slice.call(sec.querySelectorAll('p, h2, h3'));
-      var best = '';
-      for (var i = 0; i < els.length; i++) {
-        var t = (els[i].innerText || '').replace(/\s+/g, ' ').trim();
-        if (t.length > best.length && !/^(Learn|Story|Play|Homework|Next|Back)$/i.test(t)) best = t;
-      }
-      return best.slice(0, 120);
-    }
-
-    function build() {
-      try { buildNow(); } catch (e) { window.__preErr = 'build:' + e.message; }
-    }
-
-    function buildNow() {
-      var sec = hwSection();
-      if (!sec) { window.__preErr = 'nosec'; return; }
-      var box = D().getElementById('hw-record');
-      if (!box) { box = D().createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; D().body.appendChild(box); }
-      box.innerHTML = '';
-      var qs = Object.keys(picks).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
-      var right = 0;
-      for (var i = 0; i < qs.length; i++) {
-        var rec = picks[qs[i]];
-        if (!rec) continue;
-        if (rec.ok === true) right++;
-        row(box, 'H' + qs[i], rec.q || ('Question ' + qs[i]), rec.t, rec.ok);
-      }
-      var sc = document.createElement('div');
-      sc.className = 'qscore';
-      sc.textContent = right + '/5';
-      box.appendChild(sc);
-    }
-
-    var pending = null;
-    function soon() {
-      if (pending) clearTimeout(pending);
-      pending = setTimeout(function () { pending = null; build(); }, 600);
-    }
-    var SKIP = /^(Learn|Story|Play|Homework|Next|Back|Play again|Start the Story|Read the story)$/i;
-    window.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
-      if (!t) return;
-      var sec = hwSection();
-      if (!sec || !sec.contains(t)) return;
-      var label = (t.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!label || SKIP.test(label) || label.length > 24) return;
-      var before = sec.innerText;
-      var m = before.match(/(\d+)\s*\/\s*(\d+)/);
-      var qn = m ? parseInt(m[1], 10) : null;
-      if (!qn) return;
-      var qline = questionLine(sec);
-      setTimeout(function () {
-        /* the lesson prints a feedback line next to its Next button: coral for a miss, teal for a hit */
-        var nxt = [].slice.call(sec.querySelectorAll('button')).filter(function (b) { return /^Next$/i.test(b.textContent.trim()); })[0];
-        var fb = nxt && nxt.parentElement ? nxt.parentElement.querySelector('p') : null;
-        var ok = null;
-        if (fb) {
-          var c = fb.className || '';
-          if (/coral|red/i.test(c)) ok = false;
-          else if (/teal|green|mint/i.test(c)) ok = true;
-          else if (/look again|not quite|try again/i.test(fb.textContent || '')) ok = false;
-          else if (/right|correct|well done|perfect|great/i.test(fb.textContent || '')) ok = true;
-        }
-        picks[qn] = { t: label, q: qline, ok: ok };
-        soon();
-      }, 800);
-      soon();
-    }, true);
-    window.addEventListener('input', soon, true);
+    return best;
   }
+  function questionLine(sec) {
+    var els = [].slice.call(sec.querySelectorAll('p, h2, h3')), best = '';
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].innerText || '').replace(/\s+/g, ' ').trim();
+      if (t.length > best.length && !/^(Learn|Story|Play|Homework|Next|Back)$/i.test(t)) best = t;
+    }
+    return best.slice(0, 120);
+  }
+  function row(box, label, question, answer, ok) {
+    var doc = D();
+    var q = doc.createElement('div'); q.className = 'q';
+    var qt = doc.createElement('div'); qt.className = 'qt';
+    qt.textContent = label + ' \u00b7 ' + question;
+    q.appendChild(qt);
+    var op = doc.createElement('span');
+    op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+    op.textContent = answer;
+    q.appendChild(op);
+    box.appendChild(q);
+  }
+  function build() {
+    var sec = hwSection();
+    if (!sec) return;
+    var doc = D();
+    var box = doc.getElementById('hw-record');
+    if (!box) { box = doc.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; doc.body.appendChild(box); }
+    box.innerHTML = '';
+    var qs = Object.keys(picks).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
+    var right = 0;
+    for (var i = 0; i < qs.length; i++) {
+      var rec = picks[qs[i]];
+      if (!rec) continue;
+      if (rec.ok === true) right++;
+      row(box, 'H' + qs[i], rec.q || ('Question ' + qs[i]), rec.t, rec.ok);
+    }
+    var sc = doc.createElement('div');
+    sc.className = 'qscore';
+    sc.textContent = right + '/5';
+    box.appendChild(sc);
+  }
+  var pending = null;
+  function soon() { if (pending) clearTimeout(pending); pending = setTimeout(function () { pending = null; build(); }, 500); }
+  var SKIP = /^(Learn|Story|Play|Homework|Next|Back|Play again|See my stars|Start the Story|Read the story)$/i;
+  D().addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!t) return;
+    var sec = hwSection();
+    if (!sec || !sec.contains(t)) return;
+    var label = (t.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!label || SKIP.test(label) || label.length > 24) return;
+    var m = (sec.innerText || '').match(/(\d+)\s*\/\s*(\d+)/);
+    var qn = m ? parseInt(m[1], 10) : null;
+    if (!qn) return;
+    var qline = questionLine(sec);
+    setTimeout(function () {
+      var nxt = [].slice.call(sec.querySelectorAll('button')).filter(function (b) { return /^Next$/i.test(b.textContent.trim()); })[0];
+      var fb = nxt && nxt.parentElement ? nxt.parentElement.querySelector('p') : null;
+      var ok = null;
+      if (fb) {
+        var c = fb.className || '';
+        if (/coral|red/i.test(c)) ok = false;
+        else if (/teal|green|mint/i.test(c)) ok = true;
+        else if (/look again|not quite|try again/i.test(fb.textContent || '')) ok = false;
+        else if (/right|correct|well done|perfect|great/i.test(fb.textContent || '')) ok = true;
+      }
+      picks[qn] = { t: label, q: qline, ok: ok };
+      soon();
+    }, 700);
+    soon();
+  }, true);
+};
 
-  installCapture();
 
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
-    document.write(texts.join(''));
+    document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
