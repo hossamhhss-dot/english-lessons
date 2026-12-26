@@ -291,6 +291,14 @@ window.LESSONS = [
     file: 'possessive-pronouns.html'
   },
   {
+    id: 'prepositions-of-time',
+    order: 36,
+    emoji: '🎂',
+    title: 'Prepositions of Time',
+    titleAr: 'حروف الجر للزمن — at · on · in',
+    file: 'prepositions-of-time.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
