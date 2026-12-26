@@ -123,9 +123,7 @@
     window.addEventListener('click', function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
       if (!t) return;
-      window.__preClicks = (window.__preClicks || 0) + 1;
       var sec = hwSection();
-      window.__preSec = !!sec;
       if (!sec || !sec.contains(t)) return;
       var label = (t.textContent || '').replace(/\s+/g, ' ').trim();
       if (!label || SKIP.test(label) || label.length > 24) return;
@@ -135,20 +133,26 @@
       if (!qn) return;
       var qline = questionLine(sec);
       setTimeout(function () {
-        var txt = (sec.innerText || '');
+        /* the lesson prints a feedback line next to its Next button: coral for a miss, teal for a hit */
+        var nxt = [].slice.call(sec.querySelectorAll('button')).filter(function (b) { return /^Next$/i.test(b.textContent.trim()); })[0];
+        var fb = nxt && nxt.parentElement ? nxt.parentElement.querySelector('p') : null;
         var ok = null;
-        if (/look again|not quite|try again/i.test(txt)) ok = false;
-        else if (/\bright\b|correct|well done|perfect|great/i.test(txt)) ok = true;
+        if (fb) {
+          var c = fb.className || '';
+          if (/coral|red/i.test(c)) ok = false;
+          else if (/teal|green|mint/i.test(c)) ok = true;
+          else if (/look again|not quite|try again/i.test(fb.textContent || '')) ok = false;
+          else if (/right|correct|well done|perfect|great/i.test(fb.textContent || '')) ok = true;
+        }
         picks[qn] = { t: label, q: qline, ok: ok };
         soon();
-      }, 700);
+      }, 800);
       soon();
     }, true);
     window.addEventListener('input', soon, true);
   }
 
-  try { installCapture(); } catch (e) { window.__preErr = 'early:' + e.message; }
-  window.__preInit = 1;
+  installCapture();
 
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
