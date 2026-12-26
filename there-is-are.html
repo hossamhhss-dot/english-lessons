@@ -63,7 +63,7 @@
     }
 
     /* the answer key the lesson marks with (homework items 1-6, in order) */
-    var KEY = ['an apple', 'three balloons', 'a bike', 'two fish', 'a sun'];
+    var KEY = ['There is an apple.', 'There are three balloons.', 'There is a bike.', 'There are two fish.', 'There is a sun.'];
 
     /* her picks, recorded on the click itself, one per question group (the buttons of a question
        share a parent), so no marker class is needed */
@@ -93,7 +93,7 @@
       for (var i = 0; i < gs.length && i < KEY.length; i++) {
         var said = picks[i];
         if (!said) continue;
-        var ok = said.toLowerCase().indexOf(KEY[i]) >= 0;
+        var ok = said.toLowerCase().replace(/\s+/g, ' ').trim() === KEY[i].toLowerCase();
         total++;
         if (ok) right++;
         var p = gs[i].parentElement ? gs[i].parentElement.querySelector('p') : null;
