@@ -155,6 +155,14 @@ window.LESSONS = [
     file: 'magic-box.html'
   },
   {
+    id: 'prepositions',
+    order: 19,
+    emoji: '🐱',
+    title: 'Prepositions',
+    titleAr: 'حروف المكان',
+    file: 'prepositions.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
