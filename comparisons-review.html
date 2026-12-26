@@ -65,32 +65,27 @@
     /* the answer key the lesson marks with (homework items 1-6, in order) */
     var KEY = [['H', 'stronger'], ['H', 'smallest'], ['H', 'more'], ['H', 'younger'], ['H', 'better'], ['H', 'big']];
 
+    /* her picks, recorded on the click itself: this lesson does not keep a marker class on a
+       wrong option, so the answer is remembered when she taps it rather than read back later */
+    var picks = {};
+
     function build() {
       var hw = document.getElementById('homework');
       if (!hw) return;
       var box = document.getElementById('hw-record');
       if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
       box.innerHTML = '';
-      var blocks = [].slice.call(hw.querySelectorAll('article'));
-      var qn = 0, right = 0, total = 0;
-      for (var i = 0; i < blocks.length; i++) {
-        var btns = [].slice.call(blocks[i].querySelectorAll('button'));
-        if (!btns.length) continue;
-        qn++;
-        var picked = null;
-        for (var j = 0; j < btns.length; j++) {
-          var cls = ' ' + btns[j].className + ' ';
-          if (cls.indexOf('bg-[var(--primary)]') >= 0 || cls.indexOf('bg-[var(--mint)]') >= 0) picked = btns[j];
-        }
-        if (!picked) continue;                       /* not answered yet */
-        var key = KEY[qn - 1] || ['', ''];
-        var ok = picked.textContent.replace(/\s+/g, ' ').trim() === key[1];
+      var arts = [].slice.call(hw.querySelectorAll('article'));
+      var right = 0, total = 0;
+      for (var i = 0; i < arts.length && i < KEY.length; i++) {
+        var said = picks[i];
+        if (!said) continue;
+        var ok = said === KEY[i][1];
         total++;
         if (ok) right++;
-        var p = blocks[i].querySelector('p');
-        row(box, key[0] + qn, p ? p.innerText.replace(/\s+/g, ' ').trim() : '', picked.textContent.trim(), ok);
+        var p = arts[i].querySelector('p');
+        row(box, KEY[i][0] + (i + 1), p ? p.innerText.replace(/\s+/g, ' ').trim() : '', said, ok);
       }
-      /* C: her three sentences, no mark of its own */
       var m = hw.innerText.match(/(\d+)\s*\/\s*6/);
       var sc = document.createElement('div');
       sc.className = 'qscore';
@@ -104,6 +99,18 @@
       pending = setTimeout(function () { pending = null; build(); }, 600);
     }
     document.addEventListener('input', soon, true);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!t) return;
+      var art = t.closest('article');
+      var hwNow = document.getElementById('homework');
+      if (!art || !hwNow || !hwNow.contains(art)) return;
+      var arts = [].slice.call(hwNow.querySelectorAll('article'));
+      var idx = arts.indexOf(art);
+      if (idx < 0) return;
+      picks[idx] = t.textContent.replace(/\s+/g, ' ').trim();
+      soon();
+    }, true);
     document.addEventListener('click', soon, true);
   }
 
