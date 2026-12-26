@@ -80,17 +80,19 @@
     }
     return null;
   }
-  /* the sentence with the lesson's answer word swapped back to a blank */
-  function questionOf(fb) {
-    if (!fb) return '';
-    var c = fb.cloneNode(true);
-    var sp = [].slice.call(c.querySelectorAll('span'));
-    for (var i = 0; i < sp.length; i++) {
-      if (sp[i].getAttribute('style')) { sp[i].textContent = '___'; break; }
+  /* the question sentence: the lesson prints it with the answer word highlighted, so that word
+     goes back to a blank for the record */
+  function questionOf(sec) {
+    var ps = [].slice.call(sec.querySelectorAll('p'));
+    for (var i = 0; i < ps.length; i++) {
+      if (!ps[i].querySelector('span[style]')) continue;
+      var c = ps[i].cloneNode(true);
+      var cs = c.querySelector('span[style]');
+      if (cs) cs.textContent = '___';
+      var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t) return t.slice(0, 120);
     }
-    var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
-    t = t.replace(/^(yes|look again|not quite|try again)[^A-Za-z]*/i, '').trim();
-    return t.slice(0, 120);
+    return '';
   }
   function row(box, label, question, answer, ok) {
     var doc = D();
@@ -141,7 +143,7 @@
       var s2 = hwSection() || sec;
       var fb = feedback(s2);
       var ok = fb ? /^yes/i.test((fb.textContent || '').trim()) : null;
-      picks[cn.n] = { t: label, q: questionOf(fb), ok: ok };
+      picks[cn.n] = { t: label, q: questionOf(s2), ok: ok };
       soon();
     }, 600);
     soon();
