@@ -130,7 +130,9 @@
 };
 
 
-  Promise.all(parts.map(load)).then(function (texts) {
+  parts.reduce(function (p, u) {
+    return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
+  }, Promise.resolve([])).then(function (texts) {
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
