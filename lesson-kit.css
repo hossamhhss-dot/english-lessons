@@ -271,3 +271,4 @@ section { padding-top: 34px; }
 /* The app marks a section finished once its bottom has passed 30% of the screen height, so the
    last section needs room below it to scroll past. Meta's artifacts carry a long tail too. */
 .tail { height: 560px; }
+body::after { content: ''; display: block; height: 560px; }
