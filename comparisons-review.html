@@ -71,7 +71,7 @@
       var box = document.getElementById('hw-record');
       if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
       box.innerHTML = '';
-      var blocks = [].slice.call(hw.querySelectorAll('div.rounded-3xl'));
+      var blocks = [].slice.call(hw.querySelectorAll('article'));
       var qn = 0, right = 0, total = 0;
       for (var i = 0; i < blocks.length; i++) {
         var btns = [].slice.call(blocks[i].querySelectorAll('button'));
@@ -80,7 +80,7 @@
         var picked = null;
         for (var j = 0; j < btns.length; j++) {
           var cls = ' ' + btns[j].className + ' ';
-          if (cls.indexOf('bg-[var(--sky)]') >= 0 || cls.indexOf('bg-[var(--mint)]') >= 0) picked = btns[j];
+          if (cls.indexOf('bg-[var(--primary)]') >= 0 || cls.indexOf('bg-[var(--mint)]') >= 0) picked = btns[j];
         }
         if (!picked) continue;                       /* not answered yet */
         var key = KEY[qn - 1] || ['', ''];
