@@ -323,6 +323,14 @@ window.LESSONS = [
     file: 'past-simple-irregular.html'
   },
   {
+    id: 'zero-conditional',
+    order: 40,
+    emoji: '🧪',
+    title: 'Zero Conditional',
+    titleAr: 'الحالة الصفرية — If + مضارع',
+    file: 'zero-conditional.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
