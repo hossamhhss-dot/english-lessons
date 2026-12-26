@@ -331,6 +331,14 @@ window.LESSONS = [
     file: 'zero-conditional.html'
   },
   {
+    id: 'first-conditional',
+    order: 41,
+    emoji: '⛅',
+    title: 'First Conditional',
+    titleAr: 'الحالة الأولى — If + will',
+    file: 'first-conditional.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
