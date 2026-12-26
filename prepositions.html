@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepositions</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for Prepositions (in · on · under · behind · in front of · next to · between · above). The
+   lesson itself is the Meta artifact unchanged, stored as four gzipped base64 parts (pre-p1.b64..pre-p4.b64).
+   It is a TAB lesson (Learn, Story, Play, Homework). The homework shows ONE question at a time, so the
+   capture remembers her tap per question number and the verdict the lesson paints on the tapped option. */
+(function () {
+  var parts = ['pre-p1.b64', 'pre-p2.b64', 'pre-p3.b64', 'pre-p4.b64'];
+  var NAMES = { learn: 'Learn', story: 'Story', play: 'Play', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+  }
+
+  /* homework capture: the lesson's own homework has nothing to mark, so the only row is what she
+     writes in the box, recorded with no right/wrong. */
+  function installCapture() {
+    function row(box, label, question, answer, ok) {
+      var q = document.createElement('div'); q.className = 'q';
+      var qt = document.createElement('div'); qt.className = 'qt';
+      qt.textContent = label + ' · ' + question;
+      q.appendChild(qt);
+      var op = document.createElement('span');
+      op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+      op.textContent = answer;
+      q.appendChild(op);
+      box.appendChild(q);
+    }
+
+    /* the answer key the lesson marks with (homework items 1-6, in order) */
+    /* singular items take "There is", plural ones "There are" */
+    var KEY = ['is', 'are', 'is', 'are', 'is'];
+
+    var picks = {};          /* question number -> { t: her answer, ok: true|false|null } */
+    var lastQ = null;
+
+    function hwSection() {
+      var secs = [].slice.call(document.querySelectorAll('section'));
+      for (var i = 0; i < secs.length; i++) {
+        if (/Check/i.test(secs[i].innerText) || secs[i].querySelector('button[aria-pressed]')) return secs[i];
+      }
+      return null;
+    }
+
+    function currentQ(sec) {
+      var m = (sec ? sec.innerText : '').match(/(\d+)\s*\/\s*(\d+)/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+
+    function build() {
+      var sec = hwSection();
+      if (!sec) return;
+      var box = document.getElementById('hw-record');
+      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      var qs = Object.keys(picks).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
+      var right = 0;
+      for (var i = 0; i < qs.length; i++) {
+        var rec = picks[qs[i]];
+        if (!rec) continue;
+        if (rec.ok === true) right++;
+        row(box, 'H' + qs[i], rec.q || ('Question ' + qs[i]), rec.t, rec.ok);
+      }
+      var m = sec.innerText.match(/(\d+)\s*\/\s*(\d+)\s*$/) || sec.innerText.match(/Score[:\s]+(\d+)/);
+      var sc = document.createElement('div');
+      sc.className = 'qscore';
+      sc.textContent = right + '/' + (qs.length || 5);
+      box.appendChild(sc);
+    }
+
+    var pending = null;
+    function soon() {
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(function () { pending = null; build(); }, 600);
+    }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!t) return;
+      var sec = hwSection();
+      if (!sec || !sec.contains(t)) return;
+      var qn = currentQ(sec);
+      if (!qn) return;
+      var label = t.textContent.replace(/\s+/g, ' ').trim();
+      if (!label || label.length > 40) return;
+      var p = t.parentElement ? t.parentElement.querySelector('p, h2, h3') : null;
+      var rec = { t: label, q: p ? p.innerText.replace(/\s+/g, ' ').trim().slice(0, 120) : '', ok: null };
+      picks[qn] = rec;
+      setTimeout(function () {
+        var st = (t.style && (t.style.backgroundColor || t.style.color)) || '';
+        var cls = t.className || '';
+        if (st.indexOf('47, 168, 79') >= 0 || cls.indexOf('--teal') >= 0) rec.ok = true;
+        else if (st.indexOf('255, 107, 94') >= 0 || cls.indexOf('--coral') >= 0) rec.ok = false;
+        soon();
+      }, 400);
+      soon();
+    }, true);
+    document.addEventListener('input', soon, true);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    tagTitles();
+    installCapture();
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
