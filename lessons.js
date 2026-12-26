@@ -235,6 +235,14 @@ window.LESSONS = [
     file: 'must-mustnt.html'
   },
   {
+    id: 'imperatives',
+    order: 29,
+    emoji: '🐶',
+    title: 'Imperatives',
+    titleAr: "الأوامر — sit · don't · let's · please",
+    file: 'imperatives.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
