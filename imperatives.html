@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imperatives</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for Imperatives (sit down · don't run · let's play · please, with Nour, Omar and the picnic puppy).
+   The lesson itself is the Meta artifact unchanged, stored as four gzipped base64 parts (imp-p1.b64..imp-p4.b64).
+   Sections: story, words, talk, games, homework. Homework is in two parts: five "choose the best word"
+   sentences marked by its own "Check my homework" (the chosen button turns teal when right, coral when
+   wrong), and three "write your sentence" boxes with Show example hints that it cannot mark. */
+  (function () {
+  var parts = ['imp-p1.b64', 'imp-p2.b64', 'imp-p3.b64', 'imp-p4.b64'];
+  var NAMES = { story: 'Story', words: 'Words', talk: 'Talk', games: 'Games', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function once(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+  function load(u, tries) {
+    tries = tries || 0;
+    return once(u).catch(function (e) {
+      if (tries < 2) return new Promise(function (z) { setTimeout(z, 500); }).then(function () { return load(u, tries + 1); });
+      throw new Error(u + ': ' + (e && e.message ? e.message : e));
+    });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+    var ps = document.querySelectorAll('p');
+    for (var k = 0; k < ps.length; k++) {
+      if (/^\s*\d+\s*\/\s*\d+\s*stars?\s*$/i.test(ps[k].textContent || '')) {
+        var card = ps[k].closest ? ps[k].closest('.chunk') : null;
+        if (card) card.setAttribute('data-lesson-stars', '1');
+      }
+    }
+  }
+
+  /* homework capture: the five marked sentences. Each question keeps its buttons, so a question is
+     "answered" when one of its buttons carries aria-pressed="true"; once she presses "Check my homework"
+     the chosen button turns teal (right) or coral (wrong). Read on a timer and after every tap. */
+  var BOOT = function BOOT() {
+  function D() { return window.document || document; }
+  function row(box, label, question, answer, ok) {
+    var doc = D();
+    var q = doc.createElement('div'); q.className = 'q';
+    var qt = doc.createElement('div'); qt.className = 'qt';
+    qt.textContent = label + ' \u00b7 ' + question;
+    q.appendChild(qt);
+    var op = doc.createElement('span');
+    op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+    op.textContent = answer;
+    q.appendChild(op);
+    box.appendChild(q);
+  }
+  function build() {
+    var s = D().getElementById('homework');
+    if (!s) return;
+    var doc = D();
+    var box = doc.getElementById('hw-record');
+    if (!box) { box = doc.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; doc.body.appendChild(box); }
+    var ps = [].slice.call(s.querySelectorAll('p'));
+    var rows = [], total = 0, right = 0;
+    for (var i = 0; i < ps.length; i++) {
+      var t = (ps[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (t.indexOf('___') < 0) continue;
+      total++;
+      var wrap = ps[i].parentElement;
+      if (!wrap) continue;
+      var btns = [].slice.call(wrap.querySelectorAll('button'));
+      var chosen = null;
+      for (var k = 0; k < btns.length; k++) {
+        if (btns[k].getAttribute('aria-pressed') === 'true') chosen = btns[k];
+      }
+      if (!chosen) continue;
+      var cls = chosen.className || '';
+      var ok = /--teal/.test(cls) ? true : (/--coral/.test(cls) ? false : null);
+      if (ok === true) right++;
+      rows.push({ n: i, q: t.replace(/^\d+\.\s*/, ''), a: (chosen.textContent || '').replace(/\s+/g, ' ').trim(), ok: ok });
+    }
+    if (!rows.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '';
+    for (var j = 0; j < rows.length; j++) row(box, 'H' + (j + 1), rows[j].q, rows[j].a, rows[j].ok);
+    var sc = doc.createElement('div');
+    sc.className = 'qscore';
+    sc.textContent = right + '/' + total;
+    box.appendChild(sc);
+  }
+  var pend = null;
+  function soon() { if (pend) clearTimeout(pend); pend = setTimeout(function () { pend = null; build(); }, 250); }
+  D().addEventListener('input', soon, true);
+  D().addEventListener('click', function () { soon(); setTimeout(build, 500); }, true);
+  build();
+  setInterval(build, 1500);
+};
+
+
+  function start() {
+  parts.reduce(function (p, u) {
+    return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
+  }, Promise.resolve([])).then(function (texts) {
+    document.open();
+    document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
+    document.close();
+    try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 400);
+  else window.addEventListener('load', function () { setTimeout(start, 400); });
+})();
+</script>
+</body>
+</html>
