@@ -315,6 +315,14 @@ window.LESSONS = [
     file: 'present-perfect-review-2.html'
   },
   {
+    id: 'past-simple-irregular',
+    order: 39,
+    emoji: '🚜',
+    title: 'Past Simple — Irregular Verbs',
+    titleAr: 'الماضي البسيط — أفعال شاذة',
+    file: 'past-simple-irregular.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
