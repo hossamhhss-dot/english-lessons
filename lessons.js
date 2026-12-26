@@ -355,6 +355,14 @@ window.LESSONS = [
     file: 'too-enough.html'
   },
   {
+    id: 'review-more-words-2',
+    order: 44,
+    emoji: '🏆',
+    title: 'Review — More Words (All of It)',
+    titleAr: 'مراجعة كبيرة — كل اللي فات',
+    file: 'review-more-words-2.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
