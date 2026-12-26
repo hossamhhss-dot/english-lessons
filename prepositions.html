@@ -68,10 +68,12 @@
 
     var picks = {};          /* question number -> { t, q, ok } */
 
+    function D() { return window.document || document; }
+
     function hwSection() {
       /* the homework view is the smallest box that shows "N / M" and holds the answer buttons */
       var best = null, bestLen = 1e9;
-      var els = [].slice.call(document.querySelectorAll('section, div, main'));
+      var els = [].slice.call(D().querySelectorAll('section, div, main'));
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         var txt = el.innerText || '';
@@ -95,8 +97,8 @@
     function build() {
       var sec = hwSection();
       if (!sec) return;
-      var box = document.getElementById('hw-record');
-      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      var box = D().getElementById('hw-record');
+      if (!box) { box = D().createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; D().body.appendChild(box); }
       box.innerHTML = '';
       var qs = Object.keys(picks).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
       var right = 0;
@@ -118,7 +120,7 @@
       pending = setTimeout(function () { pending = null; build(); }, 600);
     }
     var SKIP = /^(Learn|Story|Play|Homework|Next|Back|Play again|Start the Story|Read the story)$/i;
-    document.addEventListener('click', function (ev) {
+    window.addEventListener('click', function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
       if (!t) return;
       window.__preClicks = (window.__preClicks || 0) + 1;
@@ -142,16 +144,17 @@
       }, 700);
       soon();
     }, true);
-    document.addEventListener('input', soon, true);
+    window.addEventListener('input', soon, true);
   }
+
+  try { installCapture(); } catch (e) { window.__preErr = 'early:' + e.message; }
+  window.__preInit = 1;
 
   Promise.all(parts.map(load)).then(function (texts) {
     document.open();
     document.write(texts.join(''));
     document.close();
-    window.__preInit = 1;
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
-    try { installCapture(); } catch (e) { window.__preErr = 'cap:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
   }).catch(function (e) {
