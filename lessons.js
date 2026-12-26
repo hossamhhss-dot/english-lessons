@@ -243,6 +243,14 @@ window.LESSONS = [
     file: 'imperatives.html'
   },
   {
+    id: 'have-got',
+    order: 30,
+    emoji: '🗺️',
+    title: 'Have Got / Has Got',
+    titleAr: 'have got · has got — خريطة الكنز',
+    file: 'have-got.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
