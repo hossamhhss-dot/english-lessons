@@ -267,6 +267,14 @@ window.LESSONS = [
     file: 'review-more-words-1.html'
   },
   {
+    id: 'adverbs-of-frequency',
+    order: 33,
+    emoji: '⏰',
+    title: 'Adverbs of Frequency',
+    titleAr: 'ظروف التكرار — always · usually · often · sometimes · rarely · never',
+    file: 'adverbs-of-frequency.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
