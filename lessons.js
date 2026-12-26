@@ -179,6 +179,14 @@ window.LESSONS = [
     file: 'wh-questions-review.html'
   },
   {
+    id: 'possessive-adjectives',
+    order: 22,
+    emoji: '🎒',
+    title: 'Possessive Adjectives',
+    titleAr: 'صفات الملكية — my · your · his · her · its · our · their',
+    file: 'possessive-adjectives.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
