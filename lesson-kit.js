@@ -21,6 +21,38 @@
       .trim();
   }
 
+
+  /* ---------- sound (no files: tones + the browser's own voice) ---------- */
+  var AC = null;
+  function tone(freq, ms, type, when) {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.value = 0.001;
+      o.connect(g); g.connect(AC.destination);
+      var t0 = AC.currentTime + (when || 0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + ms / 1000);
+      o.start(t0); o.stop(t0 + ms / 1000 + 0.02);
+    } catch (e) {}
+  }
+  function yay() { tone(660, 120, 'triangle', 0); tone(880, 160, 'triangle', 0.12); }
+  function oops() { tone(240, 200, 'sawtooth', 0); }
+  function ding() { tone(1040, 90, 'sine', 0); }
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB';
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
   /* ---------- story / words ---------- */
   document.addEventListener('click', function (e) {
     var ar = e.target.closest('[data-ar]');
@@ -34,7 +66,14 @@
       return;
     }
     var word = e.target.closest('[data-word]');
-    if (word) word.classList.toggle('open');
+    if (word) {
+      word.classList.toggle('open');
+      var en = word.querySelector('.w');
+      if (en) speak(en.textContent.trim());
+      ding();
+    }
+    var say = e.target.closest('[data-say]');
+    if (say) { speak(say.getAttribute('data-say')); ding(); }
   });
 
   /* ---------- games ---------- */
@@ -100,6 +139,119 @@
       }
     });
     if (pool) pool.setAttribute('data-ready', '1');
+  }
+
+
+  /* ---------- match the pairs ---------- */
+  function wireMatch(box) {
+    var cols = all('.mcol', box);
+    if (cols.length < 2) return;
+    var picked = null, left = all('button', cols[0]), right = all('button', cols[1]);
+    var done = 0, tries = 0;
+    function clear() {
+      left.forEach(function (b) { b.classList.remove('on'); });
+      right.forEach(function (b) { b.classList.remove('on'); });
+      picked = null;
+    }
+    function check() {
+      if (!picked || !picked.b) return;
+      tries++;
+      var a = picked.a, b = picked.b;
+      if (a.getAttribute('data-key') === b.getAttribute('data-key')) {
+        a.classList.add('ok'); b.classList.add('ok');
+        a.disabled = true; b.disabled = true;
+        done++; yay();
+        var out = box.querySelector('[data-result]');
+        if (out) out.textContent = done === left.length ? 'All matched! \ud83c\udf89 ' + tries + ' tries' : done + ' of ' + left.length + ' matched';
+      } else {
+        a.classList.add('no'); b.classList.add('no');
+        oops();
+        setTimeout(function () { a.classList.remove('no', 'on'); b.classList.remove('no', 'on'); }, 500);
+      }
+      picked = null;
+    }
+    left.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        left.forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        picked = picked || {};
+        picked.a = b;
+        if (picked.b) check();
+      });
+    });
+    right.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        right.forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        picked = picked || {};
+        picked.b = b;
+        if (picked.a) check();
+      });
+    });
+  }
+
+  /* ---------- race the clock ---------- */
+  function wireRace(box) {
+    var items = all('.ritem', box);
+    if (!items.length) return;
+    var secs = parseInt(box.dataset.seconds || '60', 10);
+    var timerEl = box.querySelector('.timer');
+    var scoreEl = box.querySelector('.score');
+    var mascot = box.querySelector('.mascot');
+    var out = box.querySelector('[data-result]');
+    var idx = 0, score = 0, left = secs, tick = null, running = false;
+    function show(i) {
+      items.forEach(function (it, k) { it.hidden = k !== i; });
+    }
+    function end(msg) {
+      running = false;
+      if (tick) clearInterval(tick);
+      items.forEach(function (it) { it.hidden = true; });
+      if (mascot) mascot.textContent = score >= items.length ? '\ud83c\udf89' : '\ud83d\udc36';
+      if (out) out.textContent = msg + '  Score: ' + score + ' / ' + items.length;
+    }
+    function start() {
+      if (running) return;
+      running = true; idx = 0; score = 0; left = secs;
+      if (scoreEl) scoreEl.textContent = '0';
+      if (timerEl) timerEl.textContent = left;
+      show(0);
+      tick = setInterval(function () {
+        left--;
+        if (timerEl) timerEl.textContent = left;
+        if (left <= 5 && left > 0) ding();
+        if (left <= 0) end('Time is up!');
+      }, 1000);
+    }
+    items.forEach(function (it, i) {
+      all('.opts button', it).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!running || it.dataset.done === '1') return;
+          var ok = norm(b.textContent) === norm(it.dataset.answer);
+          it.dataset.done = '1';
+          if (ok) { score++; yay(); } else { oops(); }
+          if (scoreEl) scoreEl.textContent = score;
+          if (mascot) mascot.textContent = ok ? '\ud83d\ude00' : '\ud83d\ude15';
+          all('.opts button', it).forEach(function (o) {
+            if (norm(o.textContent) === norm(it.dataset.answer)) o.classList.add('ok');
+          });
+          b.classList.add(ok ? 'ok' : 'no');
+          idx++;
+          setTimeout(function () {
+            if (idx < items.length && running) show(idx);
+            else if (running) end('Finished!');
+          }, 650);
+        });
+      });
+    });
+    var go = box.querySelector('[data-start]');
+    if (go) go.addEventListener('click', function () {
+      items.forEach(function (it) { it.dataset.done = ''; all('.opts button', it).forEach(function (o) { o.classList.remove('ok', 'no'); }); });
+      if (out) out.textContent = '';
+      start();
+    });
   }
 
   /* ---------- homework ---------- */
@@ -252,6 +404,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     all('[data-quiz]').forEach(wireGame);
+    all('[data-match]').forEach(wireMatch);
+    all('[data-race]').forEach(wireRace);
     all('[data-build]').forEach(wireBuild);
     all('[data-hw]').forEach(wireHomework);
     navHighlight();
