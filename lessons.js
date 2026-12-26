@@ -299,6 +299,14 @@ window.LESSONS = [
     file: 'prepositions-of-time.html'
   },
   {
+    id: 'going-to',
+    order: 37,
+    emoji: '🗓️',
+    title: 'Going To',
+    titleAr: 'المستقبل القريب — going to',
+    file: 'going-to.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
