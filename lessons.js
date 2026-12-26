@@ -115,6 +115,14 @@ window.LESSONS = [
     file: 'comparatives.html'
   },
   {
+    id: 'as-as-kids',
+    order: 14,
+    emoji: '👧',
+    title: 'As … as',
+    titleAr: 'المقارنة — as … as',
+    file: 'as-as-kids.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
