@@ -267,3 +267,7 @@ section { padding-top: 34px; }
 .build .pick { background: var(--sun-soft); border-color: var(--ink); }
 
 .foot { margin: 30px 0 0; text-align: center; color: var(--muted); font-weight: 800; }
+
+/* The app marks a section finished once its bottom has passed 30% of the screen height, so the
+   last section needs room below it to scroll past. Meta's artifacts carry a long tail too. */
+.tail { height: 560px; }
