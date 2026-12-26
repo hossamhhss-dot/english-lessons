@@ -227,6 +227,14 @@ window.LESSONS = [
     file: 'quantities-review.html'
   },
   {
+    id: 'must-mustnt',
+    order: 28,
+    emoji: '🦓',
+    title: "Must / Mustn't",
+    titleAr: "must · mustn't — قواعد الحديقة",
+    file: 'must-mustnt.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
