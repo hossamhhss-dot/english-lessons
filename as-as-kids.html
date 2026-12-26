@@ -62,36 +62,39 @@
       box.appendChild(q);
     }
 
+    /* the answer key the lesson marks with (A then B, in order) */
+    var KEY = [['A', 'as \u2026 as'], ['A', 'as'], ['A', 'as'], ['A', 'Yes, I am.'],
+               ['B', 'as \u2026 as'], ['B', 'not as \u2026 as'], ['B', 'as \u2026 as'], ['B', 'not as \u2026 as']];
+
     function build() {
       var hw = document.getElementById('homework');
       if (!hw) return;
       var box = document.getElementById('hw-record');
       if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
       box.innerHTML = '';
-      /* the lesson marks a correct option mint and her pick blue; A and B are eight blocks of buttons */
       var blocks = [].slice.call(hw.querySelectorAll('div.rounded-3xl'));
       var qn = 0, right = 0, total = 0;
       for (var i = 0; i < blocks.length; i++) {
         var btns = [].slice.call(blocks[i].querySelectorAll('button'));
         if (!btns.length) continue;
         qn++;
-        var picked = null, mint = false;
+        var picked = null;
         for (var j = 0; j < btns.length; j++) {
           var cls = ' ' + btns[j].className + ' ';
-          if (cls.indexOf('bg-[var(--sky)]') >= 0 && cls.indexOf('border-[var(--blue)]') >= 0) picked = btns[j];
+          if (cls.indexOf('bg-[var(--sky)]') >= 0 || cls.indexOf('bg-[var(--mint)]') >= 0) picked = btns[j];
         }
-        if (!picked) continue;                       /* she has not answered this one yet */
-        var pc = ' ' + picked.className + ' ';
-        mint = pc.indexOf('bg-[var(--mint)]') >= 0;
+        if (!picked) continue;                       /* not answered yet */
+        var key = KEY[qn - 1] || ['', ''];
+        var ok = picked.textContent.replace(/\s+/g, ' ').trim() === key[1];
         total++;
-        if (mint) right++;
+        if (ok) right++;
         var p = blocks[i].querySelector('p');
-        var label = (qn <= 4 ? 'A' : 'B') + (qn <= 4 ? qn : qn - 4);
-        row(box, label, p ? p.innerText.replace(/\s+/g, ' ').trim() : '', picked.textContent.trim(), mint);
+        var n = key[0] === 'A' ? qn : qn - 4;
+        row(box, key[0] + n, p ? p.innerText.replace(/\s+/g, ' ').trim() : '', picked.textContent.trim(), ok);
       }
       /* C: her three sentences, no mark of its own */
       var inputs = [].slice.call(hw.querySelectorAll('input'));
-      var words = inputs.map(function (x) { return (x.value || '').trim(); }).filter(Boolean).join('  ·  ');
+      var words = inputs.map(function (x) { return (x.value || '').trim(); }).filter(Boolean).join('  \u00b7  ');
       if (words) row(box, 'C', 'Write 3 sentences about you', words, null);
       var m = hw.innerText.match(/(\d+)\s*\/\s*8/);
       var sc = document.createElement('div');
