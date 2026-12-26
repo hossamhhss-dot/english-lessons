@@ -130,6 +130,7 @@
 };
 
 
+  function start() {
   parts.reduce(function (p, u) {
     return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
   }, Promise.resolve([])).then(function (texts) {
@@ -143,6 +144,9 @@
     var el = document.getElementById('ld');
     if (el) el.textContent = 'Could not load the lesson: ' + e.message;
   });
+  }
+  if (document.readyState === 'complete') setTimeout(start, 400);
+  else window.addEventListener('load', function () { setTimeout(start, 400); });
 })();
 </script>
 </body>
