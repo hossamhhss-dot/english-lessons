@@ -275,6 +275,14 @@ window.LESSONS = [
     file: 'adverbs-of-frequency.html'
   },
   {
+    id: 'object-pronouns',
+    order: 34,
+    emoji: '🐈',
+    title: 'Object Pronouns',
+    titleAr: 'ضمائر المفعول — me · him · her · us · them',
+    file: 'object-pronouns.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
