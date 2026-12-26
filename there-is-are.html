@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>There is / There are</title>
+</head>
+<body>
+<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script>
+/* App glue for There is / There are (Milo's tree house). The lesson itself is the Meta artifact
+   unchanged, stored as four gzipped base64 parts (tia-p1.b64..tia-p4.b64). Its own <section id> blocks
+   are the five app sections. The homework is five multiple-choice items the lesson marks itself, so the
+   capture remembers her tap and compares it with the answer key. */
+(function () {
+  var parts = ['tia-p1.b64', 'tia-p2.b64', 'tia-p3.b64', 'tia-p4.b64'];
+  var NAMES = { story: 'Story', words: 'Words', rule: 'Rule', practice: 'Practice', homework: 'Homework' };
+
+  function bytes(b64) {
+    var s = b64.replace(/\s+/g, '');
+    var bin = atob(s);
+    var u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
+    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).text();
+  }
+  function load(u) {
+    return fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
+      .then(function (t) { return inflate(bytes(t)); });
+  }
+
+  function tagTitles() {
+    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
+    for (var i = 0; i < secs.length; i++) {
+      var id = secs[i].id;
+      var t = NAMES[id];
+      if (!t) {
+        var h = secs[i].querySelector('h1, h2');
+        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
+      }
+      secs[i].setAttribute('data-lesson-title', t);
+    }
+  }
+
+  /* homework capture: the lesson's own homework has nothing to mark, so the only row is what she
+     writes in the box, recorded with no right/wrong. */
+  function installCapture() {
+    function row(box, label, question, answer, ok) {
+      var q = document.createElement('div'); q.className = 'q';
+      var qt = document.createElement('div'); qt.className = 'qt';
+      qt.textContent = label + ' · ' + question;
+      q.appendChild(qt);
+      var op = document.createElement('span');
+      op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
+      op.textContent = answer;
+      q.appendChild(op);
+      box.appendChild(q);
+    }
+
+    /* the answer key the lesson marks with (homework items 1-6, in order) */
+    var KEY = ['an apple', 'three balloons', 'a bike', 'two fish', 'a sun'];
+
+    /* her picks, recorded on the click itself, one per question group (the buttons of a question
+       share a parent), so no marker class is needed */
+    var picks = {};
+
+    function groups(hw) {
+      var out = [], seen = [];
+      var bs = [].slice.call(hw.querySelectorAll('button'));
+      for (var i = 0; i < bs.length; i++) {
+        var par = bs[i].parentElement;
+        if (!par) continue;
+        var n = par.querySelectorAll('button').length;
+        if (n < 2) continue;
+        if (seen.indexOf(par) < 0) { seen.push(par); out.push(par); }
+      }
+      return out;
+    }
+
+    function build() {
+      var hw = document.getElementById('homework');
+      if (!hw) return;
+      var box = document.getElementById('hw-record');
+      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
+      box.innerHTML = '';
+      var gs = groups(hw);
+      var right = 0, total = 0;
+      for (var i = 0; i < gs.length && i < KEY.length; i++) {
+        var said = picks[i];
+        if (!said) continue;
+        var ok = said.toLowerCase().indexOf(KEY[i]) >= 0;
+        total++;
+        if (ok) right++;
+        var p = gs[i].parentElement ? gs[i].parentElement.querySelector('p') : null;
+        row(box, 'H' + (i + 1), p ? p.innerText.replace(/\s+/g, ' ').trim() : ('Question ' + (i + 1)), said, ok);
+      }
+      var m = hw.innerText.match(/(\d+)\s*\/\s*5/);
+      var sc = document.createElement('div');
+      sc.className = 'qscore';
+      sc.textContent = (m ? m[1] : right) + '/' + 5;
+      box.appendChild(sc);
+    }
+
+    var pending = null;
+    function soon() {
+      if (pending) clearTimeout(pending);
+      pending = setTimeout(function () { pending = null; build(); }, 600);
+    }
+    document.addEventListener('input', soon, true);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!t) return;
+      var grp = t.parentElement;
+      var hwNow = document.getElementById('homework');
+      if (!grp || !hwNow || !hwNow.contains(grp)) return;
+      var idx = groups(hwNow).indexOf(grp);
+      if (idx < 0) return;
+      picks[idx] = t.textContent.replace(/\s+/g, ' ').trim();
+      soon();
+    }, true);
+    document.addEventListener('click', soon, true);
+  }
+
+  Promise.all(parts.map(load)).then(function (texts) {
+    document.open();
+    document.write(texts.join(''));
+    document.close();
+    tagTitles();
+    installCapture();
+    var n = 0;
+    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
+  }).catch(function (e) {
+    var el = document.getElementById('ld');
+    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
