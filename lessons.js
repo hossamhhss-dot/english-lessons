@@ -219,6 +219,14 @@ window.LESSONS = [
     file: 'much-many-a-lot-of.html'
   },
   {
+    id: 'quantities-review',
+    order: 27,
+    emoji: '🥭',
+    title: 'Quantities Review',
+    titleAr: 'مراجعة الكميات — many · much · some · any · a few · a little',
+    file: 'quantities-review.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
