@@ -251,6 +251,14 @@ window.LESSONS = [
     file: 'have-got.html'
   },
   {
+    id: 'should-shouldnt',
+    order: 31,
+    emoji: '🩺',
+    title: "Should / Shouldn't",
+    titleAr: "should · shouldn't — نصايح لليو",
+    file: 'should-shouldnt.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
