@@ -68,7 +68,8 @@
       inp.parentNode.replaceChild(ph, inp);
     }
     var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
-    return t.replace(/^\d+\s*/, '').slice(0, 140);
+    t = t.replace(/^\d+\s*/, '').replace(/\u2192.*$/, '').trim();
+    return t.slice(0, 140);
   }
   function row(box, label, question, answer, ok) {
     var doc = D();
