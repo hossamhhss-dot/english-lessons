@@ -171,6 +171,14 @@ window.LESSONS = [
     file: 'wh-questions.html'
   },
   {
+    id: 'wh-questions-review',
+    order: 21,
+    emoji: '🔎',
+    title: 'Wh- Questions Review',
+    titleAr: 'كلمات السؤال · مراجعة',
+    file: 'wh-questions-review.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
