@@ -139,6 +139,14 @@ window.LESSONS = [
     file: 'there-is-are.html'
   },
   {
+    id: 'this-that-these-those',
+    order: 17,
+    emoji: '🪁',
+    title: 'This · That · These · Those',
+    titleAr: 'ده · دهاك · دول · دولاك',
+    file: 'this-that-these-those.html'
+  },
+  {
     id: 'future-simple-1',
     order: 9,
     emoji: '🎈',
