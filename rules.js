@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-31-my-body': {
+    en: "Body parts and illness: What's the matter? I have a headache / a sore throat / a stomach ache.",
+    ar: "أجزاء الجسم: فيه إيه؟ عندي صداع."
+  },
+  'l2-32-how-long-how-far': {
+    en: "How long asks about time, how far asks about distance: for two days, two kilometres.",
+    ar: "How long للوقت و How far للمسافة."
+  },
+  'l2-33-at-the-doctors': {
+    en: "Reading an appointment card and a timetable: day, time, who, what to do.",
+    ar: "اقرا كارت الميعاد والجدول."
+  },
+  'l2-34-im-not-feeling-well': {
+    en: "Writing a message: what is wrong, how long, what you need, goodbye.",
+    ar: "اكتب رسالة: المشكلة ومن قد إيه ومحتاج إيه."
+  },
+  'l2-35-unit-7-review': {
+    en: "Unit 7 test: body and illness, how long / how far, appointment cards.",
+    ar: "اختبار الوحدة ٧: الجسم و how long/far."
+  },
   'l2-26-when-i-was-little': {
     en: "used to + plain verb for a past habit that is not true now: I used to play with cars. Did you use to ...?",
     ar: "used to للعادة القديمة: كنت بلعب."
