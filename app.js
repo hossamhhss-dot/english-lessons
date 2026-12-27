@@ -210,7 +210,14 @@ window.LEVELS = [
 
 window.levelKeyOf = function (l) {
   if (!l) return 'l1';
-  if (l.level) return l.level;
+  /* lessons.js already carries a level on some lessons, as 1 / 2 or kg; normalise it */
+  if (l.level != null) {
+    var v = String(l.level);
+    if (v === 'kg') return 'kg';
+    if (v === '1' || v === 'l1') return 'l1';
+    if (v === '2' || v === 'l2') return 'l2';
+    if (v === '3' || v === 'l3') return 'l3';
+  }
   if (/^kg-/.test(l.id)) return 'kg';
   if (/^l2-/.test(l.id)) return 'l2';
   return 'l1';
