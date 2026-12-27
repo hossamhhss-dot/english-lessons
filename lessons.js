@@ -859,6 +859,51 @@ window.LESSONS = [
     file: 'l2-55-unit-11-review.html'
   },
   {
+    id: 'l2-56-the-big-review-story',
+    order: 101,
+    emoji: '📖',
+    level: 2,
+    title: "L2 · The Big Review Story",
+    titleAr: 'المستوى ٢ · قصة مراجعة لكل المستوى',
+    file: 'l2-56-the-big-review-story.html'
+  },
+  {
+    id: 'l2-57-listen-and-choose',
+    order: 102,
+    emoji: '🎧',
+    level: 2,
+    title: "L2 · Listen and Choose",
+    titleAr: 'المستوى ٢ · اسمع واختار',
+    file: 'l2-57-listen-and-choose.html'
+  },
+  {
+    id: 'l2-58-tell-me-about-you',
+    order: 103,
+    emoji: '🗣️',
+    level: 2,
+    title: "L2 · Tell Me About You",
+    titleAr: 'المستوى ٢ · اتكلم عن نفسك',
+    file: 'l2-58-tell-me-about-you.html'
+  },
+  {
+    id: 'l2-59-about-me',
+    order: 104,
+    emoji: '✍️',
+    level: 2,
+    title: "L2 · About Me",
+    titleAr: 'المستوى ٢ · اكتب فقرة عنك',
+    file: 'l2-59-about-me.html'
+  },
+  {
+    id: 'l2-60-final-test',
+    order: 105,
+    emoji: '🏆',
+    level: 2,
+    title: "L2 · Final Test",
+    titleAr: 'المستوى ٢ · الاختبار النهائي للمستوى ٢',
+    file: 'l2-60-final-test.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
