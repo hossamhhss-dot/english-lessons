@@ -724,6 +724,51 @@ window.LESSONS = [
     file: 'l2-40-unit-8-review.html'
   },
   {
+    id: 'l2-41-how-do-you-feel',
+    order: 86,
+    emoji: '😊',
+    level: 2,
+    title: "L2 · How Do You Feel?",
+    titleAr: 'المستوى ٢ · إحساسك إيه؟',
+    file: 'l2-41-how-do-you-feel.html'
+  },
+  {
+    id: 'l2-42-two-friends',
+    order: 87,
+    emoji: '🤝',
+    level: 2,
+    title: "L2 · Two Friends",
+    titleAr: 'المستوى ٢ · قصة صاحبين: مشكلة وحل',
+    file: 'l2-42-two-friends.html'
+  },
+  {
+    id: 'l2-43-how-does-he-feel',
+    order: 88,
+    emoji: '🎧',
+    level: 2,
+    title: "L2 · How Does He Feel?",
+    titleAr: 'المستوى ٢ · اسمع السبب واعرف الإحساس',
+    file: 'l2-43-how-does-he-feel.html'
+  },
+  {
+    id: 'l2-44-a-message-to-a-friend',
+    order: 89,
+    emoji: '✍️',
+    level: 2,
+    title: "L2 · A Message to a Friend",
+    titleAr: 'المستوى ٢ · اكتب رسالة طيبة لصاحبك',
+    file: 'l2-44-a-message-to-a-friend.html'
+  },
+  {
+    id: 'l2-45-unit-9-review',
+    order: 90,
+    emoji: '🏅',
+    level: 2,
+    title: "L2 · Unit 9 Review & Test",
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٩',
+    file: 'l2-45-unit-9-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
