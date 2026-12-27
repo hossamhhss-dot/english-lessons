@@ -634,6 +634,51 @@ window.LESSONS = [
     file: 'l2-30-unit-6-review.html'
   },
   {
+    id: 'l2-31-my-body',
+    order: 76,
+    emoji: '🩺',
+    level: 2,
+    title: "L2 · My Body",
+    titleAr: 'المستوى ٢ · الجسم: فيه إيه؟',
+    file: 'l2-31-my-body.html'
+  },
+  {
+    id: 'l2-32-how-long-how-far',
+    order: 77,
+    emoji: '📏',
+    level: 2,
+    title: "L2 · How Long? How Far?",
+    titleAr: 'المستوى ٢ · قد إيه؟ وقت ومسافة',
+    file: 'l2-32-how-long-how-far.html'
+  },
+  {
+    id: 'l2-33-at-the-doctors',
+    order: 78,
+    emoji: '🏥',
+    level: 2,
+    title: "L2 · At the Doctor's",
+    titleAr: 'المستوى ٢ · ميعاد الدكتور والجدول',
+    file: 'l2-33-at-the-doctors.html'
+  },
+  {
+    id: 'l2-34-im-not-feeling-well',
+    order: 79,
+    emoji: '✍️',
+    level: 2,
+    title: "L2 · I'm Not Feeling Well",
+    titleAr: 'المستوى ٢ · اكتب رسالة لصاحبك',
+    file: 'l2-34-im-not-feeling-well.html'
+  },
+  {
+    id: 'l2-35-unit-7-review',
+    order: 80,
+    emoji: '🏅',
+    level: 2,
+    title: "L2 · Unit 7 Review & Test",
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٧',
+    file: 'l2-35-unit-7-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
