@@ -679,6 +679,51 @@ window.LESSONS = [
     file: 'l2-35-unit-7-review.html'
   },
   {
+    id: 'l2-36-jobs',
+    order: 81,
+    emoji: '👷',
+    level: 2,
+    title: "L2 · Jobs",
+    titleAr: 'المستوى ٢ · المهن: بيشتغل إيه؟',
+    file: 'l2-36-jobs.html'
+  },
+  {
+    id: 'l2-37-a-job-advert',
+    order: 82,
+    emoji: '📰',
+    level: 2,
+    title: "L2 · A Job Advert",
+    titleAr: 'المستوى ٢ · اقرا إعلان شغل',
+    file: 'l2-37-a-job-advert.html'
+  },
+  {
+    id: 'l2-38-who-is-it',
+    order: 83,
+    emoji: '🎧',
+    level: 2,
+    title: "L2 · Who Is It?",
+    titleAr: 'المستوى ٢ · اسمع وخمّن المهنة',
+    file: 'l2-38-who-is-it.html'
+  },
+  {
+    id: 'l2-39-the-job-i-want',
+    order: 84,
+    emoji: '✍️',
+    level: 2,
+    title: "L2 · The Job I Want",
+    titleAr: 'المستوى ٢ · اكتب عن الشغل اللي عايزه',
+    file: 'l2-39-the-job-i-want.html'
+  },
+  {
+    id: 'l2-40-unit-8-review',
+    order: 85,
+    emoji: '🏅',
+    level: 2,
+    title: "L2 · Unit 8 Review & Test",
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٨',
+    file: 'l2-40-unit-8-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
