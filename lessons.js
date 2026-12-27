@@ -814,6 +814,51 @@ window.LESSONS = [
     file: 'l2-50-unit-10-review.html'
   },
   {
+    id: 'l2-51-at-the-shop',
+    order: 96,
+    emoji: '🛒',
+    level: 2,
+    title: "L2 · At the Shop",
+    titleAr: 'المستوى ٢ · في المحل: سعر وباقي وفاتورة',
+    file: 'l2-51-at-the-shop.html'
+  },
+  {
+    id: 'l2-52-the-shopping-list',
+    order: 97,
+    emoji: '📝',
+    level: 2,
+    title: "L2 · The Shopping List",
+    titleAr: 'المستوى ٢ · لستة وإجمالي',
+    file: 'l2-52-the-shopping-list.html'
+  },
+  {
+    id: 'l2-53-how-much-is-it',
+    order: 98,
+    emoji: '🎧',
+    level: 2,
+    title: "L2 · How Much Is It?",
+    titleAr: 'المستوى ٢ · اسمع السعر واعرف الحاجة',
+    file: 'l2-53-how-much-is-it.html'
+  },
+  {
+    id: 'l2-54-my-shopping-list',
+    order: 99,
+    emoji: '✍️',
+    level: 2,
+    title: "L2 · My Shopping List",
+    titleAr: 'المستوى ٢ · اكتب لستة بأسعار',
+    file: 'l2-54-my-shopping-list.html'
+  },
+  {
+    id: 'l2-55-unit-11-review',
+    order: 100,
+    emoji: '🏅',
+    level: 2,
+    title: "L2 · Unit 11 Review & Test",
+    titleAr: 'المستوى ٢ · اختبار الوحدة ١١',
+    file: 'l2-55-unit-11-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
