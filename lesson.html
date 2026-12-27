@@ -493,6 +493,8 @@
         for (var ni = 0; ni < ownBars.length; ni++) {
           var ob = ownBars[ni], obs = ob.querySelectorAll('button');
           if (!obs.length) continue;
+          /* the KG lessons bring the only bar they have: it must never be hidden */
+          if (ob.hasAttribute('data-own-nav') || ob.closest('[data-own-nav]')) continue;
           var allThere = true;
           for (var bi = 0; bi < obs.length; bi++) {
             if (!chipNames[chipKey(obs[bi].textContent)]) { allThere = false; break; }
