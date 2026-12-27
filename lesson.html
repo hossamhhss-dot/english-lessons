@@ -9,6 +9,13 @@
 <link rel="stylesheet" href="app.css?v=5">
 <style>
   #coins-stat{background:#FFF3D6;border-color:#E8A400}
+  .secbar{position:sticky;z-index:35;background:#fff;border-bottom:1px solid #E6E9F2;
+    box-shadow:0 4px 12px rgba(30,42,90,.07);padding:8px 0}
+  .sec-chips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 12px;scrollbar-width:thin}
+  .sec-chips button{flex:0 0 auto;font:800 14px/1 system-ui;padding:10px 14px;border-radius:999px;
+    border:2px solid #DDE3F0;background:#fff;color:#1E2A5A;white-space:nowrap;cursor:pointer}
+  .sec-chips button.done{border-color:#39B54A;color:#1B7A2C}
+  .sec-chips button.rule{border-color:#F0C64A;background:#FFF7E6}
   .celebrate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(30,42,90,.55);direction:rtl}
   .celebrate .box{background:#fff;border-radius:26px;padding:26px 30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popin 520ms cubic-bezier(.2,1.4,.4,1)}
   @keyframes popin{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -47,10 +54,9 @@
   </div>
 </div>
 
-<details class="wrap sections" id="secbox" hidden>
-  <summary>الأقسام (دوس على قسم عشان تروحله)</summary>
-  <ul class="sec-list" id="seclist"></ul>
-</details>
+<div class="secbar" id="secbar" hidden>
+  <div class="wrap sec-chips" id="seclist"></div>
+</div>
 
 <div class="frame-wrap">
   <iframe id="frame" title="الدرس" style="height:60vh"></iframe>
@@ -60,6 +66,7 @@
 <script src="sb.js"></script>
 <script src="app.js?v=2"></script>
 <script src="lessons.js?v=50"></script>
+<script src="rules.js?v=1"></script>
 <script>
 (function () {
   var session = UI.session();
@@ -129,22 +136,71 @@
     if (doc && sections.length && n > 0 && n >= sections.length) setTimeout(celebrate, 500);
   }
 
+  /* The section bar sits under the header and stays put while she scrolls, so any section
+     is one tap away on a phone. Same bar on every lesson, kit or Meta. */
+  function placeBar() {
+    var bar = document.getElementById('secbar');
+    var head = document.querySelector('.lsbar');
+    if (bar && head) bar.style.top = head.offsetHeight + 'px';
+  }
+
   function renderSectionList() {
-    var box = document.getElementById('secbox');
+    var bar = document.getElementById('secbar');
     var list = document.getElementById('seclist');
-    if (!sections.length) { box.hidden = true; return; }
-    box.hidden = false;
+    if (!list) return;
+    if (!sections.length) { if (bar) bar.hidden = true; return; }
+    if (bar) bar.hidden = false;
     list.innerHTML = '';
+    if (doc && doc.querySelector('[data-el-rule]')) {
+      var rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'rule';
+      rb.textContent = '📌 Rule';
+      rb.addEventListener('click', function () { goToRule(); });
+      list.appendChild(rb);
+    }
     sections.forEach(function (s) {
-      var li = document.createElement('li');
-      if (done[s.id]) li.className = 'done';
       var b = document.createElement('button');
       b.type = 'button';
+      if (done[s.id]) b.className = 'done';
       b.textContent = (done[s.id] ? '✓ ' : '') + s.title;
       b.addEventListener('click', function () { goTo(s.id); });
-      li.appendChild(b);
-      list.appendChild(li);
+      list.appendChild(b);
     });
+    placeBar();
+  }
+
+  function goToRule() {
+    if (!doc) return;
+    var el = doc.querySelector('[data-el-rule]');
+    if (!el) return;
+    var ft = frame.getBoundingClientRect().top + window.scrollY;
+    var off = (document.querySelector('.lsbar') ? document.querySelector('.lsbar').offsetHeight : 0) +
+      (document.getElementById('secbar') ? document.getElementById('secbar').offsetHeight : 0) + 12;
+    window.scrollTo({ top: Math.max(0, ft + el.getBoundingClientRect().top - off), behavior: 'smooth' });
+  }
+
+  /* A small Rule block at the top of every lesson: the rule it teaches, English then Arabic.
+     Injected by the app so a Meta lesson and an authored one look the same. */
+  function injectRule() {
+    if (!doc || !doc.body || doc.querySelector('[data-el-rule]')) return;
+    var r = (window.RULES || {})[lesson.id];
+    if (!r) return;
+    var box = doc.createElement('section');
+    box.setAttribute('data-el-rule', '1');
+    box.id = 'el-rule';
+    box.style.cssText = 'margin:0 0 18px;padding:16px 18px;border-radius:18px;background:#FFF7E6;' +
+      'border:2px solid #F0C64A;direction:ltr;box-shadow:0 6px 18px rgba(30,42,90,.08)';
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap">' +
+        '<span style="font-size:20px">📌</span>' +
+        '<b style="font:900 18px/1.2 system-ui,sans-serif;color:#1E2A5A">Rule</b>' +
+        '<span style="font:800 15px/1.2 system-ui,sans-serif;color:#8A6A00">· القاعدة</span>' +
+      '</div>' +
+      '<p style="margin:0 0 6px;font:800 17px/1.5 system-ui,sans-serif;color:#1E2A5A">' + r.en + '</p>' +
+      '<p style="margin:0;font:700 15px/1.7 system-ui,sans-serif;color:#5A5A6E;direction:rtl;text-align:right">' +
+        r.ar + '</p>';
+    doc.body.insertBefore(box, doc.body.firstChild);
   }
 
   function goTo(id) {
@@ -158,7 +214,9 @@
     }
     var ft = frame.getBoundingClientRect().top + window.scrollY;
     var top = ft + s.el.getBoundingClientRect().top;
-    window.scrollTo({ top: Math.max(0, top - 150), behavior: 'smooth' });
+    var off = (document.querySelector('.lsbar') ? document.querySelector('.lsbar').offsetHeight : 0) +
+      (document.getElementById('secbar') ? document.getElementById('secbar').offsetHeight : 0) + 12;
+    window.scrollTo({ top: Math.max(0, top - off), behavior: 'smooth' });
   }
 
   /* steps mode: a step counts when she opens it. React re-renders the buttons, so re-bind
@@ -417,6 +475,9 @@
     readStars();
     bindSteps();
     wireRewards();
+    injectRule();
+    placeBar();
+    renderSectionList();
     syncHeight();
 
     if (tick) clearInterval(tick);
@@ -486,6 +547,7 @@
   });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', syncHeight);
+  window.addEventListener('resize', placeBar);
 
   /* ---------- rewards: a coin for every right answer, on every lesson ----------
      The same signals the homework capture already reads: a right answer is an element that
@@ -839,7 +901,7 @@
   function showLocked() {
     softNote('الدرس ده لسه المدرس ما فتحهوش 💛 كلّمه وهو هيفتحهولك.');
     document.querySelector('.hwstrip').hidden = true;
-    document.getElementById('secbox').hidden = true;
+    var sb = document.getElementById('secbar'); if (sb) sb.hidden = true;
   }
 
   var locked = false;
