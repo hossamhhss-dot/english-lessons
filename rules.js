@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-06-one-and-many': {
+    en: "Plurals: add -s · -es after s/x/ch/sh · consonant + y becomes -ies · children, men, feet.",
+    ar: "الجمع: s · es · ies · children."
+  },
+  'l2-07-at-school': {
+    en: "School subjects and places: maths, art, music, PE · the classroom, the playground, the library, the canteen.",
+    ar: "المواد والأماكن في المدرسة."
+  },
+  'l2-08-i-have-to': {
+    en: "have to for I/we/they, has to for he/she/it: I have to wear my uniform. She has to do her homework.",
+    ar: "have to مع I/we/they و has to مع he/she/it."
+  },
+  'l2-09-my-school-day': {
+    en: "Writing: First ... Then ... After that ... with have to and plural nouns.",
+    ar: "الكتابة: الأول · بعدها · بعد كده."
+  },
+  'l2-10-unit-2-review': {
+    en: "Unit 2 test: plurals, school words and have to / has to.",
+    ar: "اختبار الوحدة ٢: الجمع وكلمات المدرسة و have to."
+  },
   'placement-test': {
     en: 'Placement test: 15 questions on words, sentences and little words. It tells us where to start.',
     ar: 'اختبار تحديد المستوى: ١٥ سؤال في الكلمات والجمل.'
