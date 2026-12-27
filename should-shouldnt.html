@@ -4,164 +4,232 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Should / Shouldn't</title>
+<link rel="stylesheet" href="lesson-kit.css?v=3">
 </head>
 <body>
-<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
-<script>
-/* App glue for Should / Shouldn't (giving advice: should · shouldn't · Should I…? Yes, you should. / No, you
-   shouldn't. — Leo feels sick). The lesson itself is the Meta artifact unchanged, stored as four gzipped
-   base64 parts (ss-p1.b64..ss-p4.b64). Sections: story, words, conversation, games, homework. Homework is
-   "Write should or shouldn't" (five typed blanks) plus "Answer the questions" (three Yes/No questions), all
-   marked by its own "Check my homework"; a final "Your turn!" advice box cannot be marked. */
-  (function () {
-  var parts = ['ss-p1.b64', 'ss-p2.b64', 'ss-p3.b64', 'ss-p4.b64'];
-  var NAMES = { story: 'Story', words: 'Words', conversation: 'Conversation', games: 'Games', homework: 'Homework' };
+<div class="wrap">
 
-  function bytes(b64) {
-    var s = b64.replace(/\s+/g, '');
-    var bin = atob(s);
-    var u = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    return u;
-  }
-  function inflate(buf) {
-    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
-    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
-  }
-  function once(u) {
-    return fetch(u, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
-      .then(function (t) { return inflate(bytes(t)); });
-  }
-  function load(u, tries) {
-    tries = tries || 0;
-    return once(u).catch(function (e) {
-      if (tries < 2) return new Promise(function (z) { setTimeout(z, 500); }).then(function () { return load(u, tries + 1); });
-      throw new Error(u + ': ' + (e && e.message ? e.message : e));
-    });
-  }
+  <header class="hero">
+    <p class="kicker">Grammar</p>
+    <h1>Should / Shouldn't</h1>
+    <p class="sub">should + verb · shouldn't + verb — advice</p>
+    <div class="rule">
+      <div>You <b>should sleep</b> early. — good advice.</div>
+      <div>You <b>shouldn't eat</b> sweets at night. — not a good idea.</div>
+      <div><b>Should</b> I <b>take</b> a jacket? — Yes, you should. / No, you shouldn't.</div>
+      <div>Should and shouldn't are the same for I, you, he, she, we, they.</div>
+    </div>
+  </header>
 
-  function tagTitles() {
-    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
-    for (var i = 0; i < secs.length; i++) {
-      var id = secs[i].id;
-      var t = NAMES[id];
-      if (!t) {
-        var h = secs[i].querySelector('h1, h2');
-        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
-      }
-      secs[i].setAttribute('data-lesson-title', t);
-    }
-    var ps = document.querySelectorAll('p');
-    for (var k = 0; k < ps.length; k++) {
-      if (/^\s*\d+\s*\/\s*\d+\s*stars?\s*$/i.test(ps[k].textContent || '')) {
-        var card = ps[k].closest ? ps[k].closest('.chunk') : null;
-        if (card) card.setAttribute('data-lesson-stars', '1');
-      }
-    }
-  }
+  <nav class="nav" aria-label="Lesson sections">
+    <a href="#story">Story</a>
+    <a href="#words">Words</a>
+    <a href="#talk">Talk</a>
+    <a href="#games">Games</a>
+    <a href="#homework">Homework</a>
+  </nav>
 
-  /* homework capture: five typed blanks plus three Yes/No questions. The lesson is React-controlled, so
-     everything is read from the DOM on a timer and after every keystroke and tap. After "Check my homework"
-     a blank carries bg/ring-[var(--good)] when right and [var(--bad)] when wrong (with the answer beside it);
-     a Yes/No button carries [var(--primary)] while chosen, then [var(--good)] when it was the right one or
-     [var(--bad)] when the chosen one was wrong. The final advice box has no verdict and is not recorded. */
-  var BOOT = function BOOT() {
-  function D() { return window.document || document; }
-  function row(box, label, question, answer, ok) {
-    var doc = D();
-    var q = doc.createElement('div'); q.className = 'q';
-    var qt = doc.createElement('div'); qt.className = 'qt';
-    qt.textContent = label + ' \u00b7 ' + question;
-    q.appendChild(qt);
-    var op = doc.createElement('span');
-    op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
-    op.textContent = answer;
-    q.appendChild(op);
-    box.appendChild(q);
-  }
-  function build() {
-    var s = D().getElementById('homework');
-    if (!s) return;
-    var doc = D();
-    var box = doc.getElementById('hw-record');
-    if (!box) { box = doc.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; doc.body.appendChild(box); }
-    var rows = [], total = 0, right = 0;
-    var inputs = [].slice.call(s.querySelectorAll('input[aria-label^="Answer: "]'));
-    for (var i = 0; i < inputs.length; i++) {
-      var inp = inputs[i];
-      total++;
-      var val = (inp.value || '').trim();
-      var cls = inp.className || '';
-      var ok = /\[var\(--good/.test(cls) ? true : (/\[var\(--bad/.test(cls) ? false : null);
-      if (!val && ok === null) continue;
-      if (ok === true) right++;
-      rows.push({ q: (inp.getAttribute('aria-label') || '').replace(/^Answer:\s*/, '').replace(/\s*___\s*/g, ' ___ '), a: val, ok: ok });
-    }
-    var qps = [].slice.call(s.querySelectorAll('p')).filter(function (p) { return /\?\s*$/.test(p.textContent || ''); });
-    for (var j = 0; j < qps.length; j++) {
-      var wrap = qps[j].parentElement;
-      if (!wrap) continue;
-      var btns = [].slice.call(wrap.querySelectorAll('button'));
-      if (!btns.length) continue;
-      total++;
-      var chosen = null, ok2 = null;
-      for (var b = 0; b < btns.length; b++) {
-        var c = btns[b].className || '';
-        if (/\[var\(--bad\)\]/.test(c)) { chosen = btns[b]; ok2 = false; break; }
-      }
-      if (!chosen) {
-        for (var b2 = 0; b2 < btns.length; b2++) {
-          var c2 = btns[b2].className || '';
-          if (/\[var\(--primary\)\]/.test(c2)) { chosen = btns[b2]; ok2 = null; break; }
-        }
-      }
-      if (!chosen) {
-        for (var b3 = 0; b3 < btns.length; b3++) {
-          var c3 = btns[b3].className || '';
-          if (/\[var\(--good\)\]/.test(c3)) { chosen = btns[b3]; ok2 = true; break; }
-        }
-      }
-      if (!chosen) continue;
-      if (ok2 === true) right++;
-      rows.push({ q: (qps[j].textContent || '').replace(/\s+/g, ' ').trim(), a: (chosen.textContent || '').replace(/\s+/g, ' ').trim(), ok: ok2 });
-    }
-    if (!rows.length) { box.innerHTML = ''; return; }
-    box.innerHTML = '';
-    for (var r = 0; r < rows.length; r++) row(box, 'H' + (r + 1), rows[r].q, rows[r].a, rows[r].ok);
-    var sc = doc.createElement('div');
-    sc.className = 'qscore';
-    sc.textContent = right + '/' + total;
-    box.appendChild(sc);
-  }
-  var pend = null;
-  function soon() { if (pend) clearTimeout(pend); pend = setTimeout(function () { pend = null; build(); }, 250); }
-  D().addEventListener('input', soon, true);
-  D().addEventListener('click', function () { soon(); setTimeout(build, 500); }, true);
-  build();
-  setInterval(build, 1500);
-};
+  <section id="story">
+    <div class="sechead"><span class="ico">💡</span><h2>Story</h2></div>
+    <h3>Nour's Cold</h3>
+    <div class="step">
+      <span class="who">Sunday morning</span>
+      <p class="en">Nour is ill. She is cold and tired. Mum says, “You <b>should stay</b> in bed.”</p>
+      <p class="ar">نور تعبانة. بتقول ماما: «لازم تفضلي في السرير، ده أحسن ليكي.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
 
+    <div class="step">
+      <span class="who">Mum</span>
+      <p class="en">“You <b>should drink</b> warm water, and you <b>shouldn't drink</b> cold juice.”</p>
+      <p class="ar">«لازم تشربي مية دافية، ومش كويس تشربي عصير ساقع.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
 
-  function start() {
-  parts.reduce(function (p, u) {
-    return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
-  }, Promise.resolve([])).then(function (texts) {
-    document.open();
-    document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
-    document.close();
-    try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
-    var n = 0;
-    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
-  }).catch(function (e) {
-    var el = document.getElementById('ld');
-    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
-  });
-  }
-  if (document.readyState === 'complete') setTimeout(start, 400);
-  else window.addEventListener('load', function () { setTimeout(start, 400); });
-})();
-</script>
+    <div class="step">
+      <span class="who">Omar</span>
+      <p class="en">“<b>Should</b> I <b>call</b> the doctor?” asks Omar. “Yes, you <b>should</b>,” says Mum.</p>
+      <p class="ar">«أكلم الدكتور؟» بيسأل عمر. «أيوه، كلمه،» بتقول ماما.</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">The doctor</span>
+      <p class="en">“You <b>should rest</b> for two days. You <b>shouldn't go</b> to school today.”</p>
+      <p class="ar">«لازم ترتاحي يومين. مش كويس تروحي المدرسة النهاردة.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">Nour</span>
+      <p class="en">“<b>Should</b> I <b>eat</b> soup?” — “Yes, you <b>should</b>. Soup is good for you.”</p>
+      <p class="ar">«آكل شوربة؟» — «أيوه، الشوربة كويسة ليكي.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">Tuesday</span>
+      <p class="en">Nour is better. “You <b>shouldn't run</b> today,” says Mum. “But you <b>should go</b> out in the sun!”</p>
+      <p class="ar">نور بقت أحسن. «مش كويس تجري النهاردة،» بتقول ماما. «بس كويس تخرجي في الشمس!»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">The rule</span>
+      <p class="en">“Remember: <b>should</b> + verb gives advice — should sleep, not should to sleep, not should sleeping.”</p>
+      <p class="ar">«افتكروا: should + الفعل للنصيحة — should sleep، مش should to sleep ولا should sleeping.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+  </section>
+
+  <section id="words">
+    <div class="sechead"><span class="ico">🗂️</span><h2>Words</h2></div>
+    <p>Tap a word to hear it and see the meaning. 🔊</p>
+    <div class="words">
+      <div class="word" data-word><div class="w">should</div><div class="m">الأفضل / لازم (نصيحة)</div></div>
+      <div class="word" data-word><div class="w">shouldn't</div><div class="m">مش الأفضل</div></div>
+      <div class="word" data-word><div class="w">advice</div><div class="m">نصيحة</div></div>
+      <div class="word" data-word><div class="w">rest</div><div class="m">يرتاح</div></div>
+      <div class="word" data-word><div class="w">doctor</div><div class="m">دكتور</div></div>
+      <div class="word" data-word><div class="w">ill</div><div class="m">تعبان</div></div>
+      <div class="word" data-word><div class="w">soup</div><div class="m">شوربة</div></div>
+      <div class="word" data-word><div class="w">warm</div><div class="m">دافي</div></div>
+      <div class="word" data-word><div class="w">cold</div><div class="m">ساقع</div></div>
+      <div class="word" data-word><div class="w">sleep</div><div class="m">ينام</div></div>
+      <div class="word" data-word><div class="w">drink</div><div class="m">يشرب</div></div>
+      <div class="word" data-word><div class="w">better</div><div class="m">أحسن</div></div>
+
+    </div>
+  </section>
+
+  <section id="talk">
+    <div class="sechead"><span class="ico">💬</span><h2>Talk</h2></div>
+    <div class="line"><span class="av">O</span><div class="bub">I am tired. What should I do?</div></div>
+    <div class="line"><span class="av">N</span><div class="bub">You should sleep early.</div></div>
+    <div class="line"><span class="av">O</span><div class="bub">Should I drink cold juice?</div></div>
+    <div class="line"><span class="av">N</span><div class="bub">No, you shouldn't. Drink warm water.</div></div>
+
+  </section>
+
+  <section id="games">
+    <div class="sechead"><span class="ico">🎯</span><h2>Games</h2></div>
+
+    <h3>Game 1 · Match the pairs</h3>
+    <p>Tap the problem, then tap the advice.</p>
+    <div class="qblock" data-match>
+      <div class="mcols">
+        <div class="mcol">
+          <button data-key="tired">I am tired.</button>
+          <button data-key="cold">I have a cold.</button>
+          <button data-key="sweets">I eat sweets at night.</button>
+          <button data-key="doctor">I feel ill.</button>
+          <button data-key="sun">It is a sunny day.</button>
+        </div>
+        <div class="mcol">
+          <button data-key="tired">You should sleep early.</button>
+          <button data-key="cold">You should drink warm water.</button>
+          <button data-key="sweets">You shouldn't eat sweets at night.</button>
+          <button data-key="doctor">You should see a doctor.</button>
+          <button data-key="sun">You should go out in the sun.</button>
+        </div>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 2 · Race the clock ⏱️</h3>
+    <p>Five questions. 45 seconds. Watch the fox!</p>
+    <div class="qblock" data-race data-seconds="45">
+      <div class="race-head">
+        <span class="timer">45</span>
+        <span class="score">0</span>
+        <span class="mascot">🦊</span>
+      </div>
+      <div class="ritem" data-answer="should">
+        <p class="stem">You ______ sleep early.</p>
+        <div class="opts"><button>should</button><button>shouldn't</button><button>should to</button></div>
+      </div>
+      <div class="ritem" data-answer="shouldn't">
+        <p class="stem">You ______ eat sweets at night.</p>
+        <div class="opts"><button>shouldn't</button><button>should</button><button>not should</button></div>
+      </div>
+      <div class="ritem" data-answer="Should">
+        <p class="stem">______ I take a jacket?</p>
+        <div class="opts"><button>Should</button><button>Do should</button><button>Am</button></div>
+      </div>
+      <div class="ritem" data-answer="drink">
+        <p class="stem">You should ______ warm water.</p>
+        <div class="opts"><button>drink</button><button>drinks</button><button>drinking</button></div>
+      </div>
+      <div class="ritem" data-answer="should">
+        <p class="stem">He is ill. He ______ rest.</p>
+        <div class="opts"><button>should</button><button>shouldn't</button><button>shoulds</button></div>
+      </div>
+
+      <button class="check" data-start>Start the race!</button>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 3 · Build the sentence</h3>
+    <div class="qblock" data-build data-answer="You should sleep early tonight">
+      <p class="stem">Tap the words in order.</p>
+      <div class="slot"></div>
+      <div class="build" data-pool>
+        <button class="chip pick">You</button>
+        <button class="chip pick">should</button>
+        <button class="chip pick">sleep</button>
+        <button class="chip pick">early</button>
+        <button class="chip pick">tonight</button>
+        <button class="chip pick">shouldn't</button>
+        <button class="chip pick">sleeping</button>
+      </div>
+      <div style="margin-top:12px">
+        <button class="check" data-check>Check</button>
+        <button class="tap" data-undo>Clear</button>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+  </section>
+
+  <section id="homework">
+    <div class="sechead"><span class="ico">✏️</span><h2>Homework</h2></div>
+
+    <div data-hw>
+      <h3>A · Write the missing word</h3>
+      <div class="blankrow" data-blank="should">You <input type="text" placeholder="…"> sleep early.</div>
+      <div class="blankrow" data-blank="shouldn't">You <input type="text" placeholder="…"> eat sweets at night.</div>
+      <div class="blankrow" data-blank="Should"> <input type="text" placeholder="…"> I take a jacket?</div>
+      <div class="blankrow" data-blank="drink">You should <input type="text" placeholder="…"> warm water.</div>
+      <div class="blankrow" data-blank="rest">He should <input type="text" placeholder="…"> for two days.</div>
+
+      <h3>B · Choose the best answer</h3>
+      <div class="qblock" data-q data-answer="shouldn't">
+        <p class="stem">You ______ drink cold juice.</p>
+        <div class="opts"><button>shouldn't</button><button>should</button><button>not should</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="Should">
+        <p class="stem">______ I call the doctor?</p>
+        <div class="opts"><button>Should</button><button>Do</button><button>Are</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="go">
+        <p class="stem">You should ______ to bed early.</p>
+        <div class="opts"><button>go</button><button>goes</button><button>going</button></div>
+      </div>
+
+      <button class="check" data-check>Check my homework</button>
+      <p class="result" data-result></p>
+    </div>
+
+    <div class="card soft">
+      <h3>C · Write about you</h3>
+      <p>Write three pieces of advice for a friend who is tired.</p>
+      <p style="color:var(--muted);font-weight:800">You should … · You shouldn't … · Should you …?</p>
+    </div>
+  </section>
+
+  <p class="foot">Great work today! ⭐</p>
+  <div class="tail"></div>
+</div>
+<script src="lesson-kit.js"></script>
 </body>
 </html>
