@@ -28,6 +28,7 @@ window.LESSONS = [
   },
   {
     id: 'present-simple',
+    group: 'l1-01',
     order: 2,
     emoji: '☀️',
     title: 'Present Simple — Review',
@@ -36,6 +37,7 @@ window.LESSONS = [
   },
   {
     id: 'present-continuous',
+    group: 'l1-01',
     order: 4,
     emoji: '🌤️',
     title: 'Present Continuous Kids',
@@ -44,6 +46,7 @@ window.LESSONS = [
   },
   {
     id: 'present-continuous-review',
+    group: 'l1-01',
     order: 5,
     emoji: '🌈',
     title: 'Present Continuous — Review',
@@ -52,6 +55,7 @@ window.LESSONS = [
   },
   {
     id: 'present-simple-kids',
+    group: 'l1-01',
     order: 3,
     emoji: '🎈',
     title: 'Present Simple Kids',
@@ -60,6 +64,7 @@ window.LESSONS = [
   },
   {
     id: 'past-simple-1',
+    group: 'l1-02',
     order: 6,
     emoji: '🪁',
     title: 'Past Simple — Lesson 1',
@@ -68,6 +73,7 @@ window.LESSONS = [
   },
   {
     id: 'past-simple-review',
+    group: 'l1-02',
     order: 7,
     emoji: '🦁',
     title: 'Past Simple — Review',
@@ -76,6 +82,7 @@ window.LESSONS = [
   },
   {
     id: 'past-continuous-kids',
+    group: 'l1-02',
     order: 8,
     emoji: '🐱',
     title: 'Past Continuous — Lesson 1',
@@ -84,6 +91,7 @@ window.LESSONS = [
   },
   {
     id: 'past-continuous-review',
+    group: 'l1-02',
     order: 9,
     emoji: '🐶',
     title: 'Past Continuous — Review',
@@ -92,6 +100,7 @@ window.LESSONS = [
   },
   {
     id: 'can-cant-kids',
+    group: 'l1-04',
     order: 12,
     emoji: '💪',
     title: "Can / Can't — Lesson 1",
@@ -100,6 +109,7 @@ window.LESSONS = [
   },
   {
     id: 'can-cant-review',
+    group: 'l1-04',
     order: 13,
     emoji: '🏆',
     title: "Can / Can't — Review",
@@ -108,6 +118,7 @@ window.LESSONS = [
   },
   {
     id: 'comparatives',
+    group: 'l1-05',
     order: 14,
     emoji: '🐇',
     title: 'Comparatives',
@@ -116,6 +127,7 @@ window.LESSONS = [
   },
   {
     id: 'as-as-kids',
+    group: 'l1-05',
     order: 15,
     emoji: '👧',
     title: 'As … as',
@@ -124,6 +136,7 @@ window.LESSONS = [
   },
   {
     id: 'comparisons-review',
+    group: 'l1-05',
     order: 16,
     emoji: '🐭',
     title: 'Comparisons — Review',
@@ -132,6 +145,7 @@ window.LESSONS = [
   },
   {
     id: 'there-is-are',
+    group: 'l1-08',
     order: 17,
     emoji: '🌳',
     title: 'There is / There are',
@@ -140,6 +154,7 @@ window.LESSONS = [
   },
   {
     id: 'this-that-these-those',
+    group: 'l1-08',
     order: 18,
     emoji: '🪁',
     title: 'This · That · These · Those',
@@ -148,6 +163,7 @@ window.LESSONS = [
   },
   {
     id: 'magic-box',
+    group: 'l1-08',
     order: 19,
     emoji: '🎁',
     title: 'The Magic Box — Review',
@@ -156,6 +172,7 @@ window.LESSONS = [
   },
   {
     id: 'prepositions',
+    group: 'l1-08',
     order: 20,
     emoji: '🐱',
     title: 'Prepositions',
@@ -164,6 +181,7 @@ window.LESSONS = [
   },
   {
     id: 'wh-questions',
+    group: 'l1-08',
     order: 21,
     emoji: '❓',
     title: 'Wh- Questions',
@@ -172,6 +190,7 @@ window.LESSONS = [
   },
   {
     id: 'wh-questions-review',
+    group: 'l1-08',
     order: 22,
     emoji: '🔎',
     title: 'Wh- Questions Review',
@@ -180,6 +199,7 @@ window.LESSONS = [
   },
   {
     id: 'possessive-adjectives',
+    group: 'l1-06',
     order: 23,
     emoji: '🎒',
     title: 'Possessive Adjectives',
@@ -188,6 +208,7 @@ window.LESSONS = [
   },
   {
     id: 'aan-some-any',
+    group: 'l1-06',
     order: 24,
     emoji: '🧺',
     title: 'a / an / some / any',
@@ -196,6 +217,7 @@ window.LESSONS = [
   },
   {
     id: 'aan-some-any-review',
+    group: 'l1-06',
     order: 25,
     emoji: '🦊',
     title: 'Review: a / an / some / any',
@@ -204,6 +226,7 @@ window.LESSONS = [
   },
   {
     id: 'how-much-many',
+    group: 'l1-07',
     order: 26,
     emoji: '🌋',
     title: 'How much? How many?',
@@ -212,6 +235,7 @@ window.LESSONS = [
   },
   {
     id: 'much-many-a-lot-of',
+    group: 'l1-07',
     order: 27,
     emoji: '🐉',
     title: 'Much · Many · A Lot Of',
@@ -220,6 +244,7 @@ window.LESSONS = [
   },
   {
     id: 'quantities-review',
+    group: 'l1-07',
     order: 28,
     emoji: '🥭',
     title: 'Quantities Review',
@@ -228,6 +253,7 @@ window.LESSONS = [
   },
   {
     id: 'must-mustnt',
+    group: 'l1-04',
     order: 29,
     emoji: '🦓',
     title: "Must / Mustn't",
@@ -236,6 +262,7 @@ window.LESSONS = [
   },
   {
     id: 'imperatives',
+    group: 'l1-04',
     order: 30,
     emoji: '🐶',
     title: 'Imperatives',
@@ -244,6 +271,7 @@ window.LESSONS = [
   },
   {
     id: 'have-got',
+    group: 'l1-04',
     order: 31,
     emoji: '🗺️',
     title: 'Have Got / Has Got',
@@ -252,6 +280,7 @@ window.LESSONS = [
   },
   {
     id: 'should-shouldnt',
+    group: 'l1-04',
     order: 32,
     emoji: '🩺',
     title: "Should / Shouldn't",
@@ -260,6 +289,7 @@ window.LESSONS = [
   },
   {
     id: 'review-more-words-1',
+    group: 'l1-10',
     order: 33,
     emoji: '📝',
     title: 'Review — More Words',
@@ -268,6 +298,7 @@ window.LESSONS = [
   },
   {
     id: 'adverbs-of-frequency',
+    group: 'l1-01',
     order: 34,
     emoji: '⏰',
     title: 'Adverbs of Frequency',
@@ -276,6 +307,7 @@ window.LESSONS = [
   },
   {
     id: 'object-pronouns',
+    group: 'l1-06',
     order: 35,
     emoji: '🐈',
     title: 'Object Pronouns',
@@ -284,6 +316,7 @@ window.LESSONS = [
   },
   {
     id: 'possessive-pronouns',
+    group: 'l1-06',
     order: 36,
     emoji: '🧣',
     title: 'Possessive Pronouns',
@@ -292,6 +325,7 @@ window.LESSONS = [
   },
   {
     id: 'prepositions-of-time',
+    group: 'l1-01',
     order: 37,
     emoji: '🎂',
     title: 'Prepositions of Time',
@@ -300,6 +334,7 @@ window.LESSONS = [
   },
   {
     id: 'going-to',
+    group: 'l1-03',
     order: 38,
     emoji: '🗓️',
     title: 'Going To',
@@ -308,6 +343,7 @@ window.LESSONS = [
   },
   {
     id: 'present-perfect-review-2',
+    group: 'l1-09',
     order: 39,
     emoji: '🏅',
     title: 'Present Perfect Review — More Words',
@@ -316,6 +352,7 @@ window.LESSONS = [
   },
   {
     id: 'past-simple-irregular',
+    group: 'l1-02',
     order: 40,
     emoji: '🚜',
     title: 'Past Simple — Irregular Verbs',
@@ -324,6 +361,7 @@ window.LESSONS = [
   },
   {
     id: 'zero-conditional',
+    group: 'l1-09',
     order: 41,
     emoji: '🧪',
     title: 'Zero Conditional',
@@ -332,6 +370,7 @@ window.LESSONS = [
   },
   {
     id: 'first-conditional',
+    group: 'l1-09',
     order: 42,
     emoji: '⛅',
     title: 'First Conditional',
@@ -340,6 +379,7 @@ window.LESSONS = [
   },
   {
     id: 'gerund-infinitive',
+    group: 'l1-09',
     order: 43,
     emoji: '🎨',
     title: 'Gerund and Infinitive',
@@ -348,6 +388,7 @@ window.LESSONS = [
   },
   {
     id: 'too-enough',
+    group: 'l1-09',
     order: 44,
     emoji: '📦',
     title: 'Too and Enough',
@@ -905,6 +946,7 @@ window.LESSONS = [
   },
   {
     id: 'review-more-words-2',
+    group: 'l1-10',
     order: 45,
     emoji: '🏆',
     title: 'Review — More Words (All of It)',
@@ -913,6 +955,7 @@ window.LESSONS = [
   },
   {
     id: 'future-simple-1',
+    group: 'l1-03',
     order: 10,
     emoji: '🎈',
     title: 'Future Simple — Lesson 1',
@@ -921,6 +964,7 @@ window.LESSONS = [
   },
   {
     id: 'future-simple-review',
+    group: 'l1-03',
     order: 11,
     emoji: '🌊',
     title: 'Future Simple — Review',
