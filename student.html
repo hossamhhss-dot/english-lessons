@@ -105,25 +105,31 @@
     if (!box) return;
     SB.rpc('achievements_list', { p_token: UI.session().token }).then(function (rows) {
       rows = rows || [];
-      var totalCoins = 0, done = [];
+      /* One total, computed once: her best stars and coins per lesson, added over every
+         lesson she has worked in. The finished count is the lessons she actually finished. */
+      var totalCoins = 0, totalStarsAll = 0, finished = 0;
       rows.forEach(function (r) {
         totalCoins += (r.best_coins || 0);
-        if (r.first_done_at) done.push(r);
+        totalStarsAll += (r.best_stars || 0);
+        if (r.first_done_at) finished++;
       });
-      var tot = document.getElementById('cointotal');
-      if (tot) tot.textContent = totalCoins;
       var sumEl = document.getElementById('achsum');
-      var starsDone = 0;
-      done.forEach(function (r) { starsDone += (r.best_stars || 0); });
       if (sumEl) {
-        sumEl.textContent = done.length
-          ? (done.length === 1 ? 'درس واحد' : done.length + ' دروس') + ' · ⭐ ' + starsDone + ' · 🪙 ' + totalCoins
-          : 'لسه ما خلصتيش درس';
+        var pill = function (txt) {
+          return '<span style="display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:999px;' +
+            'padding:6px 12px;font:900 .95rem/1 system-ui,sans-serif;color:#1E2A5A;' +
+            'box-shadow:0 2px 6px rgba(122,62,0,.14)">' + txt + '</span>';
+        };
+        sumEl.innerHTML = rows.length
+          ? pill('📚 ' + (finished === 1 ? 'درس واحد' : finished + ' دروس')) +
+            pill('⭐ ' + totalStarsAll) + pill('🪙 ' + totalCoins)
+          : '<span style="font:800 .95rem system-ui;color:#7A3E00">لسه ما خلصتيش درس — يلا نبدأ! 💪</span>';
       }
       if (!rows.length) {
         box.innerHTML = '<p class="sub">لسه ما خلصتيش درس. اختاري درس وابدأي! 💪</p>';
         return;
       }
+      var done = rows.filter(function (r) { return !!r.first_done_at; });
       done.sort(function (a, b) { return String(b.first_done_at).localeCompare(String(a.first_done_at)); });
       var html = '';
       done.forEach(function (r) {
@@ -162,31 +168,24 @@
     var allowed = state.lessons || [];
     var notes = state.notes || [];
 
-    var totalStars = 0;
-    (progress || []).forEach(function (p) { totalStars += (p.stars || 0); });
-    var starBar = document.createElement('div');
-    starBar.className = 'starbar';
-    starBar.innerHTML = '<span class="big">⭐ ' + totalStars + '</span>' +
-      '<span class="big">🪙 <span id="cointotal">0</span></span>' +
-      '<span class="lbl">مجموع نجومك وعملاتك في كل الدروس</span>';
-    main.appendChild(starBar);
-
     /* إنجازاتي: what she has done in every lesson, kept on the server */
     var achOpen = false;
     try { achOpen = localStorage.getItem('el.ach.open.' + student.id) === '1'; } catch (e) {}
     var achCard = document.createElement('div');
     achCard.className = 'card';
     achCard.id = 'achcard';
+    achCard.style.cssText = 'background:linear-gradient(135deg,#FFE79B 0%,#FFD166 55%,#FFC43D 100%);' +
+      'border:3px solid #F5A623;border-radius:22px;box-shadow:0 10px 26px rgba(245,166,35,.28);padding:14px 16px';
     achCard.innerHTML =
-      '<button type="button" id="achtoggle" style="display:flex;align-items:center;gap:10px;width:100%;' +
-        'background:none;border:0;padding:8px 0;cursor:pointer;text-align:right;font:inherit;color:inherit">' +
-        '<span style="font-size:1.15rem;font-weight:900;white-space:nowrap">إنجازاتي 🏅</span>' +
-        '<span id="achsum" style="flex:1;font-weight:800;color:#556;font-size:.95rem">…</span>' +
-        '<span id="achchev" style="font-size:1rem">' + (achOpen ? '▲' : '▼') + '</span>' +
+      '<button type="button" id="achtoggle" style="display:flex;align-items:center;gap:8px;width:100%;' +
+        'background:none;border:0;padding:2px 0;cursor:pointer;text-align:right;font:inherit;color:inherit;flex-wrap:wrap">' +
+        '<span style="font-size:1.12rem;font-weight:900;color:#7A3E00;white-space:nowrap">إنجازاتي 🏅</span>' +
+        '<span id="achsum" style="flex:1;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"></span>' +
+        '<span id="achchev" style="font-size:1rem;color:#7A3E00">' + (achOpen ? '▲' : '▼') + '</span>' +
       '</button>' +
-      '<div id="achbody"' + (achOpen ? '' : ' hidden') + '>' +
-        '<p class="sub">كل درس خلصتيه، وتاريخه، ونجومه وعملاته ودرجة واجبه.</p>' +
-        '<div id="achlist"><p class="sub">بجيب إنجازاتك…</p></div>' +
+      '<div id="achbody"' + (achOpen ? '' : ' hidden') + ' style="margin-top:8px">' +
+        '<p class="sub" style="color:#7A3E00">كل درس خلصتيه، وتاريخه، ونجومه وعملاته ودرجة واجبه.</p>' +
+        '<div id="achlist"><p class="sub" style="color:#7A3E00">بجيب إنجازاتك…</p></div>' +
       '</div>';
     main.appendChild(achCard);
     document.getElementById('achtoggle').addEventListener('click', function () {
