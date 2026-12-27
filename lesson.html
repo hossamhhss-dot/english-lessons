@@ -145,6 +145,31 @@
     if (bar && head) bar.style.top = head.offsetHeight + 'px';
   }
 
+  /* Some lessons (the Meta artifacts) bring their own station bar with a station called
+     "Words" or "Rule". The app then added its own Word bank block or Rule chip on top, so the
+     same tab showed twice. These helpers let the app keep the lesson's own section and skip its
+     own copy. */
+  function chipKey(t) {
+    return String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function ownSection(name) {
+    if (!doc) return false;
+    var want = chipKey(name), els;
+    try { els = doc.querySelectorAll('section[id], [data-lesson-section], nav button, nav a'); } catch (e) { return false; }
+    for (var i = 0; i < els.length; i++) {
+      var t = els[i].getAttribute('data-lesson-title') || els[i].textContent || '';
+      if (chipKey(t) === want) return true;
+    }
+    return false;
+  }
+  /* the word bank block is appended to the artifact lessons that have no word list of their
+     own; when the lesson already has a Words station, that one is the one with the content. */
+  function dropExtraWordbank() {
+    if (!doc || !ownSection('words')) return;
+    var wb = doc.getElementById('wordbank');
+    if (wb && wb.parentNode) wb.parentNode.removeChild(wb);
+  }
+
   function renderSectionList() {
     var bar = document.getElementById('secbar');
     var list = document.getElementById('seclist');
@@ -155,15 +180,20 @@
        the app still tracks the sections, it just does not draw a second row above them */
     if (doc && doc.querySelector('[data-own-nav]')) { if (bar) bar.hidden = true; return; }
     list.innerHTML = '';
-    if (doc && doc.querySelector('[data-el-rule]')) {
+    var seen = {};
+    if (doc && doc.querySelector('[data-el-rule]') && !ownSection('rule')) {
       var rb = document.createElement('button');
       rb.type = 'button';
       rb.className = 'rule';
       rb.textContent = '📌 Rule';
       rb.addEventListener('click', function () { goToRule(); });
       list.appendChild(rb);
+      seen['rule'] = 1;
     }
     sections.forEach(function (s) {
+      var key = chipKey(s.title);
+      if (key && seen[key]) return;   /* the same tab never appears twice */
+      if (key) seen[key] = 1;
       var b = document.createElement('button');
       b.type = 'button';
       if (done[s.id]) b.className = 'done';
@@ -188,6 +218,7 @@
      Injected by the app so a Meta lesson and an authored one look the same. */
   function injectRule() {
     if (!doc || !doc.body || doc.querySelector('[data-el-rule]')) return;
+    if (ownSection('rule')) return;   /* the lesson already shows its own Rule station */
     var r = (window.RULES || {})[lesson.id];
     if (!r) return;
     var box = doc.createElement('div');
@@ -416,6 +447,7 @@
       }
     }
     tameNav();
+    dropExtraWordbank();
     syncHeight();
     bindSteps();
     readStars();
