@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-11-what-time-is-it': {
+    en: "Telling the time: seven o'clock, half past seven, quarter past seven, quarter to eight.",
+    ar: "الساعة: كاملة · ونص · وربع · إلا ربع."
+  },
+  'l2-12-yesterday-at-home': {
+    en: "Past of there is/are: there was + one, there were + many, there wasn't / there weren't.",
+    ar: "there was للواحد و there were للكتير في الماضي."
+  },
+  'l2-13-will-or-going-to': {
+    en: "The choice: plan already made or prediction with evidence goes to going to; decision now, promise or opinion goes to will.",
+    ar: "going to للخطة والدليل، و will للقرار والوعد والرأي."
+  },
+  'l2-14-my-day-in-order': {
+    en: "Writing: yesterday was, today is, tomorrow going to, with times and First / Then / Finally.",
+    ar: "الكتابة: امبارح · النهاردة · بكرة بالترتيب."
+  },
+  'l2-15-unit-3-review': {
+    en: "Unit 3 test: time, there was / there were and will or going to.",
+    ar: "اختبار الوحدة ٣: الوقت و there was/were و will/going to."
+  },
   'l2-06-one-and-many': {
     en: "Plurals: add -s · -es after s/x/ch/sh · consonant + y becomes -ies · children, men, feet.",
     ar: "الجمع: s · es · ies · children."
