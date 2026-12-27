@@ -146,6 +146,32 @@
   function wireMatch(box) {
     var cols = all('.mcol', box);
     if (cols.length < 2) return;
+    /* Shuffle the second column so a correct pair never sits side by side: not in the same
+       row as its partner, and not in the row above or below it either. A real shuffle (new
+       order every load), with a relaxed second pass when the pairs are too few to satisfy
+       the strict rule (two pairs can never avoid the same row). */
+    (function shuffleRight() {
+      var lbtns = all('button', cols[0]);
+      var items = all('button', cols[1]);
+      var n = items.length;
+      if (n < 2 || lbtns.length !== n) return;
+      var keys = lbtns.map(function (b) { return b.getAttribute('data-key'); });
+      function sameRow(arr) { for (var i = 0; i < n; i++) if (arr[i].getAttribute('data-key') === keys[i]) return true; return false; }
+      function nearRow(arr) {
+        if (sameRow(arr)) return true;
+        for (var i = 0; i < n; i++) {
+          var k = arr[i].getAttribute('data-key');
+          if (i + 1 < n && k === keys[i + 1]) return true;
+          if (i > 0 && k === keys[i - 1]) return true;
+        }
+        return false;
+      }
+      function mix() { for (var i = n - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = items[i]; items[i] = items[j]; items[j] = t; } }
+      var ok = false, i;
+      for (i = 0; i < 300 && !ok; i++) { mix(); ok = !nearRow(items); }
+      for (i = 0; i < 300 && !ok; i++) { mix(); ok = !sameRow(items); }
+      items.forEach(function (b) { cols[1].appendChild(b); });
+    })();
     var picked = null, left = all('button', cols[0]), right = all('button', cols[1]);
     var done = 0, tries = 0;
     function clear() {
