@@ -524,6 +524,9 @@
       doc = frame.contentDocument;
       win = frame.contentWindow;
       if (!doc || !doc.body) throw new Error('empty frame');
+      /* the coin counter floats over the bottom-left corner, so the lesson gets room under
+         its last row: without this the badge sits on top of the last card's word. */
+      try { doc.body.style.paddingBottom = '76px'; } catch (e) {}
       setup();
     } catch (e) {
       console.error(e);
