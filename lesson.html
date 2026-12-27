@@ -7,6 +7,20 @@
 <meta name="theme-color" content="#1E2A5A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
 <link rel="stylesheet" href="app.css?v=5">
+<style>
+  #coins-stat{background:#FFF3D6;border-color:#E8A400}
+  .celebrate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(30,42,90,.55);direction:rtl}
+  .celebrate .box{background:#fff;border-radius:26px;padding:26px 30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popin 520ms cubic-bezier(.2,1.4,.4,1)}
+  @keyframes popin{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+  .celebrate .big{font-size:64px;line-height:1}
+  .celebrate h2{margin:10px 0 4px;font-size:26px;color:#1E2A5A}
+  .celebrate p{margin:0 0 14px;color:#556;font-weight:700}
+  .celebrate .row{font-size:22px;font-weight:900;color:#1E2A5A;margin-bottom:16px}
+  .celebrate button{font:900 17px system-ui;background:#1E2A5A;color:#fff;border:0;border-radius:14px;padding:12px 26px;cursor:pointer}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:10001;overflow:hidden}
+  .confetti i{position:absolute;top:-40px;font-size:22px;animation:fall 2.4s linear forwards}
+  @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(360deg);opacity:.9}}
+</style>
 </head>
 <body>
 <header class="lsbar">
@@ -15,6 +29,7 @@
     <div class="who"><span id="sname">—</span><small id="ltitle">—</small></div>
     <span class="spacer"></span>
     <span class="stat" title="النجوم">⭐ <b id="stars">0</b></span>
+    <span class="stat" id="coins-stat" title="عملاتك في الدرس ده">🪙 <b id="coins">0</b></span>
     <span class="stat" title="مجموع نجومك في كل الدروس">🏆 <b id="total">0</b></span>
     <span class="stat" title="الأقسام"><b id="secs">0</b> من <b id="tot">0</b></span>
   </div>
@@ -111,6 +126,7 @@
     printed.classList.toggle('print', hwState === 'printed');
     doneBtn.classList.toggle('on', hwState === 'done');
     renderSectionList();
+    if (doc && sections.length && n > 0 && n >= sections.length) setTimeout(celebrate, 500);
   }
 
   function renderSectionList() {
@@ -400,6 +416,7 @@
 
     readStars();
     bindSteps();
+    wireRewards();
     syncHeight();
 
     if (tick) clearInterval(tick);
@@ -470,6 +487,233 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', syncHeight);
 
+  /* ---------- rewards: a coin for every right answer, on every lesson ----------
+     The same signals the homework capture already reads: a right answer is an element that
+     gains .correct (the Meta lessons) or .ok (the lesson kit). A wrong answer gains .wrong or
+     .no and is only ever left alone: nothing is taken away, nothing says "you lost". */
+  var COIN_KEY = 'el.coins.v1';
+  var studentId = session.studentId || (session.student && session.student.id) || 'x';
+  var coinAwarded = {};
+  var audioCtx = null;
+  var celebratedNow = false;
+
+  function coinAll() {
+    try { return JSON.parse(localStorage.getItem(COIN_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function coinSave(all) { try { localStorage.setItem(COIN_KEY, JSON.stringify(all)); } catch (e) {} }
+  function coinMe(all) {
+    var a = all || coinAll();
+    if (!a[studentId] || typeof a[studentId] !== 'object') a[studentId] = { lessons: {}, celebrated: {} };
+    if (!a[studentId].lessons) a[studentId].lessons = {};
+    if (!a[studentId].celebrated) a[studentId].celebrated = {};
+    return a[studentId];
+  }
+  function coinLesson() { return coinMe().lessons[lesson.id] || 0; }
+  function coinTotal() {
+    var me = coinMe(), t = 0;
+    for (var k in me.lessons) if (Object.prototype.hasOwnProperty.call(me.lessons, k)) t += (me.lessons[k] || 0);
+    return t;
+  }
+  var coinSyncTimer = null;
+  var finishedSent = false;
+  function pushAchievement(finished) {
+    if (finished) finishedSent = true;
+    if (coinSyncTimer) clearTimeout(coinSyncTimer);
+    coinSyncTimer = setTimeout(function () {
+      coinSyncTimer = null;
+      var args = {
+        p_token: session.token,
+        p_lesson: lesson.id,
+        p_stars: stars,
+        p_coins: coinLesson(),
+        p_games: { correct: coinLesson() },
+        p_finished: !!finishedSent
+      };
+      try {
+        var hw = readHomework();
+        if (hw && hw.score !== null && hw.max) { args.p_hw_score = hw.score; args.p_hw_max = hw.max; }
+      } catch (e) {}
+      SB.rpc('achievement_save', args).catch(function (e) { console.error('achievement save failed', e); });
+    }, 600);
+  }
+  function loadServerCoins() {
+    SB.rpc('achievements_list', { p_token: session.token }).then(function (rows) {
+      var row = null;
+      (rows || []).forEach(function (r) { if (r && r.lesson_id === lesson.id) row = r; });
+      if (!row) return;
+      var all = coinAll(), me = coinMe(all);
+      var best = row.best_coins || 0;
+      if (best > (me.lessons[lesson.id] || 0)) {
+        me.lessons[lesson.id] = best;
+        coinSave(all);
+      }
+      if (row.first_done_at) me.celebrated[lesson.id] = 1;
+      coinSave(all);
+      setCoins(coinLesson());
+    }).catch(function (e) { console.error('achievements load failed', e); });
+  }
+  function setCoins(n) {
+    var el = document.getElementById('coins');
+    if (el) el.textContent = n;
+    var hud = doc && doc.getElementById('elcoins');
+    if (hud) {
+      var b = hud.querySelector('b');
+      if (b) b.textContent = n;
+      hud.classList.remove('bump');
+      void hud.offsetWidth;
+      hud.classList.add('bump');
+    }
+  }
+  function addCoin(anchor) {
+    var all = coinAll(), me = coinMe(all);
+    var n = (me.lessons[lesson.id] || 0) + 1;
+    me.lessons[lesson.id] = n;
+    coinSave(all);
+    setCoins(n);
+    popCoin(anchor);
+    chime();
+    pushAchievement(false);
+  }
+  function popCoin(anchor) {
+    if (!doc || !anchor || !anchor.getBoundingClientRect || !doc.body) return;
+    try {
+      var r = anchor.getBoundingClientRect();
+      var sp = doc.createElement('span');
+      sp.className = 'elcoinpop';
+      sp.textContent = '🪙 +1';
+      sp.style.left = (r.left + doc.documentElement.scrollLeft + r.width / 2) + 'px';
+      sp.style.top = (r.top + doc.documentElement.scrollTop) + 'px';
+      doc.body.appendChild(sp);
+      setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 950);
+    } catch (e) {}
+  }
+  function beep(freq, at, dur, vol) {
+    try {
+      var t0 = audioCtx.currentTime + at;
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function audioReady() {
+    try {
+      var W = win || window;
+      var AC = W.AudioContext || W.webkitAudioContext;
+      if (!AC) return false;
+      if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return true;
+    } catch (e) { return false; }
+  }
+  function chime() {
+    if (!audioReady()) return;
+    beep(880, 0, 0.14, 0.14);
+    beep(1320, 0.07, 0.16, 0.12);
+  }
+  function fanfare() {
+    if (!audioReady()) return;
+    [523, 659, 784, 1047].forEach(function (f, i) { beep(f, i * 0.14, 0.24, 0.16); });
+  }
+  function rewardStyles(d) {
+    if (d.getElementById('elcoin-style')) return;
+    var st = d.createElement('style');
+    st.id = 'elcoin-style';
+    st.textContent =
+      '.elcoinpop{position:absolute;z-index:2147483000;font:900 20px/1 system-ui,sans-serif;color:#B26B00;' +
+      'pointer-events:none;text-shadow:0 1px 0 #fff,0 0 6px #fff;animation:elcoinup 900ms ease-out forwards}' +
+      '@keyframes elcoinup{0%{opacity:0;transform:translate(-50%,0) scale(.6)}18%{opacity:1;transform:translate(-50%,-12px) scale(1.15)}' +
+      '100%{opacity:0;transform:translate(-50%,-72px) scale(1)}}' +
+      '#elcoins{position:fixed;left:12px;bottom:12px;z-index:2147482000;display:flex;align-items:center;gap:6px;' +
+      'background:#fff;border:2px solid #1E2A5A;border-radius:999px;padding:6px 13px;font:900 16px/1 system-ui,sans-serif;' +
+      'color:#1E2A5A;box-shadow:0 6px 18px rgba(30,42,90,.18);direction:ltr}' +
+      '#elcoins b{font-size:18px}' +
+      '#elcoins.bump{animation:elcoinbump 420ms ease}' +
+      '@keyframes elcoinbump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}';
+    (d.head || d.documentElement).appendChild(st);
+  }
+  function makeHud(d) {
+    if (d.getElementById('elcoins') || !d.body) return;
+    var hud = d.createElement('div');
+    hud.id = 'elcoins';
+    hud.setAttribute('title', 'عملاتك في الدرس ده');
+    hud.innerHTML = '🪙 <b>0</b>';
+    d.body.appendChild(hud);
+  }
+  function rewardKeyFor(el) {
+    try {
+      var q = el.closest ? el.closest('.q, [data-q], .ritem') : null;
+      if (q) {
+        var t = q.querySelector('.qt, .stem, p') || q;
+        return 'q:' + String(t.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+      }
+      var br = el.closest ? el.closest('[data-blank]') : null;
+      if (br) {
+        var all = [].slice.call(doc.querySelectorAll('[data-blank]'));
+        return 'b:' + all.indexOf(br);
+      }
+    } catch (e) {}
+    return null;
+  }
+  function wireRewards() {
+    if (!doc || !win || doc.__elRewards) return;
+    doc.__elRewards = true;
+    rewardStyles(doc);
+    makeHud(doc);
+    setCoins(coinLesson());
+    var mo = new win.MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type !== 'attributes' || m.attributeName !== 'class') continue;
+        var el = m.target;
+        if (!el || !el.classList) continue;
+        if (!(el.classList.contains('correct') || el.classList.contains('ok'))) continue;
+        if (el.__elCoined) continue;
+        var key = rewardKeyFor(el);
+        if (key) { if (coinAwarded[key]) continue; coinAwarded[key] = 1; }
+        el.__elCoined = true;
+        addCoin(el);
+      }
+    });
+    mo.observe(doc.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    doc.__elMo = mo;
+  }
+  function celebrate() {
+    if (celebratedNow) return;
+    var all = coinAll(), me = coinMe(all);
+    if (me.celebrated[lesson.id]) return;
+    celebratedNow = true;
+    me.celebrated[lesson.id] = 1;
+    coinSave(all);
+    pushAchievement(true);
+    var o = document.createElement('div');
+    o.className = 'celebrate';
+    o.innerHTML = '<div class="box"><div class="big">🎉</div><h2>خلصتي الدرس!</h2>' +
+      '<p>' + (lesson.title || '') + '</p>' +
+      '<div class="row">⭐ ' + stars + ' &nbsp; 🪙 ' + coinLesson() + '</div>' +
+      '<button type="button">تمام</button></div>';
+    document.body.appendChild(o);
+    var conf = document.createElement('div');
+    conf.className = 'confetti';
+    var bits = ['🎉', '⭐', '🪙', '✨', '🎈'];
+    for (var i = 0; i < 28; i++) {
+      var sp = document.createElement('i');
+      sp.textContent = bits[i % bits.length];
+      sp.style.left = (Math.random() * 96) + '%';
+      sp.style.animationDelay = (Math.random() * 1.1) + 's';
+      conf.appendChild(sp);
+    }
+    document.body.appendChild(conf);
+    fanfare();
+    var close = function () { if (o.parentNode) o.parentNode.removeChild(o); if (conf.parentNode) conf.parentNode.removeChild(conf); };
+    o.querySelector('button').addEventListener('click', close);
+    setTimeout(close, 9000);
+  }
+
   /* ---------- homework: her answers + result, from the lesson itself ---------- */
   function readHomework() {
     if (!doc) return null;
@@ -528,6 +772,7 @@
       p_token: session.token, p_lesson: lesson.id,
       p_score: hw.score, p_max: hw.max, p_detail: hw.detail
     }).catch(function (e) { console.error('hw save failed', e); });
+    pushAchievement(false);
   }
 
   function watchHomeworkDone() {
@@ -596,6 +841,7 @@
       if (p.sections_total) totalSections = p.sections_total;
     }
     setStats();
+    loadServerCoins();
     frame.src = lesson.file + (lesson.file.indexOf('?') < 0 ? '?v=' + Date.now() : '');
   }).catch(function (e) {
     if (e && e.message === 'bad_token') { UI.clearSession(); location.replace('index.html'); return; }
