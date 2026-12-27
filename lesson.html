@@ -481,7 +481,6 @@
   function tameNav() {
     if (!doc) return;
     try {
-      if (doc.getElementById('app-nav-off')) return;
       var css = '';
       if (mode === 'scroll') css = 'nav[aria-label*="section" i]{display:none !important}';
       /* a lesson whose own station bar is a plain row of buttons keeps it visible, which puts a
@@ -496,6 +495,8 @@
         }
       }
       if (!css) return;
+      var had = doc.getElementById('app-nav-off');
+      if (had) { if (had.textContent !== css) had.textContent = css; return; }
       var st = doc.createElement('style');
       st.id = 'app-nav-off';
       st.textContent = css;
