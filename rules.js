@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-26-when-i-was-little': {
+    en: "used to + plain verb for a past habit that is not true now: I used to play with cars. Did you use to ...?",
+    ar: "used to للعادة القديمة: كنت بلعب."
+  },
+  'l2-27-i-couldnt-then': {
+    en: "Past ability: could and couldn't (can becomes could, can't becomes couldn't).",
+    ar: "could / couldn't: كان يعرف / ما كانش يعرف."
+  },
+  'l2-28-the-red-one': {
+    en: "one and ones instead of repeating the noun: Which bag? The red one. Which shoes? The black ones.",
+    ar: "one للواحد و ones للكتير بدل تكرار الاسم."
+  },
+  'l2-29-my-story': {
+    en: "Writing about yourself: name and age, used to, could / couldn't, now, and going to.",
+    ar: "اكتب قصتك: اسمك · used to · could · دلوقتي · going to."
+  },
+  'l2-30-unit-6-review': {
+    en: "Unit 6 test: used to, could / couldn't and one / ones.",
+    ar: "اختبار الوحدة ٦: used to و could و one/ones."
+  },
   'l2-21-whats-the-weather-like': {
     en: "Weather: What is the weather like? It is sunny / cloudy / windy / rainy / snowy, and it is raining now.",
     ar: "الجو: sunny · cloudy · windy · rainy · snowy."
