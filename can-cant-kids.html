@@ -3,116 +3,236 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can / Can't — Lesson 1</title>
+<title>Can / Can't</title>
+<link rel="stylesheet" href="lesson-kit.css?v=3">
 </head>
 <body>
-<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
-<script>
-/* App glue for Can / Can't (Maya and the school show). The lesson itself is the Meta artifact
-   unchanged, stored as four gzipped base64 parts (cck-p1.b64..cck-p4.b64). Its own <section id>
-   blocks are the six app sections. The lesson's homework is four offline tasks, so the app adds one
-   typed box for her three sentences and records what she writes, unmarked. */
-(function () {
-  var parts = ['cck-p1.b64', 'cck-p2.b64', 'cck-p3.b64', 'cck-p4.b64'];
-  var NAMES = { when: 'When?', story: 'Story', words: 'Words', grammar: 'Grammar', practice: 'Practice', homework: 'Homework' };
+<div class="wrap">
 
-  function bytes(b64) {
-    var s = b64.replace(/\s+/g, '');
-    var bin = atob(s);
-    var u = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    return u;
-  }
-  function inflate(buf) {
-    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
-    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
-  }
-  function load(u) {
-    return fetch(u, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
-      .then(function (t) { return inflate(bytes(t)); });
-  }
+  <header class="hero">
+    <p class="kicker">Grammar</p>
+    <h1>Can / Can't</h1>
+    <p class="sub">can + verb · can't + verb</p>
+    <div class="rule">
+      <div>I <b>can swim</b>. · She <b>can sing</b>. — can + verb, never to or -ing.</div>
+      <div>I <b>can't fly</b>. · He <b>can't cook</b>. — can't = cannot.</div>
+      <div><b>Can</b> you <b>swim</b>? — Yes, I can. / No, I can't.</div>
+      <div>Can is the same for I, you, he, she, it, we, they.</div>
+    </div>
+  </header>
 
-  function tagTitles() {
-    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
-    for (var i = 0; i < secs.length; i++) {
-      var id = secs[i].id;
-      var t = NAMES[id];
-      if (!t) {
-        var h = secs[i].querySelector('h1, h2');
-        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
-      }
-      secs[i].setAttribute('data-lesson-title', t);
-    }
-  }
+  <nav class="nav" aria-label="Lesson sections">
+    <a href="#story">Story</a>
+    <a href="#words">Words</a>
+    <a href="#talk">Talk</a>
+    <a href="#games">Games</a>
+    <a href="#homework">Homework</a>
+  </nav>
 
-  /* the typed box: one place to write the three sentences the homework asks for. React may re-draw
-     the homework section, so it is put back if it disappears; what she typed is kept. */
-  function writeBox() {
-    var hw = document.getElementById('homework');
-    if (!hw || hw.querySelector('#app-write')) return;
-    var old = window.__appWrite;
-    var wrap = document.createElement('div');
-    wrap.setAttribute('data-app-write', '1');
-    wrap.style.cssText = 'margin:24px 0 0;padding:16px;border:2px dashed #F0DFC2;border-radius:20px;background:#FFFDF7';
-    var lab = document.createElement('p');
-    lab.textContent = '✍️ Write your three sentences here — اكتبي جملك الثلاث هنا';
-    lab.style.cssText = 'font-weight:800;margin:0 0 8px;font-size:1rem;line-height:1.5';
-    var hint = document.createElement('p');
-    hint.textContent = 'I can …  ·  I can …  ·  I can\'t …';
-    hint.style.cssText = 'margin:0 0 8px;font-size:.9rem;color:#5B6488';
-    var ta = document.createElement('textarea');
-    ta.id = 'app-write';
-    ta.rows = 3;
-    ta.setAttribute('aria-label', 'Write your three sentences');
-    ta.style.cssText = 'width:100%;box-sizing:border-box;border:2px solid #F0DFC2;border-radius:16px;padding:10px 12px;font:inherit;background:#fff;color:#1E2A5A';
-    if (old) ta.value = old;
-    ta.addEventListener('input', function () { window.__appWrite = ta.value; });
-    wrap.appendChild(lab); wrap.appendChild(hint); wrap.appendChild(ta);
-    hw.appendChild(wrap);
-  }
+  <section id="story">
+    <div class="sechead"><span class="ico">🎤</span><h2>Story</h2></div>
+    <h3>The Sports Club</h3>
+    <div class="step">
+      <span class="who">Monday morning</span>
+      <p class="en">It is club day at school. Miss Asmaa asks, “What <b>can</b> you <b>do</b>?”</p>
+      <p class="ar">النهاردة يوم الأنشطة. مس أسماء بتسأل: «إيه اللي تقدروا تعملوه؟»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
 
-  /* homework capture: the lesson's own homework has nothing to mark, so the only row is what she
-     writes in the box, recorded with no right/wrong. */
-  function installCapture() {
-    function build() {
-      var ta = document.getElementById('app-write');
-      var box = document.getElementById('hw-record');
-      if (!box) { box = document.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; document.body.appendChild(box); }
-      box.innerHTML = '';
-      var q = document.createElement('div'); q.className = 'q';
-      var qt = document.createElement('div'); qt.className = 'qt';
-      qt.textContent = 'Write 3 sentences about you (two with can, one with can\'t)';
-      q.appendChild(qt);
-      var op = document.createElement('span'); op.className = 'qop picked';
-      op.textContent = ta ? (ta.value || '').replace(/\s+/g, ' ').trim() : '';
-      q.appendChild(op);
-      box.appendChild(q);
-    }
-    var pending = null;
-    function soon() {
-      if (pending) clearTimeout(pending);
-      pending = setTimeout(function () { pending = null; writeBox(); build(); }, 600);
-    }
-    document.addEventListener('input', soon, true);
-    document.addEventListener('click', soon, true);
-  }
+    <div class="step">
+      <span class="who">Nour</span>
+      <p class="en">“I <b>can swim</b>, but I <b>can't ride</b> a bike,” says Nour.</p>
+      <p class="ar">«أنا أعرف أعوم، بس مش عارفة أسوق عجلة،» بتقول نور.</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
 
-  Promise.all(parts.map(load)).then(function (texts) {
-    document.open();
-    document.write(texts.join(''));
-    document.close();
-    tagTitles();
-    writeBox();
-    installCapture();
-    var n = 0;
-    var iv = setInterval(function () { n++; tagTitles(); writeBox(); if (n > 900) clearInterval(iv); }, 700);
-  }).catch(function (e) {
-    var el = document.getElementById('ld');
-    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
-  });
-})();
-</script>
+    <div class="step">
+      <span class="who">Omar</span>
+      <p class="en">“I <b>can ride</b> a bike, and I <b>can run</b> fast!” says Omar.</p>
+      <p class="ar">«أنا أعرف أسوق عجلة، وبعرف أجري بسرعة!» بيقول عمر.</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">Miss Asmaa</span>
+      <p class="en">“<b>Can</b> you <b>cook</b>, Sara?” — “No, I <b>can't</b>. But I <b>can draw</b>.”</p>
+      <p class="ar">«تعرفي تطبخي يا سارة؟» — «لأ، مش عارفة. بس بعرف أرسم.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">The race</span>
+      <p class="en">Omar <b>can run</b> fast, but he <b>can't swim</b>. Nour <b>can swim</b>, but she <b>can't run</b> fast.</p>
+      <p class="ar">عمر بيعرف يجري بسرعة، بس مش بيعرف يعوم. ونور بتعرف تعوم، بس مش بتعرف تجري بسرعة.</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">Together</span>
+      <p class="en">“<b>Can</b> we <b>help</b> each other?” asks Nour. “Yes, we <b>can</b>!” says Omar.</p>
+      <p class="ar">«ينفع نساعد بعض؟» بتسأل نور. «أيوه، ينفع!» بيقول عمر.</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">The rule</span>
+      <p class="en">“Remember: <b>can</b> + verb — I can swim, not I can to swim, not I can swimming.”</p>
+      <p class="ar">«افتكروا: can + الفعل — I can swim، مش I can to swim ولا I can swimming.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+  </section>
+
+  <section id="words">
+    <div class="sechead"><span class="ico">🗂️</span><h2>Words</h2></div>
+    <p>Tap a word to hear it and see the meaning. 🔊</p>
+    <div class="words">
+      <div class="word" data-word><div class="w">can</div><div class="m">يعرف / يقدر</div></div>
+      <div class="word" data-word><div class="w">can't</div><div class="m">مش عارف</div></div>
+      <div class="word" data-word><div class="w">swim</div><div class="m">يعوم</div></div>
+      <div class="word" data-word><div class="w">ride</div><div class="m">يسوق / يركب</div></div>
+      <div class="word" data-word><div class="w">run</div><div class="m">يجري</div></div>
+      <div class="word" data-word><div class="w">cook</div><div class="m">يطبخ</div></div>
+      <div class="word" data-word><div class="w">sing</div><div class="m">يغني</div></div>
+      <div class="word" data-word><div class="w">dance</div><div class="m">يرقص</div></div>
+      <div class="word" data-word><div class="w">draw</div><div class="m">يرسم</div></div>
+      <div class="word" data-word><div class="w">jump</div><div class="m">ينط</div></div>
+      <div class="word" data-word><div class="w">speak</div><div class="m">يتكلم</div></div>
+      <div class="word" data-word><div class="w">help</div><div class="m">يساعد</div></div>
+
+    </div>
+  </section>
+
+  <section id="talk">
+    <div class="sechead"><span class="ico">💬</span><h2>Talk</h2></div>
+    <div class="line"><span class="av">O</span><div class="bub">Can you swim?</div></div>
+    <div class="line"><span class="av">N</span><div class="bub">Yes, I can. I can swim very well.</div></div>
+    <div class="line"><span class="av">O</span><div class="bub">Can you ride a bike?</div></div>
+    <div class="line"><span class="av">N</span><div class="bub">No, I can't. But I can run fast!</div></div>
+
+  </section>
+
+  <section id="games">
+    <div class="sechead"><span class="ico">🎯</span><h2>Games</h2></div>
+
+    <h3>Game 1 · Match the pairs</h3>
+    <p>Tap the person, then tap what they can or can't do.</p>
+    <div class="qblock" data-match>
+      <div class="mcols">
+        <div class="mcol">
+          <button data-key="swim">Nour can swim.</button>
+          <button data-key="ride">Omar can ride a bike.</button>
+          <button data-key="draw">Sara can draw.</button>
+          <button data-key="run">Ali can run fast.</button>
+          <button data-key="cook">Mum can cook.</button>
+        </div>
+        <div class="mcol">
+          <button data-key="swim">She can't ride a bike.</button>
+          <button data-key="ride">He can't cook.</button>
+          <button data-key="draw">She can't sing.</button>
+          <button data-key="run">He can't swim.</button>
+          <button data-key="cook">She can't dance.</button>
+        </div>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 2 · Race the clock ⏱️</h3>
+    <p>Five questions. 45 seconds. Watch the fox!</p>
+    <div class="qblock" data-race data-seconds="45">
+      <div class="race-head">
+        <span class="timer">45</span>
+        <span class="score">0</span>
+        <span class="mascot">🦊</span>
+      </div>
+      <div class="ritem" data-answer="can">
+        <p class="stem">I ______ swim.</p>
+        <div class="opts"><button>can</button><button>can to</button><button>canning</button></div>
+      </div>
+      <div class="ritem" data-answer="can't">
+        <p class="stem">She ______ cook.</p>
+        <div class="opts"><button>can't</button><button>can't to</button><button>not can</button></div>
+      </div>
+      <div class="ritem" data-answer="Can">
+        <p class="stem">______ you ride a bike?</p>
+        <div class="opts"><button>Can</button><button>Do can</button><button>Are</button></div>
+      </div>
+      <div class="ritem" data-answer="run">
+        <p class="stem">He can ______ fast.</p>
+        <div class="opts"><button>run</button><button>runs</button><button>running</button></div>
+      </div>
+      <div class="ritem" data-answer="can't">
+        <p class="stem">They ______ dance. (No ability)</p>
+        <div class="opts"><button>can't</button><button>can</button><button>cans</button></div>
+      </div>
+
+      <button class="check" data-start>Start the race!</button>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 3 · Build the sentence</h3>
+    <div class="qblock" data-build data-answer="I can swim but I can't ride a bike">
+      <p class="stem">Tap the words in order.</p>
+      <div class="slot"></div>
+      <div class="build" data-pool>
+        <button class="chip pick">I</button>
+        <button class="chip pick">can</button>
+        <button class="chip pick">swim</button>
+        <button class="chip pick">but</button>
+        <button class="chip pick">I</button>
+        <button class="chip pick">can't</button>
+        <button class="chip pick">ride</button>
+        <button class="chip pick">a</button>
+        <button class="chip pick">bike</button>
+        <button class="chip pick">swimming</button>
+      </div>
+      <div style="margin-top:12px">
+        <button class="check" data-check>Check</button>
+        <button class="tap" data-undo>Clear</button>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+  </section>
+
+  <section id="homework">
+    <div class="sechead"><span class="ico">✏️</span><h2>Homework</h2></div>
+
+    <div data-hw>
+      <h3>A · Write the missing word</h3>
+      <div class="blankrow" data-blank="can">I <input type="text" placeholder="…"> swim.</div>
+      <div class="blankrow" data-blank="can't">She <input type="text" placeholder="…"> cook.</div>
+      <div class="blankrow" data-blank="Can"> <input type="text" placeholder="…"> you ride a bike?</div>
+      <div class="blankrow" data-blank="run">He can <input type="text" placeholder="…"> fast.</div>
+      <div class="blankrow" data-blank="can't">They <input type="text" placeholder="…"> dance.</div>
+
+      <h3>B · Choose the best answer</h3>
+      <div class="qblock" data-q data-answer="Can">
+        <p class="stem">______ you sing?</p>
+        <div class="opts"><button>Can</button><button>Do</button><button>Are</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="ride">
+        <p class="stem">I can ______ a bike.</p>
+        <div class="opts"><button>ride</button><button>riding</button><button>to ride</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="swim">
+        <p class="stem">She can't ______ . (no ability)</p>
+        <div class="opts"><button>swim</button><button>swims</button><button>swimming</button></div>
+      </div>
+
+      <button class="check" data-check>Check my homework</button>
+      <p class="result" data-result></p>
+    </div>
+
+    <div class="card soft">
+      <h3>C · Write about you</h3>
+      <p>Write three sentences about you: two things you <b>can</b> do and one thing you <b>can't</b> do.</p>
+      <p style="color:var(--muted);font-weight:800">I can … · I can … · I can't …</p>
+    </div>
+  </section>
+
+  <p class="foot">Great work today! ⭐</p>
+  <div class="tail"></div>
+</div>
+<script src="lesson-kit.js"></script>
 </body>
 </html>
