@@ -112,6 +112,14 @@
       });
       var tot = document.getElementById('cointotal');
       if (tot) tot.textContent = totalCoins;
+      var sumEl = document.getElementById('achsum');
+      var starsDone = 0;
+      done.forEach(function (r) { starsDone += (r.best_stars || 0); });
+      if (sumEl) {
+        sumEl.textContent = done.length
+          ? (done.length === 1 ? 'درس واحد' : done.length + ' دروس') + ' · ⭐ ' + starsDone + ' · 🪙 ' + totalCoins
+          : 'لسه ما خلصتيش درس';
+      }
       if (!rows.length) {
         box.innerHTML = '<p class="sub">لسه ما خلصتيش درس. اختاري درس وابدأي! 💪</p>';
         return;
@@ -164,13 +172,30 @@
     main.appendChild(starBar);
 
     /* إنجازاتي: what she has done in every lesson, kept on the server */
+    var achOpen = false;
+    try { achOpen = localStorage.getItem('el.ach.open.' + student.id) === '1'; } catch (e) {}
     var achCard = document.createElement('div');
     achCard.className = 'card';
     achCard.id = 'achcard';
-    achCard.innerHTML = '<h2>إنجازاتي 🏅</h2>' +
-      '<p class="sub">كل درس خلصتيه، وتاريخه، ونجومه وعملاته ودرجة واجبه.</p>' +
-      '<div id="achlist"><p class="sub">بجيب إنجازاتك…</p></div>';
+    achCard.innerHTML =
+      '<button type="button" id="achtoggle" style="display:flex;align-items:center;gap:10px;width:100%;' +
+        'background:none;border:0;padding:8px 0;cursor:pointer;text-align:right;font:inherit;color:inherit">' +
+        '<span style="font-size:1.15rem;font-weight:900;white-space:nowrap">إنجازاتي 🏅</span>' +
+        '<span id="achsum" style="flex:1;font-weight:800;color:#556;font-size:.95rem">…</span>' +
+        '<span id="achchev" style="font-size:1rem">' + (achOpen ? '▲' : '▼') + '</span>' +
+      '</button>' +
+      '<div id="achbody"' + (achOpen ? '' : ' hidden') + '>' +
+        '<p class="sub">كل درس خلصتيه، وتاريخه، ونجومه وعملاته ودرجة واجبه.</p>' +
+        '<div id="achlist"><p class="sub">بجيب إنجازاتك…</p></div>' +
+      '</div>';
     main.appendChild(achCard);
+    document.getElementById('achtoggle').addEventListener('click', function () {
+      var body = document.getElementById('achbody');
+      var willOpen = body.hidden;
+      body.hidden = !willOpen;
+      document.getElementById('achchev').textContent = willOpen ? '▲' : '▼';
+      try { localStorage.setItem('el.ach.open.' + student.id, willOpen ? '1' : '0'); } catch (e) {}
+    });
     loadAchievements(student);
 
     /* her book (set by the teacher) — only she sees it */
