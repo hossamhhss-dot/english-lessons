@@ -4,143 +4,233 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Must / Mustn't</title>
+<link rel="stylesheet" href="lesson-kit.css?v=3">
 </head>
 <body>
-<p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
-<script>
-/* App glue for Must / Mustn't (must + verb · mustn't + verb, Ben and Lily at the zoo). The lesson itself is the
-   Meta artifact unchanged, stored as four gzipped base64 parts (must-p1.b64..must-p4.b64). Sections: story,
-   words, talk, practice, homework. The homework is four typed sentences ("Write 4 sentences") marked after
-   "Check my homework": each box turns green (var(--green-soft)) when the sentence is good and red
-   (var(--red-soft)) with a hint when it is not. */
-  (function () {
-  var parts = ['must-p1.b64', 'must-p2.b64', 'must-p3.b64', 'must-p4.b64'];
-  var NAMES = { story: 'Story', words: 'Words', talk: 'Talk', practice: 'Practice', homework: 'Homework' };
+<div class="wrap">
 
-  function bytes(b64) {
-    var s = b64.replace(/\s+/g, '');
-    var bin = atob(s);
-    var u = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    return u;
-  }
-  function inflate(buf) {
-    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('browser too old'));
-    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
-  }
-  function once(u) {
-    return fetch(u, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })
-      .then(function (t) { return inflate(bytes(t)); });
-  }
-  function load(u, tries) {
-    tries = tries || 0;
-    return once(u).catch(function (e) {
-      if (tries < 2) return new Promise(function (z) { setTimeout(z, 500); }).then(function () { return load(u, tries + 1); });
-      throw new Error(u + ': ' + (e && e.message ? e.message : e));
-    });
-  }
+  <header class="hero">
+    <p class="kicker">Grammar</p>
+    <h1>Must / Mustn't</h1>
+    <p class="sub">must + verb · mustn't + verb</p>
+    <div class="rule">
+      <div>You <b>must wear</b> a seat belt. — a rule we have to follow.</div>
+      <div>You <b>mustn't run</b> in the street. — something we are not allowed to do.</div>
+      <div><b>Must</b> I <b>go</b> now? — Yes, you must. / No, you mustn't.</div>
+      <div>Must and mustn't are the same for I, you, he, she, we, they.</div>
+    </div>
+  </header>
 
-  function tagTitles() {
-    var secs = document.querySelectorAll('section[id]:not([data-lesson-title])');
-    for (var i = 0; i < secs.length; i++) {
-      var id = secs[i].id;
-      var t = NAMES[id];
-      if (!t) {
-        var h = secs[i].querySelector('h1, h2');
-        t = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : id;
-      }
-      secs[i].setAttribute('data-lesson-title', t);
-    }
-    /* the lesson keeps its own "0 / 10 stars" counter for its practice questions; the app counts
-       finished sections instead, so that card is hidden rather than showing a second number */
-    var ps = document.querySelectorAll('p');
-    for (var k = 0; k < ps.length; k++) {
-      if (/^\s*\d+\s*\/\s*\d+\s*stars?\s*$/i.test(ps[k].textContent || '')) {
-        var card = ps[k].closest ? ps[k].closest('.chunk') : null;
-        if (card) card.setAttribute('data-lesson-stars', '1');
-      }
-    }
-  }
+  <nav class="nav" aria-label="Lesson sections">
+    <a href="#story">Story</a>
+    <a href="#words">Words</a>
+    <a href="#talk">Talk</a>
+    <a href="#games">Games</a>
+    <a href="#homework">Homework</a>
+  </nav>
 
-  /* homework capture: four typed sentences. The lesson is React-controlled, so the boxes are read
-     from the DOM on a timer and after every keystroke and tap; a box's verdict comes from its own
-     colour once she presses "Check my homework" (green = good, red + hint = not yet). */
-  var BOOT = function BOOT() {
-  function D() { return window.document || document; }
-  function labelOf(inp) {
-    var box = inp.parentElement ? inp.parentElement.parentElement : null;
-    var l = box ? box.querySelector('label') : null;
-    var t = l ? (l.textContent || '') : '';
-    return t.replace(/\s+/g, ' ').trim().slice(0, 140);
-  }
-  function row(box, label, question, answer, ok) {
-    var doc = D();
-    var q = doc.createElement('div'); q.className = 'q';
-    var qt = doc.createElement('div'); qt.className = 'qt';
-    qt.textContent = label + ' \u00b7 ' + question;
-    q.appendChild(qt);
-    var op = doc.createElement('span');
-    op.className = 'qop picked' + (ok === true ? ' correct' : ok === false ? ' wrong' : '');
-    op.textContent = answer;
-    q.appendChild(op);
-    box.appendChild(q);
-  }
-  function build() {
-    var s = D().getElementById('homework');
-    if (!s) return;
-    var inputs = [].slice.call(s.querySelectorAll('input[id^="hw-"]'));
-    if (!inputs.length) return;
-    var doc = D();
-    var box = doc.getElementById('hw-record');
-    if (!box) { box = doc.createElement('div'); box.id = 'hw-record'; box.style.display = 'none'; doc.body.appendChild(box); }
-    var rows = [], right = 0, typed = 0;
-    for (var i = 0; i < inputs.length; i++) {
-      var inp = inputs[i];
-      var val = (inp.value || '').trim();
-      var cls = inp.className || '';
-      var ok = /green-soft/.test(cls) ? true : (/red-soft/.test(cls) ? false : null);
-      if (!val && ok === null) continue;
-      if (val) typed++;
-      if (ok === true) right++;
-      rows.push({ n: i + 1, q: labelOf(inp), a: val, ok: ok });
-    }
-    if (!rows.length) { box.innerHTML = ''; return; }
-    box.innerHTML = '';
-    for (var j = 0; j < rows.length; j++) row(box, 'H' + rows[j].n, rows[j].q, rows[j].a, rows[j].ok);
-    var sc = doc.createElement('div');
-    sc.className = 'qscore';
-    sc.textContent = right + '/' + inputs.length;
-    box.appendChild(sc);
-  }
-  var pend = null;
-  function soon() { if (pend) clearTimeout(pend); pend = setTimeout(function () { pend = null; build(); }, 250); }
-  D().addEventListener('input', soon, true);
-  D().addEventListener('click', function () { soon(); setTimeout(build, 500); }, true);
-  build();
-  setInterval(build, 1500);
-};
+  <section id="story">
+    <div class="sechead"><span class="ico">🚦</span><h2>Story</h2></div>
+    <h3>Rules at the Museum</h3>
+    <div class="step">
+      <span class="who">Friday morning</span>
+      <p class="en">The class is at the museum. Miss Asmaa says, “There are rules here.”</p>
+      <p class="ar">الفصل في المتحف. مس أسماء بتقول: «فيه قواعد هنا.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
 
+    <div class="step">
+      <span class="who">Rule one</span>
+      <p class="en">“You <b>must be</b> quiet in the museum. You <b>mustn't shout</b>,” she says.</p>
+      <p class="ar">«لازم تكونوا هاديين في المتحف. ممنوع تصرخوا،» بتقول.</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
 
-  function start() {
-  parts.reduce(function (p, u) {
-    return p.then(function (acc) { return load(u).then(function (t) { acc.push(t); return acc; }); });
-  }, Promise.resolve([])).then(function (texts) {
-    document.open();
-    document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
-    document.close();
-    try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
-    var n = 0;
-    var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
-  }).catch(function (e) {
-    var el = document.getElementById('ld');
-    if (el) el.textContent = 'Could not load the lesson: ' + e.message;
-  });
-  }
-  if (document.readyState === 'complete') setTimeout(start, 400);
-  else window.addEventListener('load', function () { setTimeout(start, 400); });
-})();
-</script>
+    <div class="step">
+      <span class="who">Rule two</span>
+      <p class="en">“You <b>mustn't touch</b> the old things. You <b>must look</b> with your eyes.”</p>
+      <p class="ar">«ممنوع تلمسوا الحاجات القديمة. لازم تبصوا بعينيكم بس.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">Omar</span>
+      <p class="en">“<b>Must</b> I <b>leave</b> my bag here?” — “Yes, you <b>must</b>,” says the guard.</p>
+      <p class="ar">«لازم أسيب شنطتي هنا؟» — «أيوه لازم،» بيقول الحارس.</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">Nour</span>
+      <p class="en">“<b>Must</b> we <b>go</b> now?” — “No, you <b>mustn't</b> go yet. We have ten minutes.”</p>
+      <p class="ar">«لازم نمشي دلوقتي؟» — «لأ، مش لازم تمشوا دلوقتي. فاضل عشر دقايق.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">The bus</span>
+      <p class="en">On the bus Miss Asmaa says, “You <b>must wear</b> your seat belt. You <b>mustn't stand</b> up.”</p>
+      <p class="ar">في الأتوبيس مس أسماء بتقول: «لازم تلبسوا حزام الأمان. ممنوع تقفوا.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+    <div class="step">
+      <span class="who">The rule</span>
+      <p class="en">“Remember: <b>must</b> + verb for a rule, <b>mustn't</b> + verb for something we can't do.”</p>
+      <p class="ar">«افتكروا: must + الفعل للقاعدة، و mustn't + الفعل للحاجة الممنوعة.»</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+
+  </section>
+
+  <section id="words">
+    <div class="sechead"><span class="ico">🗂️</span><h2>Words</h2></div>
+    <p>Tap a word to hear it and see the meaning. 🔊</p>
+    <div class="words">
+      <div class="word" data-word><div class="w">must</div><div class="m">لازم</div></div>
+      <div class="word" data-word><div class="w">mustn't</div><div class="m">ممنوع / مش لازم</div></div>
+      <div class="word" data-word><div class="w">rule</div><div class="m">قاعدة</div></div>
+      <div class="word" data-word><div class="w">quiet</div><div class="m">هادي</div></div>
+      <div class="word" data-word><div class="w">shout</div><div class="m">يصرخ</div></div>
+      <div class="word" data-word><div class="w">touch</div><div class="m">يلمس</div></div>
+      <div class="word" data-word><div class="w">wear</div><div class="m">يلبس</div></div>
+      <div class="word" data-word><div class="w">seat belt</div><div class="m">حزام الأمان</div></div>
+      <div class="word" data-word><div class="w">leave</div><div class="m">يسيب</div></div>
+      <div class="word" data-word><div class="w">museum</div><div class="m">متحف</div></div>
+      <div class="word" data-word><div class="w">guard</div><div class="m">حارس</div></div>
+      <div class="word" data-word><div class="w">wait</div><div class="m">يستنى</div></div>
+
+    </div>
+  </section>
+
+  <section id="talk">
+    <div class="sechead"><span class="ico">💬</span><h2>Talk</h2></div>
+    <div class="line"><span class="av">O</span><div class="bub">Must I wear a seat belt?</div></div>
+    <div class="line"><span class="av">N</span><div class="bub">Yes, you must. It is a rule.</div></div>
+    <div class="line"><span class="av">O</span><div class="bub">Mustn't I run here?</div></div>
+    <div class="line"><span class="av">N</span><div class="bub">No, you mustn't. Please walk.</div></div>
+
+  </section>
+
+  <section id="games">
+    <div class="sechead"><span class="ico">🎯</span><h2>Games</h2></div>
+
+    <h3>Game 1 · Match the pairs</h3>
+    <p>Tap the rule, then tap must or mustn't.</p>
+    <div class="qblock" data-match>
+      <div class="mcols">
+        <div class="mcol">
+          <button data-key="quiet">You must be quiet in the museum.</button>
+          <button data-key="touch">You must look with your eyes.</button>
+          <button data-key="belt">You must wear a seat belt.</button>
+          <button data-key="homework">You must do your homework.</button>
+          <button data-key="teeth">You must brush your teeth.</button>
+        </div>
+        <div class="mcol">
+          <button data-key="quiet">You mustn't shout.</button>
+          <button data-key="touch">You mustn't touch the old things.</button>
+          <button data-key="belt">You mustn't stand on the bus.</button>
+          <button data-key="homework">You mustn't copy your friend.</button>
+          <button data-key="teeth">You mustn't eat sweets at night.</button>
+        </div>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 2 · Race the clock ⏱️</h3>
+    <p>Five questions. 45 seconds. Watch the fox!</p>
+    <div class="qblock" data-race data-seconds="45">
+      <div class="race-head">
+        <span class="timer">45</span>
+        <span class="score">0</span>
+        <span class="mascot">🦊</span>
+      </div>
+      <div class="ritem" data-answer="must">
+        <p class="stem">You ______ be quiet in the museum.</p>
+        <div class="opts"><button>must</button><button>mustn't</button><button>must to</button></div>
+      </div>
+      <div class="ritem" data-answer="mustn't">
+        <p class="stem">You ______ touch the old things.</p>
+        <div class="opts"><button>mustn't</button><button>must</button><button>not must</button></div>
+      </div>
+      <div class="ritem" data-answer="Must">
+        <p class="stem">______ I leave my bag here?</p>
+        <div class="opts"><button>Must</button><button>Do must</button><button>Am</button></div>
+      </div>
+      <div class="ritem" data-answer="wear">
+        <p class="stem">You must ______ your seat belt.</p>
+        <div class="opts"><button>wear</button><button>wears</button><button>wearing</button></div>
+      </div>
+      <div class="ritem" data-answer="mustn't">
+        <p class="stem">We ______ run in the street.</p>
+        <div class="opts"><button>mustn't</button><button>must</button><button>mustn't to</button></div>
+      </div>
+
+      <button class="check" data-start>Start the race!</button>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 3 · Build the sentence</h3>
+    <div class="qblock" data-build data-answer="You must be quiet in the museum">
+      <p class="stem">Tap the words in order.</p>
+      <div class="slot"></div>
+      <div class="build" data-pool>
+        <button class="chip pick">You</button>
+        <button class="chip pick">must</button>
+        <button class="chip pick">be</button>
+        <button class="chip pick">quiet</button>
+        <button class="chip pick">in</button>
+        <button class="chip pick">the</button>
+        <button class="chip pick">museum</button>
+        <button class="chip pick">mustn't</button>
+      </div>
+      <div style="margin-top:12px">
+        <button class="check" data-check>Check</button>
+        <button class="tap" data-undo>Clear</button>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+  </section>
+
+  <section id="homework">
+    <div class="sechead"><span class="ico">✏️</span><h2>Homework</h2></div>
+
+    <div data-hw>
+      <h3>A · Write the missing word</h3>
+      <div class="blankrow" data-blank="must">You <input type="text" placeholder="…"> be quiet.</div>
+      <div class="blankrow" data-blank="mustn't">You <input type="text" placeholder="…"> touch the old things.</div>
+      <div class="blankrow" data-blank="Must"> <input type="text" placeholder="…"> I leave my bag here?</div>
+      <div class="blankrow" data-blank="wear">You must <input type="text" placeholder="…"> your seat belt.</div>
+      <div class="blankrow" data-blank="mustn't">We <input type="text" placeholder="…"> run in the street.</div>
+
+      <h3>B · Choose the best answer</h3>
+      <div class="qblock" data-q data-answer="mustn't">
+        <p class="stem">You ______ shout in the museum.</p>
+        <div class="opts"><button>mustn't</button><button>must</button><button>not must</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="Must">
+        <p class="stem">______ we go now?</p>
+        <div class="opts"><button>Must</button><button>Do</button><button>Are</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="do">
+        <p class="stem">You must ______ your homework.</p>
+        <div class="opts"><button>do</button><button>does</button><button>doing</button></div>
+      </div>
+
+      <button class="check" data-check>Check my homework</button>
+      <p class="result" data-result></p>
+    </div>
+
+    <div class="card soft">
+      <h3>C · Write about you</h3>
+      <p>Write three rules for your classroom with <b>must</b> and <b>mustn't</b>.</p>
+      <p style="color:var(--muted);font-weight:800">You must … · You mustn't … · We must …</p>
+    </div>
+  </section>
+
+  <p class="foot">Great work today! ⭐</p>
+  <div class="tail"></div>
+</div>
+<script src="lesson-kit.js"></script>
 </body>
 </html>
