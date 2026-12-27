@@ -539,7 +539,7 @@ window.LESSONS = [
   {
     id: 'present-simple',
     group: 'l1-01',
-    order: 64,
+    order: 65,
     emoji: '☀️',
     title: 'Present Simple — Review',
     titleAr: 'المضارع البسيط',
@@ -566,7 +566,7 @@ window.LESSONS = [
   {
     id: 'present-simple-kids',
     group: 'l1-01',
-    order: 65,
+    order: 64,
     emoji: '🎈',
     title: 'Present Simple Kids',
     titleAr: 'المضارع البسيط · لينا وميمى',
@@ -594,7 +594,7 @@ window.LESSONS = [
   {
     id: 'past-simple-review',
     group: 'l1-02',
-    order: 73,
+    order: 74,
     emoji: '🦁',
     title: 'Past Simple — Review',
     titleAr: 'الماضي البسيط · مراجعة',
@@ -829,8 +829,8 @@ window.LESSONS = [
   {
     id: 'review-more-words-1',
     level: 'l3',
-    group: 'l1-10',
-    order: 168,
+    group: 'l3-02',
+    order: 178.1,
     emoji: '📝',
     title: 'Review — More Words',
     titleAr: 'مراجعة — كلمات أكتر: must · الأوامر · have got · should',
@@ -875,7 +875,7 @@ window.LESSONS = [
   {
     id: 'going-to',
     group: 'l1-03',
-    order: 79,
+    order: 78,
     emoji: '🗓️',
     title: 'Going To',
     titleAr: 'المستقبل القريب — going to',
@@ -887,14 +887,14 @@ window.LESSONS = [
     group: 'l1-09',
     order: 163,
     emoji: '🏅',
-    title: 'Present Perfect Review — More Words',
-    titleAr: 'مراجعة المضارع التام — كلمات أكتر',
+    title: 'Present Perfect — First Lesson',
+    titleAr: 'المضارع التام · الدرس الأول',
     file: 'present-perfect-review-2.html'
   },
   {
     id: 'past-simple-irregular',
     group: 'l1-02',
-    order: 74,
+    order: 73,
     emoji: '🚜',
     title: 'Past Simple — Irregular Verbs',
     titleAr: 'الماضي البسيط — أفعال شاذة',
@@ -1555,8 +1555,8 @@ window.LESSONS = [
   {
     id: 'review-more-words-2',
     level: 'l3',
-    group: 'l1-10',
-    order: 169,
+    group: 'l3-02',
+    order: 178.2,
     emoji: '🏆',
     title: 'Review — More Words (All of It)',
     titleAr: 'مراجعة كبيرة — كل اللي فات',
@@ -1574,7 +1574,7 @@ window.LESSONS = [
   {
     id: 'future-simple-review',
     group: 'l1-03',
-    order: 78,
+    order: 79,
     emoji: '🌊',
     title: 'Future Simple — Review',
     titleAr: 'المستقبل البسيط · مراجعة',
