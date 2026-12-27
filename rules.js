@@ -2,6 +2,10 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-05-unit-1-review': {
+    en: 'Unit 1 test: a / an first time, the after, and the place words in / on / under / behind / next to.',
+    ar: 'اختبار الوحدة: a / an أول مرة، the بعدها، وكلمات المكان.'
+  },
   'l2-01-welcome-home': {
     en: 'a / an for the first time, the for the thing we both know: This is a house. Look at the door.',
     ar: 'a / an أول مرة، و the للحاجة المعروفة.'
