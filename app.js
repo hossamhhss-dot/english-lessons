@@ -145,30 +145,30 @@ window.POLL = function (fn, ms) {
    id, so a lesson added the usual way (file + one lessons.js entry) still lands somewhere
    sensible instead of vanishing. */
 window.GROUPS = [
-  { id: 'start', emoji: '\u{1F3AF}', title: 'اختبار تحديد المستوى' },
-  { id: 'l1-01', emoji: '☀️', title: 'الزمن الحاضر' },
-  { id: 'l1-02', emoji: '\u{1F570}\u{FE0F}', title: 'الزمن الماضى' },
-  { id: 'l1-03', emoji: '\u{1F52E}', title: 'المستقبل' },
-  { id: 'l1-04', emoji: '\u{1F4AA}', title: 'القدرة والطلب' },
-  { id: 'l1-05', emoji: '\u2696\u{FE0F}', title: 'المقارنة والوصف' },
-  { id: 'l1-06', emoji: '\u{1F524}', title: 'الضمائر والأدوات' },
-  { id: 'l1-07', emoji: '\u{1F9EE}', title: 'الكميات' },
-  { id: 'l1-08', emoji: '❓', title: 'الأسئلة والجملة' },
-  { id: 'l1-09', emoji: '\u{1F517}', title: 'الشرط والإكمال' },
-  { id: 'l1-10', emoji: '\u{1F389}', title: 'المراجعة الكبيرة' },
-  { id: 'l1', emoji: '\u{1F4D7}', title: 'المستوى الأول · دروس تانية' },
-  { id: 'l2-01', emoji: '\u{1F3E0}', title: 'الوحدة ١ · البيت' },
-  { id: 'l2-02', emoji: '\u{1F3EB}', title: 'الوحدة ٢ · المدرسة' },
-  { id: 'l2-03', emoji: '\u{23F0}', title: 'الوحدة ٣ · الوقت' },
-  { id: 'l2-04', emoji: '\u{1F3D9}\u{FE0F}', title: 'الوحدة ٤ · في المدينة' },
-  { id: 'l2-05', emoji: '\u{1F326}\u{FE0F}', title: 'الوحدة ٥ · الجو' },
-  { id: 'l2-06', emoji: '\u{1F4D6}', title: 'الوحدة ٦ · حكايتي' },
-  { id: 'l2-07', emoji: '\u{1FA7A}', title: 'الوحدة ٧ · الصحة والجسم' },
-  { id: 'l2-08', emoji: '\u{1F4BC}', title: 'الوحدة ٨ · الوظايف' },
-  { id: 'l2-09', emoji: '\u{1F60A}', title: 'الوحدة ٩ · المشاعر' },
-  { id: 'l2-10', emoji: '\u2708\u{FE0F}', title: 'الوحدة ١٠ · السفر' },
-  { id: 'l2-11', emoji: '\u{1F6D2}', title: 'الوحدة ١١ · التسوق' },
-  { id: 'l2-12', emoji: '\u{1F3C6}', title: 'الوحدة ١٢ · المراجعة الكبيرة' }
+  { id: 'start', emoji: '\u{1F3AF}', title: 'Placement Test' },
+  { id: 'l1-01', emoji: '☀️', title: 'Present Tenses' },
+  { id: 'l1-02', emoji: '\u{1F570}\u{FE0F}', title: 'Past Tenses' },
+  { id: 'l1-03', emoji: '\u{1F52E}', title: 'Future' },
+  { id: 'l1-04', emoji: '\u{1F4AA}', title: 'Ability and Requests' },
+  { id: 'l1-05', emoji: '\u2696\u{FE0F}', title: 'Comparing and Describing' },
+  { id: 'l1-06', emoji: '\u{1F524}', title: 'Pronouns and Articles' },
+  { id: 'l1-07', emoji: '\u{1F9EE}', title: 'Quantities' },
+  { id: 'l1-08', emoji: '❓', title: 'Questions and Sentences' },
+  { id: 'l1-09', emoji: '\u{1F517}', title: 'Conditionals and More' },
+  { id: 'l1-10', emoji: '\u{1F389}', title: 'Big Review' },
+  { id: 'l1', emoji: '\u{1F4D7}', title: 'Level 1 · More Lessons' },
+  { id: 'l2-01', emoji: '\u{1F3E0}', title: 'Unit 1 · Home' },
+  { id: 'l2-02', emoji: '\u{1F3EB}', title: 'Unit 2 · School' },
+  { id: 'l2-03', emoji: '\u{23F0}', title: 'Unit 3 · Time' },
+  { id: 'l2-04', emoji: '\u{1F3D9}\u{FE0F}', title: 'Unit 4 · Around Town' },
+  { id: 'l2-05', emoji: '\u{1F326}\u{FE0F}', title: 'Unit 5 · Weather' },
+  { id: 'l2-06', emoji: '\u{1F4D6}', title: 'Unit 6 · My Story' },
+  { id: 'l2-07', emoji: '\u{1FA7A}', title: 'Unit 7 · Health and Body' },
+  { id: 'l2-08', emoji: '\u{1F4BC}', title: 'Unit 8 · Jobs' },
+  { id: 'l2-09', emoji: '\u{1F60A}', title: 'Unit 9 · Feelings' },
+  { id: 'l2-10', emoji: '\u2708\u{FE0F}', title: 'Unit 10 · Travel' },
+  { id: 'l2-11', emoji: '\u{1F6D2}', title: 'Unit 11 · Shopping' },
+  { id: 'l2-12', emoji: '\u{1F3C6}', title: 'Unit 12 · Big Review' }
 ];
 
 window.arNum = function (n) {
@@ -204,9 +204,9 @@ window.groupLessons = function (list) {
     if (!def && l.book) {
       var b = null;
       for (i = 0; i < books.length; i++) if (books[i].id === l.book) b = books[i];
-      def = { emoji: (b && b.emoji) || '\u{1F4D8}', title: 'كتاب: ' + ((b && (b.titleAr || b.title)) || l.book) };
+      def = { emoji: (b && b.emoji) || '\u{1F4D8}', title: 'Book: ' + ((b && (b.titleAr || b.title)) || l.book) };
     }
-    if (!def) def = { emoji: '\u{1F4D8}', title: 'دروس تانية' };
+    if (!def) def = { emoji: '\u{1F4D8}', title: 'More Lessons' };
     slot(key, def).lessons.push(l);
   });
   return out.filter(function (g) { return g.lessons.length; });
