@@ -769,6 +769,51 @@ window.LESSONS = [
     file: 'l2-45-unit-9-review.html'
   },
   {
+    id: 'l2-46-how-do-you-travel',
+    order: 91,
+    emoji: '🚌',
+    level: 2,
+    title: "L2 · How Do You Travel?",
+    titleAr: 'المستوى ٢ · بتروح إزاي؟ by bus / on foot',
+    file: 'l2-46-how-do-you-travel.html'
+  },
+  {
+    id: 'l2-47-my-journey',
+    order: 92,
+    emoji: '🎫',
+    level: 2,
+    title: "L2 · My Journey",
+    titleAr: 'المستوى ٢ · اقرا تذكرة وخط سير',
+    file: 'l2-47-my-journey.html'
+  },
+  {
+    id: 'l2-48-the-announcement',
+    order: 93,
+    emoji: '📢',
+    level: 2,
+    title: "L2 · The Announcement",
+    titleAr: 'المستوى ٢ · اسمع الإعلان واعرف الوسيلة',
+    file: 'l2-48-the-announcement.html'
+  },
+  {
+    id: 'l2-49-my-trip',
+    order: 94,
+    emoji: '✍️',
+    level: 2,
+    title: "L2 · My Trip",
+    titleAr: 'المستوى ٢ · اكتب عن رحلتك',
+    file: 'l2-49-my-trip.html'
+  },
+  {
+    id: 'l2-50-unit-10-review',
+    order: 95,
+    emoji: '🏅',
+    level: 2,
+    title: "L2 · Unit 10 Review & Test",
+    titleAr: 'المستوى ٢ · اختبار الوحدة ١٠',
+    file: 'l2-50-unit-10-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
