@@ -454,6 +454,51 @@ window.LESSONS = [
     file: 'l2-10-unit-2-review.html'
   },
   {
+    id: 'l2-11-what-time-is-it',
+    order: 56,
+    emoji: '🕢',
+    level: 2,
+    title: 'L2 · What Time Is It?',
+    titleAr: 'المستوى ٢ · الساعة كام؟ ونص وربع',
+    file: 'l2-11-what-time-is-it.html'
+  },
+  {
+    id: 'l2-12-yesterday-at-home',
+    order: 57,
+    emoji: '🏚️',
+    level: 2,
+    title: 'L2 · Yesterday at Home',
+    titleAr: 'المستوى ٢ · امبارح: there was / there were',
+    file: 'l2-12-yesterday-at-home.html'
+  },
+  {
+    id: 'l2-13-will-or-going-to',
+    order: 58,
+    emoji: '🔮',
+    level: 2,
+    title: 'L2 · Will or Going To?',
+    titleAr: 'المستوى ٢ · will ولا going to؟',
+    file: 'l2-13-will-or-going-to.html'
+  },
+  {
+    id: 'l2-14-my-day-in-order',
+    order: 59,
+    emoji: '✍️',
+    level: 2,
+    title: 'L2 · My Day in Order',
+    titleAr: 'المستوى ٢ · اكتب: امبارح · النهاردة · بكرة',
+    file: 'l2-14-my-day-in-order.html'
+  },
+  {
+    id: 'l2-15-unit-3-review',
+    order: 60,
+    emoji: '🏅',
+    level: 2,
+    title: 'L2 · Unit 3 Review & Test',
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٣',
+    file: 'l2-15-unit-3-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
