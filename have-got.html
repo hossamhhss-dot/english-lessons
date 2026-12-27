@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🫱","have got","عندي"],["👤","has got","عنده"],["🚫","haven't got","معنديش"],["❌","hasn't got","معندوش"],["🚲","a bike","عجلة"],["🐕","a dog","كلب"],["💇","long hair","شعر طويل"],["👁️","blue eyes","عيون زرقا"],["👦","a brother","أخ"],["👧","a sister","أخت"],["📱","a phone","موبايل"],["💻","a computer","كمبيوتر"]]};</script>
 <script>
 /* App glue for Have Got / Has Got (have got · has got · haven't / hasn't got, with Leo, Mia and the treasure
    hunt). The lesson itself is the Meta artifact unchanged, stored as four gzipped base64 parts
@@ -141,6 +143,8 @@
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);

@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🔁","review","مراجعة"],["📝","homework","واجب"],["📖","story","قصة"],["🐾","animal","حيوان"],["✏️","sentence","جملة"],["❓","question","سؤال"],["✅","answer","إجابة"],["✍️","write","اكتب"],["📖","read","اقرأ"],["👂","listen","اسمع"],["🔁","practise","اتمرن"],["🧠","remember","افتكر"]]};</script>
 <script>
 /* App glue for the book's second session. The unit itself (cp2p-u2-p1..p4.gz) is the Meta artifact
    unchanged plus the homework capture script; everything else the app needs lives here. */
@@ -60,6 +62,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     glue();
   }).catch(function (e) {
     var el = document.getElementById('ld');

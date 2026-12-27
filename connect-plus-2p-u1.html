@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🐘","elephant","فيل"],["🦁","lion","أسد"],["🐒","monkey","قرد"],["🗺️","adventure","مغامرة"],["🌴","jungle","غابة"],["🏞️","river","نهر"],["🌉","bridge","كوبري"],["🦸","brave","شجاع"],["🧭","explore","يستكشف"],["🗺️","map","خريطة"],["⛺","tent","خيمة"],["🤝","friend","صاحب"]]};</script>
 <script>
 /* App glue for the book's first unit. The unit itself (cp2p-p1..p4.gz) is the Meta artifact
    unchanged; everything the app needs to see it as a lesson lives here. */
@@ -96,6 +98,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     glue();
   }).catch(function (e) {
     var el = document.getElementById('ld');

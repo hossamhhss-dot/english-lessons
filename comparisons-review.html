@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🏆","the biggest","الأكبر"],["🐜","the smallest","الأصغر"],["⭐","the best","الأحسن"],["👎","the worst","الأسوأ"],["🐆","the fastest","الأسرع"],["🦒","the tallest","الأطول"],["💎","more expensive","أغلى"],["🌸","most beautiful","الأجمل"],["👍","better","أحسن"],["👇","worse","أوحش"],["⚖️","than","من"],["➕","much","كتير"]]};</script>
 <script>
 /* App glue for Comparisons — Review (Milo's jungle adventure). The lesson itself is the Meta artifact
    unchanged, stored as four gzipped base64 parts (cpr-p1.b64..cpr-p4.b64). Its own <section id> blocks
@@ -118,6 +120,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     tagTitles();
     installCapture();
     var n = 0;
