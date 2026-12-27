@@ -479,12 +479,26 @@
      cover the lesson's own heading when it is sticky. On scroll lessons it is hidden inside the
      frame; on tab lessons the same nav is how she moves between tabs, so it is left alone. */
   function tameNav() {
-    if (!doc || mode !== 'scroll') return;
+    if (!doc) return;
     try {
       if (doc.getElementById('app-nav-off')) return;
+      var css = '';
+      if (mode === 'scroll') css = 'nav[aria-label*="section" i]{display:none !important}';
+      /* a lesson whose own station bar is a plain row of buttons keeps it visible, which puts a
+         second copy of the same names under the app strip. When the app's chips already carry
+         every one of those stations, the lesson's own row is redundant and is hidden. */
+      if (mode === 'tabs' && navEl && sections.length) {
+        var own = navEl.querySelectorAll('button');
+        var covered = own.length > 0 && sections.length === own.length;
+        if (covered) {
+          navEl.setAttribute('data-app-nav-hidden', '1');
+          css += '[data-app-nav-hidden]{display:none !important}';
+        }
+      }
+      if (!css) return;
       var st = doc.createElement('style');
       st.id = 'app-nav-off';
-      st.textContent = 'nav[aria-label*="section" i]{display:none !important}';
+      st.textContent = css;
       (doc.head || doc.documentElement).appendChild(st);
     } catch (e) {}
   }
