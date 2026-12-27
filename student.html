@@ -6,7 +6,7 @@
 <title>Mrs Asmaa — دروسي</title>
 <meta name="theme-color" content="#1E2A5A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <header class="topbar">
@@ -23,7 +23,7 @@
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script src="lessons.js?v=71"></script>
 <script>
 (function () {
@@ -164,7 +164,7 @@
     document.getElementById('hello').textContent = 'أهلاً ' + student.name + ' 👋';
     note.remove();
 
-    var lessons = window.LESSONS.slice().sort(function (a, b) { return a.order - b.order; });
+    var lessons = window.numberLessons(window.LESSONS);
     var allowed = state.lessons || [];
     var notes = state.notes || [];
 
@@ -246,7 +246,7 @@
       var head = '<div class="lesson-head">' +
         '<span class="emoji">' + lesson.emoji + '</span>' +
         '<div class="grow"><h3>' + UI.esc(lesson.title) + '</h3>' +
-        '<div class="ar">' + UI.esc(lesson.titleAr || '') + ' · درس ' + lesson.order + '</div></div>' +
+        '<div class="ar">' + UI.esc(lesson.titleAr || '') + ' · درس ' + (lesson.num || lesson.order) + '</div></div>' +
         (unlocked ? '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' : '') +
         (hwLabel(p) ? '<span class="chip ' + hwClass(p) + '">' + hwLabel(p) + '</span>' : '') +
         (isCurrent && unlocked ? '<span class="chip current">درسك الحالي</span>' : '') +

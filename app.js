@@ -138,6 +138,7 @@ window.POLL = function (fn, ms) {
     tick: tick
   };
 };
+
 /* ---------- lesson groups ----------
    The course is one track (1..105) but it is shown in collapsible groups: the placement
    test, level 1, then the twelve level 2 units. A lesson may name its group with a
@@ -222,6 +223,16 @@ window.groupLessons = function (list) {
 
 UI.arNum = window.arNum;
 UI.groupLessons = window.groupLessons;
+
+/* The visible track is numbered 1, 2, 3 ... with no holes: the reserved slots for lessons
+   that do not exist yet must not show up as a jump in the list. `order` still decides the
+   sequence; `num` is only what a person reads. */
+window.numberLessons = function (list) {
+  var i, sorted = (list || window.LESSONS || []).slice().sort(function (a, b) { return a.order - b.order; });
+  for (i = 0; i < sorted.length; i++) sorted[i].num = i + 1;
+  return sorted;
+};
+UI.numberLessons = window.numberLessons;
 UI.groupKeyOf = window.groupKeyOf;
 
 /* The student page: the course as collapsible groups, the group she is in open. */
