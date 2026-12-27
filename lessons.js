@@ -1659,6 +1659,16 @@ window.LESSONS = [
     title: 'Linking Words',
     titleAr: 'قواعد B1 · Linking Words',
     file: 'l3-09-linking-words.html'
+  },
+  {
+    id: 'l3-test',
+    group: 'l3-01',
+    order: 178.5,
+    emoji: '🏁',
+    level: 'l3',
+    title: 'Level 3 · End of Level Test',
+    titleAr: 'اختبار آخر مستوى ٣',
+    file: 'l3-test.html'
   }
 ];
 
