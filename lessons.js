@@ -517,6 +517,16 @@ window.LESSONS = [
     file: 'read-22-para-rain.html'
   },
   {
+    id: 'read-test',
+    group: 'read-08',
+    order: 63.5,
+    emoji: '🏁',
+    level: 'read',
+    title: 'Reading · End of Level Test',
+    titleAr: 'اختبار آخر مستوى القراءة',
+    file: 'read-test.html'
+  },
+  {
     id: 'present-simple',
     group: 'l1-01',
     order: 64,

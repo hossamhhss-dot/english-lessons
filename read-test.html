@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Reading · End of Level Test</title>
+<link rel="stylesheet" href="lesson-kit.css?v=3">
+<style>
+  .partnote{color:var(--muted);font-weight:800;margin:4px 0 10px}
+  #again .qblock{border:2px solid #F0DFC2;border-radius:18px;padding:12px;background:#FFFDF7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">First Reading · End of Level</p>
+    <h1>End of Level Test</h1>
+    <p class="sub">Twenty questions about the sounds, the blends and the little books you have read.</p>
+    <div class="rule">
+      <div>Answer all 20 questions, then press <b>Check my answers</b>.</div>
+      <div>No stars, no timer. Show me what you know. 🙂</div>
+      <div>Anything you miss comes back next time, until you get it right.</div>
+    </div>
+  </header>
+
+  <section id="start">
+    <div class="sechead"><span class="ico">🎯</span><h2>Before you start</h2></div>
+    <p>Read every question out loud if you can. If you are not sure, guess and go on.</p>
+    <p class="partnote">20 questions · about 6 minutes</p>
+  </section>
+
+  <section id="again">
+    <div class="sechead"><span class="ico">🔁</span><h2>Practise these again</h2></div>
+    <div id="again-host"></div>
+  </section>
+
+  <section id="test">
+    <div class="sechead"><span class="ico">📝</span><h2>The test</h2></div>
+
+    <div data-hw>
+      <div class="qblock" data-q data-answer="sun">
+        <p class="stem">1. Which word starts with the sound s?</p>
+        <div class="opts">
+          <button>sun</button>
+          <button>ant</button>
+          <button>tap</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="nose">
+        <p class="stem">2. Which word starts with the sound n?</p>
+        <div class="opts">
+          <button>nose</button>
+          <button>sun</button>
+          <button>tap</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="hat">
+        <p class="stem">3. Which word rhymes with cat?</p>
+        <div class="opts">
+          <button>hat</button>
+          <button>sun</button>
+          <button>pin</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="win">
+        <p class="stem">4. Which word rhymes with pin?</p>
+        <div class="opts">
+          <button>win</button>
+          <button>pan</button>
+          <button>top</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="on the mat">
+        <p class="stem">5. Read: the cat sat on the mat. Where is the cat?</p>
+        <div class="opts">
+          <button>on the mat</button>
+          <button>in the box</button>
+          <button>on the bed</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="rain">
+        <p class="stem">6. Which word has the ai sound?</p>
+        <div class="opts">
+          <button>rain</button>
+          <button>red</button>
+          <button>run</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="tree">
+        <p class="stem">7. Which word has the ee sound?</p>
+        <div class="opts">
+          <button>tree</button>
+          <button>train</button>
+          <button>top</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="boat">
+        <p class="stem">8. Which word has the oa sound?</p>
+        <div class="opts">
+          <button>boat</button>
+          <button>bed</button>
+          <button>big</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="stop">
+        <p class="stem">9. Which word starts with the blend st?</p>
+        <div class="opts">
+          <button>stop</button>
+          <button>top</button>
+          <button>pot</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="jump">
+        <p class="stem">10. Which word ends with the blend mp?</p>
+        <div class="opts">
+          <button>jump</button>
+          <button>jug</button>
+          <button>jam</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="cake">
+        <p class="stem">11. Which word has a silent e (a-e)?</p>
+        <div class="opts">
+          <button>cake</button>
+          <button>cat</button>
+          <button>cap</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="bike">
+        <p class="stem">12. Which word has a silent e (i-e)?</p>
+        <div class="opts">
+          <button>bike</button>
+          <button>big</button>
+          <button>bin</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="red">
+        <p class="stem">13. Read: i see a red hat. What colour is the hat?</p>
+        <div class="opts">
+          <button>red</button>
+          <button>blue</button>
+          <button>green</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="in the sea">
+        <p class="stem">14. Read: the boat is in the sea. Where is the boat?</p>
+        <div class="opts">
+          <button>in the sea</button>
+          <button>in the tree</button>
+          <button>on the mat</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="the">
+        <p class="stem">15. Which one is a sight word?</p>
+        <div class="opts">
+          <button>the</button>
+          <button>sun</button>
+          <button>cat</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="the sun is hot.">
+        <p class="stem">16. Which sentence is right?</p>
+        <div class="opts">
+          <button>the sun is hot.</button>
+          <button>sun the is hot.</button>
+          <button>hot is sun the.</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="frog">
+        <p class="stem">17. Which word starts with the blend fr?</p>
+        <div class="opts">
+          <button>frog</button>
+          <button>fog</button>
+          <button>fig</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="desk">
+        <p class="stem">18. Which word ends with the blend sk?</p>
+        <div class="opts">
+          <button>desk</button>
+          <button>den</button>
+          <button>dot</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="slow">
+        <p class="stem">19. Which word has the ow sound like snow?</p>
+        <div class="opts">
+          <button>slow</button>
+          <button>sun</button>
+          <button>sit</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="the rain">
+        <p class="stem">20. Read: the rain is on the tree. What is on the tree?</p>
+        <div class="opts">
+          <button>the rain</button>
+          <button>the cat</button>
+          <button>the boat</button>
+        </div>
+      </div>
+      <button class="check" data-check>Check my answers</button>
+    </div>
+  </section>
+
+  <section id="words">
+    <div class="sechead"><span class="ico">🗂️</span><h2>Words</h2></div>
+    <p>Tap a word to hear it and see the meaning. 🔊</p>
+    <div class="words">
+      <div class="word" data-word><div class="w">letter sound</div><div class="m">صوت الحرف</div></div>
+      <div class="word" data-word><div class="w">cat</div><div class="m">قطة</div></div>
+      <div class="word" data-word><div class="w">mat</div><div class="m">سجادة</div></div>
+      <div class="word" data-word><div class="w">sun</div><div class="m">شمس</div></div>
+      <div class="word" data-word><div class="w">rain</div><div class="m">مطر</div></div>
+      <div class="word" data-word><div class="w">tree</div><div class="m">شجرة</div></div>
+      <div class="word" data-word><div class="w">boat</div><div class="m">مركب</div></div>
+      <div class="word" data-word><div class="w">sea</div><div class="m">بحر</div></div>
+      <div class="word" data-word><div class="w">cake</div><div class="m">تورتة</div></div>
+      <div class="word" data-word><div class="w">bike</div><div class="m">عجلة</div></div>
+      <div class="word" data-word><div class="w">frog</div><div class="m">ضفدع</div></div>
+      <div class="word" data-word><div class="w">desk</div><div class="m">مكتب</div></div>
+    </div>
+  </section>
+
+</div>
+<script src="lesson-kit.js"></script>
+<script src="review.js?v=1"></script>
+<script>
+(function () {
+  var TEST = 'read-test';
+  var hw = document.querySelector('[data-hw]');
+  var host = document.getElementById('again-host');
+  window.REVIEW.render(TEST, host);
+  var check = hw ? hw.querySelector('[data-check]') : null;
+  if (check) check.addEventListener('click', function () {
+    setTimeout(function () {
+      window.REVIEW.remember(TEST, hw);
+      window.REVIEW.render(TEST, host);
+      if (host && host.scrollIntoView) host.scrollIntoView({ block: 'start' });
+    }, 120);
+  });
+})();
+</script>
+</body>
+</html>
