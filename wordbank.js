@@ -36,11 +36,31 @@
     } catch (e) {}
   }
 
+  /* Some artifact lessons carry their own Words station. There the lesson's own word list is
+     the one with the content, so this block must not mount at all - not even when the lesson
+     paints its stations a moment after this script runs. */
+  function wbNorm(t) {
+    return String(t == null ? '' : t).toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function ownWordsSection() {
+    var els;
+    try {
+      els = document.querySelectorAll('section[id], [data-lesson-section], nav button, nav a, [role="tab"]');
+    } catch (e) { return false; }
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].id === 'wordbank') continue;
+      var t = els[i].getAttribute('data-lesson-title') || els[i].textContent || '';
+      if (wbNorm(t) === 'words') return true;
+    }
+    return false;
+  }
+
   window.WBmount = function () {
     var data = window.WB_DATA;
     if (!data || !data.words || !data.words.length) return;
     if (!document.body) return;
     if (document.getElementById('wordbank')) return;
+    if (ownWordsSection()) return;
 
     var sec = document.createElement('section');
     sec.id = 'wordbank';
@@ -91,5 +111,17 @@
 
     sec.appendChild(grid);
     document.body.appendChild(sec);
+
+    /* the lesson may paint its own Words station after us: step aside if it does */
+    var tries = 0;
+    var watcher = setInterval(function () {
+      tries++;
+      if (ownWordsSection()) {
+        try { if (sec.parentNode) sec.parentNode.removeChild(sec); } catch (e) {}
+        clearInterval(watcher);
+      } else if (tries >= 40) {
+        clearInterval(watcher);
+      }
+    }, 300);
   };
 })();
