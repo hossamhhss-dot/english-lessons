@@ -6,65 +6,63 @@
 <title>A–F</title>
 <link rel="stylesheet" href="lesson-kit.css?v=3">
 <style>
-  html,body{background:#FFF8EE;margin:0}
+  html,body{background:#EEF4FF;margin:0}
   .kg{font-family:'Fredoka','Segoe UI',system-ui,-apple-system,sans-serif;color:#1E2A5A}
   .kgwrap{max-width:560px;margin:0 auto;padding:10px 14px 26px;min-height:100vh;display:flex;flex-direction:column}
-  .kgtabs{display:flex;align-items:center;gap:8px;padding:4px 0 10px;position:sticky;top:0;background:#FFF8EE;z-index:5}
+  .kgtabs{display:flex;align-items:center;gap:8px;padding:4px 0 10px;position:sticky;top:0;background:#EEF4FF;z-index:5}
   .kgscroll{display:flex;gap:8px;overflow-x:auto;flex:1 1 auto;padding:4px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .kgscroll::-webkit-scrollbar{display:none}
-  .kgtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:0;border-radius:999px;background:#fff;font-size:16px;font-weight:900;color:#1E2A5A;cursor:pointer;box-shadow:0 3px 0 rgba(30,42,90,.12);transition:transform .12s;white-space:nowrap}
+  .kgtab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:0;border-radius:999px;background:#FFFFFF;font-size:16px;font-weight:900;color:#1E2A5A;cursor:pointer;box-shadow:0 3px 0 rgba(30,42,90,.12);white-space:nowrap}
   .kgtab .i{font-size:20px;line-height:1}
-  .kgtab[aria-current]{background:#FFE7C2;box-shadow:0 0 0 3px #FFB84D,0 3px 0 rgba(30,42,90,.10);transform:translateY(-2px)}
-  .kgpill{flex:0 0 auto;background:#fff;border-radius:999px;padding:8px 12px;white-space:nowrap;font-weight:900;font-size:16px;box-shadow:0 3px 0 rgba(30,42,90,.10)}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .kgtab[aria-current]{background:#DCE6FF;box-shadow:0 0 0 3px #3B5BFF,0 3px 0 rgba(30,42,90,.10);transform:translateY(-2px)}
+  .kgpill{flex:0 0 auto;background:#FFFFFF;border-radius:999px;padding:8px 12px;white-space:nowrap;font-weight:900;font-size:16px;box-shadow:0 3px 0 rgba(30,42,90,.10)}
   .kgpane{display:none;flex:1}
-  .kgpane.on{display:block;animation:kgpop .22s ease}
-  @keyframes kgpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .kghead{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 20px;font-size:40px;font-weight:900;letter-spacing:.01em;text-align:center}
-  .kgsay{width:62px;height:62px;border:0;border-radius:50%;background:#FF8A3D;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 5px 0 rgba(200,80,30,.35)}
-  .kgsay:active{transform:translateY(2px)}
-  .kggrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 auto}
-  .kgcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;border:0;border-radius:24px;padding:26px 10px 18px;cursor:pointer;box-shadow:0 6px 0 rgba(30,42,90,.10);min-height:168px}
-  .kgcard:active{transform:translateY(2px)}
-  .kgbadge{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-size:18px;font-weight:900;line-height:34px;text-align:center}
-  .kgcard .pic{font-size:62px;line-height:1.05}
-  .kgcard .w{display:block;font-size:23px;font-weight:900;color:var(--c)}
-  .kgcard .m{display:block !important;font-size:15px;font-weight:800;color:#7A8496;margin:0}
-  .kgline{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:16px 18px;margin:0 0 14px;box-shadow:0 5px 0 rgba(30,42,90,.08)}
-  .kgline .emoji{font-size:40px}
-  .kgline .txt{flex:1;font-size:22px;font-weight:900}
-  .kgline .ar{font-size:14px;font-weight:800;color:#7A8496}
+  .kgpane.on{display:block}
+  .kghead{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 20px;font-size:38px;font-weight:900;text-align:center}
+  .kgsay{width:60px;height:60px;border:0;border-radius:50%;background:#3B5BFF;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 5px 0 rgba(30,42,90,.22)}
+  .kggrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .kgcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#FFFFFF;border:0;border-radius:26px;padding:30px 10px 20px;cursor:pointer;box-shadow:0 7px 0 rgba(30,42,90,.10);min-height:200px}
+  .kgbadge{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;font-size:19px;font-weight:900;line-height:36px;text-align:center}
+  .kgcard .pic{font-size:74px;line-height:1.05}
+  .kgcard .w{display:block;font-size:26px;font-weight:900;color:var(--c)}
+  .kgcard .m{display:block !important;font-size:16px;font-weight:800;color:#7A8496;margin:0}
+  .kgbig{display:flex;flex-direction:column;align-items:center;gap:10px;background:#FFFFFF;border-radius:28px;padding:26px 16px;box-shadow:0 7px 0 rgba(30,42,90,.10)}
+  .kgbig .pic{font-size:120px;line-height:1}
+  .kgbig .w{font-size:40px;font-weight:900;color:#3B5BFF}
+  .kgbig .m{font-size:20px;font-weight:800;color:#7A8496}
   .kgfoot{margin-top:auto;padding-top:18px;display:flex;justify-content:center}
-  .kgnext{border:0;border-radius:999px;background:#FF7A45;color:#fff;font-size:21px;font-weight:900;padding:15px 30px;cursor:pointer;box-shadow:0 6px 0 rgba(200,80,30,.35)}
-  .kgnext:active{transform:translateY(2px)}
-  .kgstars{font-size:40px;text-align:center;margin:6px 0 10px}
-  .kganimal{font-size:96px;text-align:center;margin:6px 0}
+  .kgnext{border:0;border-radius:999px;background:#3B5BFF;color:#fff;font-size:21px;font-weight:900;padding:15px 30px;cursor:pointer;box-shadow:0 6px 0 rgba(30,42,90,.22)}
+  .kgstars{font-size:44px;text-align:center;margin:6px 0 10px}
+  .kganimal{font-size:104px;text-align:center;margin:6px 0}
   .kgdone h2{font-size:34px;font-weight:900;text-align:center;margin:0 0 10px}
   .kgletters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
-  .kgletters span{width:44px;height:44px;border-radius:14px;background:#fff;font-weight:900;font-size:20px;line-height:44px;text-align:center;box-shadow:0 4px 0 rgba(30,42,90,.08)}
-  .qblock{background:#fff;border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 5px 0 rgba(30,42,90,.08)}
-  .qblock .opts button{font-size:30px;padding:10px 14px;border-radius:18px}
-  .qblock .stem{font-size:17px}
+  .kgletters span{width:46px;height:46px;border-radius:14px;background:#FFFFFF;font-weight:900;font-size:21px;line-height:46px;text-align:center;box-shadow:0 4px 0 rgba(30,42,90,.08)}
+  .qblock{background:#FFFFFF;border-radius:22px;padding:16px;margin:0 0 14px;box-shadow:0 6px 0 rgba(30,42,90,.09)}
+  .qblock .opts{display:flex;gap:12px;justify-content:center}
+  .qblock .opts button{font-size:38px;padding:10px 16px;border-radius:20px;min-width:84px}
+  .qblock .stem{display:flex;justify-content:center;margin:0 0 10px}
+  .qblock .check{display:block;margin:12px auto 0;font-size:22px;border-radius:999px;padding:8px 22px}
   .qblock .opts button.no{border-color:#FFC531 !important;background:#FFF6E0 !important}
   .no{color:#E8A400 !important}
-  .mcol button{font-size:20px;padding:14px}
-  .kg .word.open{background:#fff}
+  .mcol button{font-size:22px;padding:16px}
+  .kg .word.open{background:#FFFFFF}
 </style>
 </head>
 <body class="kg">
 <div class="kgwrap">
   <nav class="kgtabs" aria-label="Lesson sections" data-own-nav>
     <div class="kgscroll">
-      <button class="kgtab" data-step="letters" aria-current="true"><span class="i" aria-hidden="true">🔤</span><span class="l">Letters</span></button>
+      <button class="kgtab" data-step="cards" aria-current="true"><span class="i" aria-hidden="true">🔤</span><span class="l">Cards</span></button>
       <button class="kgtab" data-step="listen"><span class="i" aria-hidden="true">👂</span><span class="l">Listen</span></button>
-      <button class="kgtab" data-step="say"><span class="i" aria-hidden="true">🗣️</span><span class="l">Say it</span></button>
       <button class="kgtab" data-step="match"><span class="i" aria-hidden="true">🧩</span><span class="l">Match</span></button>
       <button class="kgtab" data-step="tap"><span class="i" aria-hidden="true">👆</span><span class="l">Tap it</span></button>
+      <button class="kgtab" data-step="hunt"><span class="i" aria-hidden="true">🎯</span><span class="l">Sound hunt</span></button>
+      <button class="kgtab" data-step="pick"><span class="i" aria-hidden="true">🃏</span><span class="l">Which one?</span></button>
       <button class="kgtab" data-step="done"><span class="i" aria-hidden="true">⭐</span><span class="l">Well done</span></button>
     </div>
     <span class="kgpill">A–F</span>
   </nav>
-  <section class="kgpane on" data-pane="letters">
+  <section class="kgpane on" data-pane="cards">
     <h1 class="kghead">A–F <button class="kgsay" data-say="Apple">🔊</button></h1>
     <div class="kggrid">
       <button class="kgcard word" data-word style="--c:#FF5A5F"><span class="kgbadge">A</span><span class="pic">🍎</span><span class="w">Apple</span><span class="m">تفاحة</span></button>
@@ -76,22 +74,13 @@
     </div>
   </section>
   <section class="kgpane" data-pane="listen">
-    <h1 class="kghead">Listen! <button class="kgsay" data-say="ant">🔊</button></h1>
-    <div class="kggrid">
-      <button class="kgcard word" data-word style="--c:#EF4444"><span class="pic">🍎</span><span class="w">apple</span><span class="m">تفاحة</span></button>
-      <button class="kgcard word" data-word style="--c:#0EA5E9"><span class="pic">🐜</span><span class="w">ant</span><span class="m">نملة</span></button>
-      <button class="kgcard word" data-word style="--c:#F97316"><span class="pic">⚽</span><span class="w">ball</span><span class="m">كورة</span></button>
-      <button class="kgcard word" data-word style="--c:#A855F7"><span class="pic">🐦</span><span class="w">bird</span><span class="m">عصفور</span></button>
-      <button class="kgcard word" data-word style="--c:#DB2777"><span class="pic">🐱</span><span class="w">cat</span><span class="m">قطة</span></button>
-      <button class="kgcard word" data-word style="--c:#10B981"><span class="pic">🚗</span><span class="w">car</span><span class="m">عربية</span></button>
+    <h1 class="kghead">Listen! <button class="kgsay" data-say="apple">🔊</button></h1>
+    <div class="kgbig" id="kgbig"><span class="pic">🍎</span><span class="w">apple</span><span class="m">تفاحة</span></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:16px">
+      <button class="kgsay" id="kgprev">◀️</button>
+      <button class="kgsay" id="kgplay">🔊</button>
+      <button class="kgsay" id="kgnextword">▶️</button>
     </div>
-  </section>
-  <section class="kgpane" data-pane="say">
-    <h1 class="kghead">Say it! <button class="kgsay" data-say="Apple">🔊</button></h1>
-    <div class="kgline"><span class="emoji">🍎</span><span class="txt">Apple<span class="ar">قولها كمان مرة</span></span><button class="kgsay" data-say="Apple">🔊</button></div>
-    <div class="kgline"><span class="emoji">⚽</span><span class="txt">Ball<span class="ar">قولها كمان مرة</span></span><button class="kgsay" data-say="Ball">🔊</button></div>
-    <div class="kgline"><span class="emoji">🐱</span><span class="txt">Cat<span class="ar">قولها كمان مرة</span></span><button class="kgsay" data-say="Cat">🔊</button></div>
-    <div class="kgline"><span class="emoji">🐶</span><span class="txt">Dog<span class="ar">قولها كمان مرة</span></span><button class="kgsay" data-say="Dog">🔊</button></div>
   </section>
   <section class="kgpane" data-pane="match">
     <h1 class="kghead">Match! <button class="kgsay" data-say="Match the pairs.">🔊</button></h1>
@@ -139,24 +128,6 @@
       <button class="check" data-check>✓</button>
       <p class="result" data-result></p>
     </div>
-    <div class="qblock" data-quiz data-answer="⚽">
-      <p class="stem"><button class="kgsay" data-say="b">🔊</button></p>
-      <div class="opts"><button>⚽</button><button>🐱</button></div>
-      <button class="check" data-check>✓</button>
-      <p class="result" data-result></p>
-    </div>
-    <div class="qblock" data-quiz data-answer="🐶">
-      <p class="stem"><button class="kgsay" data-say="d">🔊</button></p>
-      <div class="opts"><button>🥚</button><button>🐶</button></div>
-      <button class="check" data-check>✓</button>
-      <p class="result" data-result></p>
-    </div>
-    <div class="qblock" data-quiz data-answer="🐟">
-      <p class="stem"><button class="kgsay" data-say="f">🔊</button></p>
-      <div class="opts"><button>🐟</button><button>🍎</button></div>
-      <button class="check" data-check>✓</button>
-      <p class="result" data-result></p>
-    </div>
     <div data-hw>
       <div class="qblock" data-q data-answer="🍎">
         <p class="stem"><button class="kgsay" data-say="apple">🔊</button></p>
@@ -182,6 +153,48 @@
       <p class="result" data-result></p>
     </div>
   </section>
+  <section class="kgpane" data-pane="hunt">
+    <h1 class="kghead">Sound hunt <button class="kgsay" data-say="Which picture starts with this sound?">🔊</button></h1>
+    <div class="qblock" data-quiz data-answer="⚽">
+      <p class="stem"><button class="kgsay" data-say="b">🔊</button></p>
+      <div class="opts"><button>⚽</button><button>🐱</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz data-answer="🐶">
+      <p class="stem"><button class="kgsay" data-say="d">🔊</button></p>
+      <div class="opts"><button>🥚</button><button>🐶</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz data-answer="🐟">
+      <p class="stem"><button class="kgsay" data-say="f">🔊</button></p>
+      <div class="opts"><button>🐟</button><button>🍎</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+  </section>
+  <section class="kgpane" data-pane="pick">
+    <h1 class="kghead">Which one? <button class="kgsay" data-say="Which one is different?">🔊</button></h1>
+    <div class="qblock" data-quiz data-answer="🍎">
+      <p class="stem"><button class="kgsay" data-say="Which one is not an animal?">🔊</button></p>
+      <div class="opts"><button>🐱</button><button>🍎</button><button>🐶</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz data-answer="⚽">
+      <p class="stem"><button class="kgsay" data-say="Which one is not food?">🔊</button></p>
+      <div class="opts"><button>🍎</button><button>⚽</button><button>🥚</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz data-answer="🐟">
+      <p class="stem"><button class="kgsay" data-say="Which one can swim?">🔊</button></p>
+      <div class="opts"><button>🐟</button><button>🐶</button><button>🐱</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+  </section>
   <section class="kgpane kgdone" data-pane="done">
     <div class="kganimal">🦊</div>
     <h2>Well done!</h2>
@@ -202,11 +215,19 @@ function show(n){
   i = (n + panes.length) % panes.length;
   panes.forEach(function(p,k){ p.classList.toggle("on", k===i); });
   tabs.forEach(function(t,k){ if(k===i) t.setAttribute("aria-current","true"); else t.removeAttribute("aria-current"); });
-  if (i === panes.length-1) next.style.display = "none"; else next.style.display = "";
+  next.style.display = (i === panes.length-1) ? "none" : "";
   window.scrollTo(0,0);
 }
 tabs.forEach(function(t,k){ t.addEventListener("click", function(){ show(k); }); });
 next.addEventListener("click", function(){ show(i+1); });
+var words = [["🍎","apple","تفاحة"],["🐜","ant","نملة"],["⚽","ball","كورة"],["🐦","bird","عصفور"],["🐱","cat","قطة"],["🚗","car","عربية"],["🐶","dog","كلب"],["🦆","duck","بطة"],["🥚","egg","بيضة"],["🐘","elephant","فيل"],["🐟","fish","سمكة"],["🐸","frog","ضفدعة"]];
+var wi = 0, big = document.getElementById("kgbig");
+function paint(){ big.querySelector(".pic").textContent = words[wi][0]; big.querySelector(".w").textContent = words[wi][1]; big.querySelector(".m").textContent = words[wi][2]; }
+function sayNow(){ try { var u = new SpeechSynthesisUtterance(words[wi][1]); u.lang = "en-GB"; u.rate = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
+document.getElementById("kgnextword").addEventListener("click", function(){ wi = (wi+1) % words.length; paint(); sayNow(); });
+document.getElementById("kgprev").addEventListener("click", function(){ wi = (wi+words.length-1) % words.length; paint(); sayNow(); });
+document.getElementById("kgplay").addEventListener("click", sayNow);
+paint();
 show(0);
 })();
 </script>
