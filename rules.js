@@ -304,7 +304,14 @@ window.RULES = {
   },
   'comparatives': {
     en: 'Comparatives: -er or more + adjective + than — bigger than, more beautiful than.',
-    ar: 'المقارنة: -er أو more + الصفة + than — bigger than · more beautiful than.'
+    ar: 'المقارنة: -er أو more + الصفة + than — bigger than · more beautiful than.',
+    words: [['big', 'كبير'], ['small', 'صغير'], ['tall', 'طويل'], ['short', 'قصير'],
+            ['fast', 'سريع'], ['slow', 'بطيء'], ['old', 'قديم / كبير في السن'], ['new', 'جديد'],
+            ['happy', 'مبسوط'], ['hot', 'سخن']],
+    lines: ['1 · Describing words first: The rabbit is <b>big</b>. The mouse is <b>small</b>.',
+            '2 · Then compare two things with <b>than</b>: The rabbit is <b>bigger than</b> the mouse.',
+            '3 · Spelling: big → bi<b>gg</b>er · happy → happ<b>ier</b> · nice → nic<b>er</b>',
+            '4 · Long words use <b>more</b>: beautiful → <b>more</b> beautiful <b>than</b>.']
   },
   'as-as-kids': {
     en: 'As … as: the same — as tall as, not as fast as.',
@@ -332,7 +339,17 @@ window.RULES = {
   },
   'wh-questions': {
     en: 'Wh- questions: what · where · when · who · why · how.',
-    ar: 'كلمات السؤال: what · where · when · who · why · how.'
+    ar: 'كلمات السؤال: what · where · when · who · why · how.',
+    words: [['Do you …?', 'هل انت …؟'], ['Does she …?', 'هل هي …؟'],
+            ["don't", 'لأ / مش'], ["doesn't", 'لأ / مش']],
+    lines: ['1 · First the yes / no question: <b>Do</b> you like football? — Yes, I <b>do</b>. / No, I <b>don\'t</b>.',
+            '2 · With he · she · it use <b>Does</b>: <b>Does</b> she live near the school? — Yes, she <b>does</b>.',
+            '3 · After <b>does</b> the verb has no -s: Does she <b>play</b>? (not plays)',
+            '4 · Then the wh- word goes first: <b>Where do</b> you live? · <b>What does</b> she like?']
+  },
+  'do-does-questions': {
+    en: 'Questions with do / does: Do you like football? — Yes, I do. Does she play tennis? — No, she doesn\'t.',
+    ar: 'السؤال بـ do و does: Do you …? و Does she …؟ والرد القصير Yes, I do / No, she doesn\'t.'
   },
   'wh-questions-review': {
     en: 'Wh- questions review: ask with what, where, when, who and answer with a full sentence.',
@@ -340,7 +357,13 @@ window.RULES = {
   },
   'possessive-adjectives': {
     en: 'Possessive adjectives: my · your · his · her · its · our · their.',
-    ar: 'صفات الملكية: my · your · his · her · its · our · their.'
+    ar: 'صفات الملكية: my · your · his · her · its · our · their.',
+    words: [['I → my', 'أنا → بتاعي'], ['you → your', 'انت → بتاعك'], ['he → his', 'هو → بتاعه'],
+            ['she → her', 'هي → بتاعها'], ['it → its', 'حاجة → بتاعها'], ['we → our', 'احنا → بتاعنا'],
+            ['they → their', 'هم → بتاعهم']],
+    lines: ['1 · The person words: <b>I · you · he · she · it · we · they</b>.',
+            '2 · The word that owns something changes with the person: <b>my</b> book · <b>your</b> bag · <b>his</b> pen · <b>her</b> cat · <b>our</b> school · <b>their</b> house.',
+            '3 · <b>its</b> has no apostrophe: The cat likes <b>its</b> food.']
   },
   'aan-some-any': {
     en: 'a / an for one · some in positive · any in questions and negatives.',

@@ -163,8 +163,6 @@ window.GROUPS = [
   { id: 'l1-06', emoji: '\u{1F524}', title: 'Pronouns and Articles' },
   { id: 'l1-07', emoji: '\u{1F9EE}', title: 'Quantities' },
   { id: 'l1-08', emoji: '❓', title: 'Questions and Sentences' },
-  { id: 'l1-09', emoji: '\u{1F517}', title: 'Conditionals and More' },
-  { id: 'l1-10', emoji: '\u{1F389}', title: 'Big Review' },
   { id: 'l1', emoji: '\u{1F4D7}', title: 'Level 1 · More Lessons' },
   { id: 'l2-01', emoji: '\u{1F3E0}', title: 'Unit 1 · Home' },
   { id: 'l2-02', emoji: '\u{1F3EB}', title: 'Unit 2 · School' },
@@ -177,7 +175,9 @@ window.GROUPS = [
   { id: 'l2-09', emoji: '\u{1F60A}', title: 'Unit 9 · Feelings' },
   { id: 'l2-10', emoji: '\u2708\u{FE0F}', title: 'Unit 10 · Travel' },
   { id: 'l2-11', emoji: '\u{1F6D2}', title: 'Unit 11 · Shopping' },
-  { id: 'l2-12', emoji: '\u{1F3C6}', title: 'Unit 12 · Big Review' }
+  { id: 'l2-12', emoji: '\u{1F3C6}', title: 'Unit 12 · Big Review' },
+  { id: 'l1-09', emoji: '\u{1F517}', title: 'Conditionals and More' },
+  { id: 'l1-10', emoji: '\u{1F389}', title: 'Big Review' },
 ];
 
 window.arNum = function (n) {
