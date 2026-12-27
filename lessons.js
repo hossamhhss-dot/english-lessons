@@ -681,6 +681,16 @@ window.LESSONS = [
     file: 'magic-box.html'
   },
   {
+    id: 'l1-test',
+    group: 'l1-08',
+    order: 102.5,
+    emoji: '🏁',
+    level: '1',
+    title: 'Level 1 · End of Level Test',
+    titleAr: 'اختبار آخر مستوى ١',
+    file: 'l1-test.html'
+  },
+  {
     id: 'prepositions',
     group: 'l1-08',
     order: 98,
