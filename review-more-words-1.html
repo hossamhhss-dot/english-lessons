@@ -120,7 +120,61 @@
   <section id="games">
     <div class="sechead"><span class="ico">🎯</span><h2>Games</h2></div>
 
-    <h3>Game 1 · Choose the right word</h3>
+    <h3>Game 1 · Match the pairs</h3>
+    <p>Tap the start of the sentence, then tap the right ending.</p>
+    <div class="qblock" data-match>
+      <div class="mcols">
+        <div class="mcol">
+          <button data-key="must">We must</button>
+          <button data-key="dont">Don't</button>
+          <button data-key="got">Omar has got</button>
+          <button data-key="should">You should</button>
+          <button data-key="shouldnt">You shouldn't</button>
+        </div>
+        <div class="mcol">
+          <button data-key="dont">be late!</button>
+          <button data-key="must">be at school at seven.</button>
+          <button data-key="shouldnt">take sweets.</button>
+          <button data-key="got">a big map.</button>
+          <button data-key="should">take a jacket.</button>
+        </div>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 2 · Race the clock ⏱️</h3>
+    <p>Five questions. 45 seconds. Watch the fox!</p>
+    <div class="qblock" data-race data-seconds="45">
+      <div class="race-head">
+        <span class="timer">45</span>
+        <span class="score">0</span>
+        <span class="mascot">🦊</span>
+      </div>
+      <div class="ritem" data-answer="must">
+        <p class="stem">We ______ be at school at seven.</p>
+        <div class="opts"><button>must</button><button>mustn't</button><button>shouldn't</button></div>
+      </div>
+      <div class="ritem" data-answer="Don't">
+        <p class="stem">______ be late!</p>
+        <div class="opts"><button>Don't</button><button>Let's</button><button>Please</button></div>
+      </div>
+      <div class="ritem" data-answer="has got">
+        <p class="stem">Omar ______ a big map.</p>
+        <div class="opts"><button>have got</button><button>has got</button><button>haven't got</button></div>
+      </div>
+      <div class="ritem" data-answer="shouldn't">
+        <p class="stem">You ______ take sweets. Take an apple.</p>
+        <div class="opts"><button>should</button><button>shouldn't</button><button>must</button></div>
+      </div>
+      <div class="ritem" data-answer="Let's">
+        <p class="stem">______ go together!</p>
+        <div class="opts"><button>Let's</button><button>Don't</button><button>Must</button></div>
+      </div>
+      <button class="check" data-start>Start the race!</button>
+      <p class="result" data-result></p>
+    </div>
+
+    <h3>Game 3 · Choose the right word</h3>
 
     <div class="qblock" data-quiz data-answer="must">
       <p class="stem">We ______ be at school at seven. <span class="blank"></span></p>
@@ -150,7 +204,7 @@
       <p class="result" data-result></p>
     </div>
 
-    <h3>Game 2 · Build the sentence</h3>
+    <h3>Game 4 · Build the sentence</h3>
     <div class="qblock" data-build data-answer="You should take a jacket">
       <p class="stem">Tap the words in order.</p>
       <div class="slot"></div>
