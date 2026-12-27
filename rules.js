@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-51-at-the-shop': {
+    en: "Shop words: buy, sell, price, cheap, expensive, change, receipt. How much is it? It is twenty pounds.",
+    ar: "كلمات الشراء: price · cheap · expensive · change · receipt."
+  },
+  'l2-52-the-shopping-list': {
+    en: "Reading a list and price tags, adding the prices and finding the total.",
+    ar: "اقرا اللستة والأسعار واجمع الإجمالي."
+  },
+  'l2-53-how-much-is-it': {
+    en: "Listening for the price and matching it to the item (is for one, are for many).",
+    ar: "اسمع السعر وطابقه بالحاجة."
+  },
+  'l2-54-my-shopping-list': {
+    en: "Writing a list with prices, the total and one sentence about your money.",
+    ar: "اكتب لستة بأسعار وإجمالي."
+  },
+  'l2-55-unit-11-review': {
+    en: "Unit 11 test: shopping words, prices and lists.",
+    ar: "اختبار الوحدة ١١: المحل والأسعار واللستة."
+  },
   'l2-46-how-do-you-travel': {
     en: "Transport with by: by bus, by train, by plane, by bike, and on foot for walking.",
     ar: "المواصلات: by bus / by train و on foot للمشي."
