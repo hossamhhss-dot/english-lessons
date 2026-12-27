@@ -948,7 +948,7 @@
     document.getElementById('sname').textContent = state.student.name;
     window.__lastLessons = state.lessons || [];
     myProgress = UI.progressOf(state.progress, lesson.id);
-    if ((state.lessons || []).indexOf(lesson.id) < 0 && !hasWork()) { locked = true; showLocked(); return; }
+    if ((state.lessons || []).indexOf(lesson.id) < 0 && !hasWork()) { locked = true; showLocked(); }
     totalStars = sumStars(state);
     var p = UI.progressOf(state.progress, lesson.id);
     if (p) {
