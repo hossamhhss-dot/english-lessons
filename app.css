@@ -454,3 +454,16 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
   .lvl .gchev{order:2;margin-inline-start:auto}
   .lvl .lcount,.lvl .here{order:3}
 }
+
+/* Narrow screens: a level or group header puts its name on the first line and its counters
+   on the next, so both numbers always show in full instead of being squeezed to an ellipsis. */
+@media (max-width:560px){
+  .lvl>summary.lvlhead,.grp>summary.grphead{flex-wrap:wrap;row-gap:7px}
+  .lvl .lname,.grp .gname{flex:1 1 60%;min-width:0;order:1}
+  .lvl .lemoji,.grp .gemoji{order:0}
+  .lvl .gchev,.grp .gchev{order:2;margin-inline-start:auto;flex:0 0 auto}
+  .lvl .lcount,.grp .gcount,.lvl .here,.grp .here{
+    order:3;flex:0 0 auto;min-width:max-content;overflow:visible;text-overflow:clip;
+  }
+  .lvl .lcount,.grp .gcount{font-size:.82rem}
+}
