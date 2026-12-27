@@ -186,6 +186,7 @@ window.GROUPS = [
   { id: 'l2-12', emoji: '\u{1F3C6}', title: 'Unit 12 · Big Review' },
   { id: 'l1-09', emoji: '\u{1F517}', title: 'Present Perfect and Conditionals' },
   { id: 'l1-10', emoji: '\u{1F389}', title: 'Final Reviews' },
+  { id: 'l3-01', emoji: '\u{1F4D8}', title: 'B1 Grammar' },
 ];
 
 window.arNum = function (n) {
