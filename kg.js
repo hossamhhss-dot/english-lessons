@@ -102,8 +102,9 @@
   var nav = '<nav class="kgtabs" aria-label="Lesson sections" data-own-nav>' +
     '<div class="kgscroll">' +
     STEPS.map(function (t, i) {
+      var label = (K.labels && K.labels[t[0]]) || t[2];
       return '<button class="kgtab" data-step="' + t[0] + '"' + (i === 0 ? ' aria-current="true"' : '') +
-        '><span class="i" aria-hidden="true">' + t[1] + '</span><span class="l">' + t[2] + '</span></button>';
+        '><span class="i" aria-hidden="true">' + t[1] + '</span><span class="l">' + label + '</span></button>';
     }).join('') +
     '</div><span class="kgpill">' + h(K.pill || K.title) + '</span></nav>';
 

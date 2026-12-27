@@ -18,9 +18,9 @@
   <header class="hero">
     <p class="kicker">Level 2 · Start Here</p>
     <h1>Placement Test</h1>
-    <p class="sub">Fifteen questions. Take your time. This tells us where to start.</p>
+    <p class="sub">Eighteen questions. Take your time. This tells us where to start.</p>
     <div class="rule">
-      <div>Answer all 15 questions, then press <b>Check my answers</b>.</div>
+      <div>Answer all 18 questions, then press <b>Check my answers</b>.</div>
       <div>No stars, no timer. Just show me what you know. 🙂</div>
       <div>Answer every question, then read your level.</div>
     </div>
@@ -29,7 +29,7 @@
   <section id="start">
     <div class="sechead"><span class="ico">🎯</span><h2>Before you start</h2></div>
     <p>Read the sentence and tap the best word. If you are not sure, guess and go on.</p>
-    <p class="partnote">15 questions · about 5 minutes</p>
+    <p class="partnote">18 questions · about 6 minutes</p>
   </section>
 
   <section id="test">
@@ -161,6 +161,30 @@
           <button>under</button>
         </div>
       </div>
+      <div class="qblock" data-q data-answer="half past seven">
+        <p class="stem">16. It is 7:30. We say: ______</p>
+        <div class="opts">
+          <button>half past seven</button>
+          <button>seven o'clock</button>
+          <button>half past eight</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="six o'clock">
+        <p class="stem">17. It is 6:00 in the morning. We say: ______</p>
+        <div class="opts">
+          <button>six o'clock</button>
+          <button>half past six</button>
+          <button>six to</button>
+        </div>
+      </div>
+      <div class="qblock" data-q data-answer="at">
+        <p class="stem">18. I wake up ______ six o'clock.</p>
+        <div class="opts">
+          <button>at</button>
+          <button>on</button>
+          <button>in</button>
+        </div>
+      </div>
 
       <button class="check" data-check>Check my answers</button>
       <p class="result" data-result></p>
@@ -192,17 +216,17 @@
       var n = parseInt(txt, 10);
       if (isNaN(n)) n = 0;
       var title, text;
-      if (n >= 11) {
+      if (n >= 13) {
         title = 'Start at Level 2 · Unit 1';
         text = 'Strong! You know the little words and the basic sentences. Start the Level 2 course from Unit 1.';
-      } else if (n >= 6) {
+      } else if (n >= 7) {
         title = 'Start at Level 1 · around Lesson 20';
         text = 'Good! You know a lot of words. Go back over the middle of Level 1 first, then come to Level 2.';
       } else {
         title = 'Start at Level 1 · Lesson 1';
         text = 'Let us build from the beginning. Level 1 starts with easy words and short sentences, and you will catch up fast.';
       }
-      document.getElementById('lvlscore').textContent = txt || '0 / 15';
+      document.getElementById('lvlscore').textContent = txt || '0 / 18';
       document.getElementById('lvltitle').textContent = title;
       document.getElementById('lvltext').textContent = text;
       document.getElementById('lvl').style.display = 'block';
