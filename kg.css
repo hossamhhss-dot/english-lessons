@@ -28,19 +28,19 @@ body.pal-h { --bg:#F2F5FA; --card:#FFFFFF; --accent:#4A6C8F; --soft:#DFE8F3; --i
 /* ---- the step strip: one row, icon + short word, scrolls sideways ---- */
 .kgtabs { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px;
   padding: 4px 0 10px; background: var(--bg); }
-.kgscroll { flex: 1 1 auto; min-width: 0; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden;
+.kgscroll { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden;
   padding: 4px 20px 6px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent); }
 .kgscroll::-webkit-scrollbar { display: none; }
-.kgtab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 13px;
+.kgtab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 10px;
   border: 0; border-radius: 999px; background: var(--card); font: inherit; font-size: 15px; font-weight: 900;
   color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 rgba(30,42,90,.12); white-space: nowrap; }
 .kgtab .i { font-size: 19px; line-height: 1; }
 .kgtab[aria-current] { background: var(--soft); box-shadow: 0 0 0 3px var(--accent), 0 3px 0 rgba(30,42,90,.10);
   transform: translateY(-2px); }
-.kgpill { flex: 0 0 auto; background: var(--card); border-radius: 999px; padding: 7px 11px; white-space: nowrap;
-  font-weight: 900; font-size: 15px; box-shadow: 0 3px 0 rgba(30,42,90,.10); }
+.kgpill { flex: 0 0 auto; background: var(--card); border-radius: 999px; padding: 6px 9px; white-space: nowrap;
+  font-weight: 900; font-size: 14px; box-shadow: 0 3px 0 rgba(30,42,90,.10); }
 
 /* ---- panes ---- */
 .kgpane { display: none; flex: 1; }
