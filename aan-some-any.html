@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🍎","an apple","تفاحة"],["🍌","a banana","موزة"],["🍞","some bread","عيش"],["🥛","some milk","لبن"],["🍏","any apples","أي تفاح"],["🧃","any juice","أي عصير"],["☕","a cup","كوباية"],["🥚","an egg","بيضة"],["🧀","some cheese","جبنة"],["💧","any water","أي مية"],["📦","a box","علبة"],["🍊","an orange","برتقانة"]]};</script>
 <script>
 /* App glue for a / an / some / any (Milo & Lina's Picnic Basket). The lesson itself is the Meta artifact
    unchanged, stored as four gzipped base64 parts (aan-p1.b64..aan-p4.b64). It is a TAB lesson: Story, Words,
@@ -133,6 +135,8 @@
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);

@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🐘","as big as","بنفس حجم"],["🦒","as tall as","بنفس طول"],["🐆","as fast as","بنفس سرعة"],["👴","as old as","بنفس سن"],["🏋️","as heavy as","بنفس وزن"],["💪","as strong as","بنفس قوة"],["🧊","as cold as","بنفس برودة"],["🔥","as hot as","بنفس حرارة"],["🍯","as sweet as","بنفس حلاوة"],["🤫","as quiet as","بنفس هدوء"],["⚖️","not as ... as","مش زي"],["🟰","the same as","نفس زي"]]};</script>
 <script>
 /* App glue for As … as (The Twin Treasure). The lesson itself is the Meta artifact unchanged, stored
    as four gzipped base64 parts (aas-p1.b64..aas-p4.b64). Its own <section id> blocks are the five app
@@ -116,6 +118,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     tagTitles();
     installCapture();
     var n = 0;

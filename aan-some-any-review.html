@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🧊","fridge","تلاجة"],["🗄️","cupboard","دولاب"],["📝","shopping list","ليستة المشتريات"],["🍳","kitchen","مطبخ"],["🍾","bottle","إزازة"],["🛍️","packet","كيس"],["🥫","tin","علبة صفيح"],["🫙","jar","برطمان"],["🍞","slice","شريحة"],["🧩","piece","قطعة"],["✅","enough","كفاية"],["🫙","empty","فاضي"]]};</script>
 <script>
 /* App glue for Review: a / an / some / any (The Missing Picnic Basket). The lesson itself is the Meta artifact
    unchanged, stored as four gzipped base64 parts (aanr-p1.b64..aanr-p4.b64). Sections: story, rule, game, quiz,
@@ -139,6 +141,8 @@
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
