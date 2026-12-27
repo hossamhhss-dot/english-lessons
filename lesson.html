@@ -665,22 +665,43 @@
     rewardStyles(doc);
     makeHud(doc);
     setCoins(coinLesson());
+    function awardIfNew(el) {
+      if (!el || !el.classList || el.__elCoined) return;
+      if (!(el.classList.contains('correct') || el.classList.contains('ok'))) return;
+      var key = rewardKeyFor(el);
+      if (key) { if (coinAwarded[key]) return; coinAwarded[key] = 1; }
+      el.__elCoined = true;
+      addCoin(el);
+    }
+    function scanCorrect() {
+      try {
+        var hit = doc.querySelectorAll('.correct, .ok');
+        for (var i = 0; i < hit.length; i++) awardIfNew(hit[i]);
+      } catch (e) {}
+    }
     var mo = new win.MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
-        if (m.type !== 'attributes' || m.attributeName !== 'class') continue;
-        var el = m.target;
-        if (!el || !el.classList) continue;
-        if (!(el.classList.contains('correct') || el.classList.contains('ok'))) continue;
-        if (el.__elCoined) continue;
-        var key = rewardKeyFor(el);
-        if (key) { if (coinAwarded[key]) continue; coinAwarded[key] = 1; }
-        el.__elCoined = true;
-        addCoin(el);
+        if (m.type === 'attributes') { awardIfNew(m.target); continue; }
+        if (m.type === 'childList') {
+          var added = m.addedNodes || [];
+          for (var j = 0; j < added.length; j++) {
+            var n = added[j];
+            if (!n || n.nodeType !== 1) continue;
+            awardIfNew(n);
+            if (n.querySelectorAll) {
+              var inner = n.querySelectorAll('.correct, .ok');
+              for (var q = 0; q < inner.length; q++) awardIfNew(inner[q]);
+            }
+          }
+        }
       }
     });
-    mo.observe(doc.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    mo.observe(doc.body, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
     doc.__elMo = mo;
+    /* React swaps whole buttons instead of changing their class, so also sweep the page. */
+    if (doc.__elScan) clearInterval(doc.__elScan);
+    doc.__elScan = win.setInterval(scanCorrect, 900);
   }
   function celebrate() {
     if (celebratedNow) return;
