@@ -92,6 +92,53 @@
   var lastSig = null;
   var view = null;   /* null = chooser, 'general' = general course, '<book id>' = her book */
 
+  function fmtDay(iso) {
+    if (!iso) return '';
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) { return String(iso).slice(0, 10); }
+  }
+
+  function loadAchievements(student) {
+    var box = document.getElementById('achlist');
+    if (!box) return;
+    SB.rpc('achievements_list', { p_token: UI.session().token }).then(function (rows) {
+      rows = rows || [];
+      var totalCoins = 0, done = [];
+      rows.forEach(function (r) {
+        totalCoins += (r.best_coins || 0);
+        if (r.first_done_at) done.push(r);
+      });
+      var tot = document.getElementById('cointotal');
+      if (tot) tot.textContent = totalCoins;
+      if (!rows.length) {
+        box.innerHTML = '<p class="sub">لسه ما خلصتيش درس. اختاري درس وابدأي! 💪</p>';
+        return;
+      }
+      done.sort(function (a, b) { return String(b.first_done_at).localeCompare(String(a.first_done_at)); });
+      var html = '';
+      done.forEach(function (r) {
+        var l = window.lessonById(r.lesson_id) || { title: r.lesson_id, emoji: '📘' };
+        var hw = (r.best_hw_score != null && r.best_hw_max) ? (r.best_hw_score + ' / ' + r.best_hw_max) : '—';
+        var plays = (r.plays || 1);
+        html += '<div class="achrow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;' +
+          'padding:10px 0;border-bottom:1px solid #EEF1F7">' +
+          '<b style="flex:1 1 100%;font-size:1rem">' + (l.emoji || '📘') + ' ' + (l.title || r.lesson_id) + '</b>' +
+          '<span class="chip">⭐ ' + (r.best_stars || 0) + '</span>' +
+          '<span class="chip">🪙 ' + (r.best_coins || 0) + '</span>' +
+          '<span class="chip">الواجب ' + hw + '</span>' +
+          '<span class="chip">' + fmtDay(r.first_done_at) + '</span>' +
+          (plays > 1 ? '<span class="chip">اتعملت ' + plays + ' مرات</span>' : '') +
+          '</div>';
+      });
+      box.innerHTML = html;
+    }).catch(function (e) {
+      box.innerHTML = '<p class="sub">مش قادر أجيب الإنجازات دلوقتي.</p>';
+      console.error(e);
+    });
+  }
+
   function render(state) {
     var sig = JSON.stringify(state);
     if (sig === lastSig) return;
@@ -112,8 +159,19 @@
     var starBar = document.createElement('div');
     starBar.className = 'starbar';
     starBar.innerHTML = '<span class="big">⭐ ' + totalStars + '</span>' +
-      '<span class="lbl">مجموع نجومك في كل الدروس</span>';
+      '<span class="big">🪙 <span id="cointotal">0</span></span>' +
+      '<span class="lbl">مجموع نجومك وعملاتك في كل الدروس</span>';
     main.appendChild(starBar);
+
+    /* إنجازاتي: what she has done in every lesson, kept on the server */
+    var achCard = document.createElement('div');
+    achCard.className = 'card';
+    achCard.id = 'achcard';
+    achCard.innerHTML = '<h2>إنجازاتي 🏅</h2>' +
+      '<p class="sub">كل درس خلصتيه، وتاريخه، ونجومه وعملاته ودرجة واجبه.</p>' +
+      '<div id="achlist"><p class="sub">بجيب إنجازاتك…</p></div>';
+    main.appendChild(achCard);
+    loadAchievements(student);
 
     /* her book (set by the teacher) — only she sees it */
     var books = window.BOOKS || [];
