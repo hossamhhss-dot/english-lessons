@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-41-how-do-you-feel': {
+    en: "Feelings with feel + adjective: How do you feel? I feel happy. She feels sad. Why? Because ...",
+    ar: "الإحساس: I feel happy / she feels sad."
+  },
+  'l2-42-two-friends': {
+    en: "A story has who, a problem, a feeling, a solution and an end.",
+    ar: "القصة: مين · مشكلة · إحساس · حل · نهاية."
+  },
+  'l2-43-how-does-he-feel': {
+    en: "Listening: the reason tells you the feeling (tired, excited, sad, proud, scared).",
+    ar: "اسمع السبب تعرف الإحساس."
+  },
+  'l2-44-a-message-to-a-friend': {
+    en: "Writing a kind message: I am sorry you feel sad, Do you want to talk, Let us ...",
+    ar: "رسالة طيبة: أنا آسف · عايز نتكلم؟"
+  },
+  'l2-45-unit-9-review': {
+    en: "Unit 9 test: feelings, story parts and a kind message.",
+    ar: "اختبار الوحدة ٩: الإحساس والقصة والرسالة."
+  },
   'l2-36-jobs': {
     en: "Job words and what people do: What does he do? He is a teacher. He works in a school.",
     ar: "المهن: بيشتغل إيه؟ وفين؟"
