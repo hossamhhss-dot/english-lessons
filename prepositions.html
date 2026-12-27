@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["📦","in","في"],["🔝","on","على"],["⬇️","under","تحت"],["🙈","behind","ورا"],["🚶","in front of","قدام"],["↔️","next to","جنب"],["🔀","between","بين"],["⬆️","above","فوق"],["⬇️","below","تحت"],["📍","near","قريب من"],["📥","inside","جوه"],["🔁","opposite","قصاد"]]};</script>
 <script>
 /* App glue for Prepositions (in · on · under · behind · in front of · next to · between · above). The
    lesson itself is the Meta artifact unchanged, stored as four gzipped base64 parts (pre-p1.b64..pre-p4.b64).
@@ -156,6 +158,8 @@
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);

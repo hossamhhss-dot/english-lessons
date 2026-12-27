@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🏃","running","بيجري"],["🏊","swimming","بيعوم"],["🍽️","eating","بياكل"],["📖","reading","بيقرأ"],["✍️","writing","بيكتب"],["🍳","cooking","بيطبخ"],["⚽","playing","بيلعب"],["😴","sleeping","بينام"],["🌧️","raining","بتمطر"],["👕","wearing","لابس"],["🎤","singing","بيغني"],["💃","dancing","بيرقص"]]};</script>
 <script>
 (function () {
   var parts = ['pc-kids-v3-p1.gz', 'pc-kids-v3-p2.gz', 'pc-kids-v3-p3.gz', 'pc-kids-v3-p4.gz'];
@@ -24,6 +26,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
   }).catch(function (e) {
     var el = document.getElementById('ld');
     if (el) el.textContent = 'Could not load the lesson: ' + e.message;

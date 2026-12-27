@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🛍️","bought","اشترى"],["👩‍🏫","taught","درّس"],["🧠","thought","افتكر"],["🧤","caught","مسك"],["📦","brought","جاب"],["🔍","found","لقى"],["🗣️","told","حكى"],["😊","felt","حس"],["🚪","left","مشي"],["🤝","met","قابل"],["📮","sent","بعت"],["💰","spent","صرف"]]};</script>
 <script>
 /* App glue for the Past Simple review. The lesson itself (psr-p1..p4.gz) is the Meta artifact
    unchanged plus the homework capture script. */
@@ -129,6 +131,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     glue();
   }).catch(function (e) {
     var el = document.getElementById('ld');

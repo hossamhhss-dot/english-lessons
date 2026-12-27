@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["👤","my","بتاعي"],["🫵","your","بتاعك"],["👦","his","بتاعه"],["👧","her","بتاعها"],["🐕","its","بتاعه"],["👥","our","بتاعنا"],["👨‍👩‍👧","their","بتاعهم"],["🎒","my bag","شنطتي"],["🚗","his car","عربيته"],["🪆","her doll","عروستها"],["🏠","our house","بيتنا"],["🌳","their garden","جنينة بيتهم"]]};</script>
 <script>
 /* App glue for Possessive Adjectives (my · your · his · her · its · our · their). The lesson itself is the
    Meta artifact unchanged, stored as four gzipped base64 parts (pos-p1.b64..pos-p4.b64). Its own <section id>
@@ -139,6 +141,8 @@
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);
