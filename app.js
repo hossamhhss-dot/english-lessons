@@ -283,7 +283,9 @@ window.numberLessons = function (list) {
     .slice().sort(function (a, b) { return a.order - b.order; });
   var perLevel = {};
   for (i = 0; i < sorted.length; i++) {
-    k = window.levelKeyOf(sorted[i]);
+    /* a school book is numbered inside itself, so a second book starts again at 1 and the
+       first book's numbers never move */
+    k = sorted[i].book ? 'book:' + sorted[i].book : window.levelKeyOf(sorted[i]);
     perLevel[k] = (perLevel[k] || 0) + 1;
     sorted[i].num = perLevel[k];      /* what a person reads: 1, 2, 3 inside its own level */
     sorted[i].numGlobal = i + 1;      /* its place in the whole track, kept for reference */
