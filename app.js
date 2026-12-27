@@ -155,6 +155,10 @@ window.GROUPS = [
   { id: 'kg-f', emoji: '👋', title: 'KG · Greetings and Classroom' },
   { id: 'kg-g', emoji: '🧸', title: 'KG · Toys and Clothes' },
   { id: 'kg-h', emoji: '🌦', title: 'KG · Weather and Actions' },
+  { id: 'read-01', emoji: '\u{1F508}', title: 'Reading · Letter Sounds' },
+  { id: 'read-02', emoji: '\u{1F9E9}', title: 'Reading · Blending' },
+  { id: 'read-03', emoji: '\u{1F440}', title: 'Reading · Sight Words' },
+  { id: 'read-04', emoji: '\u{1F4D6}', title: 'Reading · First Sentences' },
   { id: 'l1-01', emoji: '☀️', title: 'Present Tenses' },
   { id: 'l1-02', emoji: '\u{1F570}\u{FE0F}', title: 'Past Tenses' },
   { id: 'l1-03', emoji: '\u{1F52E}', title: 'Future' },
@@ -203,6 +207,7 @@ window.groupKeyOf = function (l) {
    number restarts inside each level. */
 window.LEVELS = [
   { id: 'kg', emoji: '\u{1F9F8}', title: 'KG' },
+  { id: 'read', emoji: '\u{1F4D6}', title: 'First Reading' },
   { id: 'l1', emoji: '\u{1F4D7}', title: 'Level 1' },
   { id: 'l2', emoji: '\u{1F4D8}', title: 'Level 2' },
   { id: 'l3', emoji: '\u{1F680}', title: 'Level 3' }
@@ -216,6 +221,7 @@ window.levelKeyOf = function (l) {
   if (l.level != null) {
     var v = String(l.level);
     if (v === 'kg') return 'kg';
+    if (v === 'read') return 'read';
     if (v === '1' || v === 'l1') return 'l1';
     if (v === '2' || v === 'l2') return 'l2';
     if (v === '3' || v === 'l3') return 'l3';
