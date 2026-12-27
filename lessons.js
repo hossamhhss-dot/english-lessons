@@ -544,6 +544,51 @@ window.LESSONS = [
     file: 'l2-20-unit-4-review.html'
   },
   {
+    id: 'l2-21-whats-the-weather-like',
+    order: 66,
+    emoji: '🌤️',
+    level: 2,
+    title: "L2 · What's the Weather Like?",
+    titleAr: 'المستوى ٢ · الجو عامل إيه؟',
+    file: 'l2-21-whats-the-weather-like.html'
+  },
+  {
+    id: 'l2-22-four-seasons',
+    order: 67,
+    emoji: '🍂',
+    level: 2,
+    title: 'L2 · Four Seasons',
+    titleAr: 'المستوى ٢ · الفصول الأربعة واللبس',
+    file: 'l2-22-four-seasons.html'
+  },
+  {
+    id: 'l2-23-now-or-always',
+    order: 68,
+    emoji: '⏰',
+    level: 2,
+    title: 'L2 · Now or Always',
+    titleAr: 'المستوى ٢ · دلوقتي ولا دايمًا؟',
+    file: 'l2-23-now-or-always.html'
+  },
+  {
+    id: 'l2-24-my-weather-diary',
+    order: 69,
+    emoji: '📔',
+    level: 2,
+    title: 'L2 · My Weather Diary',
+    titleAr: 'المستوى ٢ · اكتب يوميات الجو',
+    file: 'l2-24-my-weather-diary.html'
+  },
+  {
+    id: 'l2-25-unit-5-review',
+    order: 70,
+    emoji: '🏅',
+    level: 2,
+    title: 'L2 · Unit 5 Review & Test',
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٥',
+    file: 'l2-25-unit-5-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
