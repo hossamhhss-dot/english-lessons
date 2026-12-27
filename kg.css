@@ -1,0 +1,113 @@
+/* Mrs Asmaa — KG template (v1). One stylesheet for all 36 KG lessons.
+   A KG lesson page only declares window.KG and loads this + kg.js, so changing
+   the KG look never touches the other 105 lessons. */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap');
+
+html, body { margin: 0; padding: 0; }
+body.kg {
+  --bg: #EEF4FF; --card: #FFFFFF; --accent: #3B5BFF; --soft: #DCE6FF;
+  --ink: #1E2A5A; --line: #DDE3F0; --good: #39B54A; --warn: #FFC531;
+  --muted: #7A8496; --sun: #FFF3D6;
+  background: var(--bg); color: var(--ink);
+  font-family: 'Fredoka', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+/* one cheerful palette per KG group; a lesson may nudge it with inline --vars */
+body.pal-a { --bg:#EEF4FF; --card:#FFFFFF; --accent:#3B5BFF; --soft:#DCE6FF; --ink:#1E2A5A; }
+body.pal-b { --bg:#FFF6FB; --card:#FFFFFF; --accent:#E0457B; --soft:#FFE0EE; --ink:#3A1230; }
+body.pal-c { --bg:#F1FBF2; --card:#FFFFFF; --accent:#1F9E5A; --soft:#D8F5E2; --ink:#123A22; }
+body.pal-d { --bg:#FFF7EC; --card:#FFFFFF; --accent:#E8761F; --soft:#FFE6C9; --ink:#4A2708; }
+body.pal-e { --bg:#FFF2EE; --card:#FFFFFF; --accent:#E2653F; --soft:#FFDDD2; --ink:#47200F; }
+body.pal-f { --bg:#EFF9FF; --card:#FFFFFF; --accent:#1B8FD6; --soft:#D6EEFF; --ink:#0F2E42; }
+body.pal-g { --bg:#F7F1FF; --card:#FFFFFF; --accent:#7A4BE0; --soft:#E9DEFF; --ink:#2A1747; }
+body.pal-h { --bg:#F2F5FA; --card:#FFFFFF; --accent:#4A6C8F; --soft:#DFE8F3; --ink:#1D2C3A; }
+
+.kgwrap { max-width: 560px; margin: 0 auto; padding: 10px 14px 26px; min-height: 100vh;
+  display: flex; flex-direction: column; box-sizing: border-box; }
+
+/* ---- the step strip: one row, icon + short word, scrolls sideways ---- */
+.kgtabs { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px;
+  padding: 4px 0 10px; background: var(--bg); }
+.kgscroll { flex: 1 1 auto; min-width: 0; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden;
+  padding: 4px 20px 6px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
+.kgscroll::-webkit-scrollbar { display: none; }
+.kgtab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 13px;
+  border: 0; border-radius: 999px; background: var(--card); font: inherit; font-size: 15px; font-weight: 900;
+  color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 rgba(30,42,90,.12); white-space: nowrap; }
+.kgtab .i { font-size: 19px; line-height: 1; }
+.kgtab[aria-current] { background: var(--soft); box-shadow: 0 0 0 3px var(--accent), 0 3px 0 rgba(30,42,90,.10);
+  transform: translateY(-2px); }
+.kgpill { flex: 0 0 auto; background: var(--card); border-radius: 999px; padding: 7px 11px; white-space: nowrap;
+  font-weight: 900; font-size: 15px; box-shadow: 0 3px 0 rgba(30,42,90,.10); }
+
+/* ---- panes ---- */
+.kgpane { display: none; flex: 1; }
+.kgpane.on { display: block; }
+.kghead { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 20px;
+  font-size: 34px; font-weight: 700; text-align: center; line-height: 1.15; }
+.kgsay { width: 56px; height: 56px; flex: 0 0 auto; border: 0; border-radius: 50%; background: var(--accent);
+  color: #fff; font-size: 24px; cursor: pointer; box-shadow: 0 5px 0 rgba(30,42,90,.22); }
+.kgsay:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(30,42,90,.22); }
+
+/* ---- cards ---- */
+.kggrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.kgcard { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; background: var(--card); border: 0; border-radius: 26px; padding: 30px 10px 20px; cursor: pointer;
+  box-shadow: 0 7px 0 rgba(30,42,90,.10); min-height: 200px; font: inherit; }
+.kgcard:active { transform: translateY(3px); box-shadow: 0 4px 0 rgba(30,42,90,.10); }
+.kgbadge { position: absolute; top: 10px; left: 10px; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--c, var(--accent)); color: #fff; font-size: 19px; font-weight: 900; line-height: 36px;
+  text-align: center; }
+.kgcard .pic { font-size: 74px; line-height: 1.05; }
+.kgcard .w { display: block; font-size: 26px; font-weight: 700; color: var(--c, var(--accent)); }
+.kgcard .m { display: block; font-size: 16px; font-weight: 700; color: var(--muted); margin: 0; }
+
+/* ---- one big card (Listen) ---- */
+.kgbig { display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--card);
+  border-radius: 28px; padding: 26px 16px; box-shadow: 0 7px 0 rgba(30,42,90,.10); }
+.kgbig .pic { font-size: 120px; line-height: 1; }
+.kgbig .w { font-size: 40px; font-weight: 700; color: var(--accent); }
+.kgbig .m { font-size: 20px; font-weight: 700; color: var(--muted); }
+.kgpager { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+
+/* ---- games ---- */
+.qblock { background: var(--card); border-radius: 22px; padding: 16px; margin: 0 0 14px;
+  box-shadow: 0 6px 0 rgba(30,42,90,.09); }
+.qblock .stem { display: flex; justify-content: center; margin: 0 0 10px; }
+.qblock .opts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.qblock .opts button { font: inherit; font-size: 38px; padding: 10px 16px; border-radius: 20px; min-width: 84px;
+  border: 3px solid var(--line); background: #fff; cursor: pointer; }
+.qblock .opts button.on { border-color: var(--accent); background: var(--soft); }
+.qblock .opts button.ok { border-color: var(--good) !important; background: #E7FBEF !important; }
+.qblock .opts button.no { border-color: var(--warn) !important; background: #FFF6E0 !important; }
+.check { display: block; margin: 12px auto 0; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer;
+  border: 0; border-radius: 999px; padding: 10px 24px; background: var(--accent); color: #fff;
+  box-shadow: 0 4px 0 rgba(30,42,90,.22); }
+.check:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(30,42,90,.22); }
+.result { margin: 12px 0 0; text-align: center; font-weight: 700; font-size: 18px; color: var(--accent); }
+.mcols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mcol { display: grid; gap: 10px; align-content: start; }
+.mcol button { padding: 16px 10px; border: 3px solid var(--line); border-radius: 18px; background: #fff;
+  color: var(--ink); font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
+.mcol button.on { border-color: var(--accent); background: var(--soft); }
+.mcol button.ok { border-color: var(--good); background: #E7FBEF; }
+.mcol button.no { border-color: var(--warn); background: #FFF6E0; }
+
+/* ---- done ---- */
+.kgdone { text-align: center; }
+.kganimal { font-size: 104px; margin: 6px 0; }
+.kgdone h2 { font-size: 34px; font-weight: 700; margin: 0 0 10px; }
+.kgstars { font-size: 44px; margin: 6px 0 10px; }
+.kgletters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0; }
+.kgletters span { width: 46px; height: 46px; border-radius: 14px; background: var(--card); font-weight: 700;
+  font-size: 21px; line-height: 46px; text-align: center; box-shadow: 0 4px 0 rgba(30,42,90,.08); }
+
+/* ---- foot ---- */
+.kgfoot { margin-top: auto; padding-top: 18px; display: flex; justify-content: center; }
+.kgnext { border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 21px;
+  font-weight: 700; padding: 15px 30px; cursor: pointer; box-shadow: 0 6px 0 rgba(30,42,90,.22); }
+.kgnext:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(30,42,90,.22); }
+
+#hw-record { display: none; }

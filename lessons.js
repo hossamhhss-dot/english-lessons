@@ -459,6 +459,51 @@ window.LESSONS = [
     file: 'kg-01-letters-a-f.html'
   },
   {
+    id: 'kg-02-letters-g-l',
+    group: 'kg-a',
+    order: 3,
+    emoji: '🔤',
+    title: 'KG · G–L',
+    titleAr: 'الحروف G · H · I · J · K · L',
+    file: 'kg-02-letters-g-l.html'
+  },
+  {
+    id: 'kg-03-letters-m-r',
+    group: 'kg-a',
+    order: 4,
+    emoji: '🔤',
+    title: 'KG · M–R',
+    titleAr: 'الحروف M · N · O · P · Q · R',
+    file: 'kg-03-letters-m-r.html'
+  },
+  {
+    id: 'kg-04-letters-s-x',
+    group: 'kg-a',
+    order: 5,
+    emoji: '🔤',
+    title: 'KG · S–X',
+    titleAr: 'الحروف S · T · U · V · W · X',
+    file: 'kg-04-letters-s-x.html'
+  },
+  {
+    id: 'kg-05-letters-y-z',
+    group: 'kg-a',
+    order: 6,
+    emoji: '🔤',
+    title: 'KG · Y–Z',
+    titleAr: 'الحروف Y · Z',
+    file: 'kg-05-letters-y-z.html'
+  },
+  {
+    id: 'kg-06-review-a-z',
+    group: 'kg-a',
+    order: 7,
+    emoji: '⭐',
+    title: 'KG · Review A–Z',
+    titleAr: 'مراجعة الحروف A – Z',
+    file: 'kg-06-review-a-z.html'
+  },
+  {
     id: 'l2-06-one-and-many',
     order: 87,
     emoji: '🧸',
