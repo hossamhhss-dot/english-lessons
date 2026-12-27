@@ -343,6 +343,12 @@ UI.grouped = function (host, lessons, makeCard, opts) {
     lvBody.className = 'lvlbody';
     gl.forEach(function (g) {
       var finished = finishedIn(g.lessons);
+      /* a section holding one group that carries the same name would say it twice: the
+         lessons go straight into the section instead */
+      if (gl.length === 1 && g.title === L.title) {
+        g.lessons.forEach(function (l) { lvBody.appendChild(makeCard(l)); });
+        return;
+      }
       var wrap = document.createElement('details');
       wrap.className = 'grp';
       wrap.open = (g.id in saved) ? !!saved[g.id] : (g.id === cur);
@@ -378,30 +384,39 @@ UI.grouped = function (host, lessons, makeCard, opts) {
 UI.groupDetails = function (groups, items, curId) {
   var byG = {};
   items.forEach(function (it) { (byG[it.g] = byG[it.g] || []).push(it); });
-  var htmlByGroup = {}, startedByGroup = {}, openByGroup = {}, countByGroup = {};
-  groups.forEach(function (g) {
-    var rows = byG[g.id] || [];
-    countByGroup[g.id] = g.lessons.length;
-    if (!rows.length) { htmlByGroup[g.id] = ''; startedByGroup[g.id] = 0; openByGroup[g.id] = 0; return; }
-    var started = 0, open = 0;
-    rows.forEach(function (it) { if (it.started) started++; if (it.open) open++; });
-    startedByGroup[g.id] = started; openByGroup[g.id] = open;
-    htmlByGroup[g.id] = '<details class="grp"' + (g.id === curId ? ' open' : '') + '>' +
-      '<summary class="grphead">' +
-        '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
-        '<span class="gname">' + UI.esc(g.title) + '</span>' +
-        '<span class="gcount">' + UI.arNum(started) + ' بدأت · ' + UI.arNum(open) + ' مفتوحة</span>' +
-        '<span class="gchev">▾</span>' +
-      '</summary>' +
-      '<ul class="plist">' + rows.map(function (it) { return it.html; }).join('') + '</ul>' +
-    '</details>';
-  });
 
-  var byLevel = {};
+  /* which groups sit in which level, so a section can be drawn as one block */
+  var byLevel = {}, levelTitle = {};
+  (window.LEVELS || []).forEach(function (L) { levelTitle[L.id] = L.title; });
   groups.forEach(function (g) {
     var k = window.levelOfGroup(g);
     (byLevel[k] = byLevel[k] || []).push(g);
   });
+
+  var startedByGroup = {}, openByGroup = {}, countByGroup = {}, htmlByGroup = {};
+  groups.forEach(function (g) {
+    var rows = byG[g.id] || [];
+    countByGroup[g.id] = g.lessons.length;
+    var started = 0, open = 0;
+    rows.forEach(function (it) { if (it.started) started++; if (it.open) open++; });
+    startedByGroup[g.id] = started;
+    openByGroup[g.id] = open;
+    if (!rows.length) { htmlByGroup[g.id] = ''; return; }
+    var body = '<ul class="plist">' + rows.map(function (it) { return it.html; }).join('') + '</ul>';
+    var lv = window.levelOfGroup(g);
+    var solo = (byLevel[lv] || []).length === 1 && g.title === levelTitle[lv];
+    /* a section holding one group with the same name would say it twice: no group row */
+    htmlByGroup[g.id] = solo ? body :
+      '<details class="grp"' + (g.id === curId ? ' open' : '') + '>' +
+        '<summary class="grphead">' +
+          '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
+          '<span class="gname">' + UI.esc(g.title) + '</span>' +
+          '<span class="gcount">' + UI.arNum(started) + ' بدأت · ' + UI.arNum(open) + ' مفتوحة</span>' +
+          '<span class="gchev">▾</span>' +
+        '</summary>' + body +
+      '</details>';
+  });
+
   var curGroup = null;
   groups.forEach(function (g) { if (g.id === curId) curGroup = g; });
   var curLevel = curGroup ? window.levelOfGroup(curGroup) : null;
@@ -425,10 +440,7 @@ UI.groupDetails = function (groups, items, curId) {
   var levelsHtml = (window.LEVELS || []).map(function (L) {
     return section(L.id, L.emoji || '\u{1F4D8}', L.title, byLevel[L.id] || []);
   }).join('');
-
-  /* the school book is not a level: it is a separate section under the course */
-  var booksHtml = section('book', '\u{1F4DA}', 'School Books', byLevel['book'] || []);
-  return levelsHtml + booksHtml;
+  return levelsHtml + section('book', '\u{1F4DA}', 'School Books', byLevel['book'] || []);
 };
 
 /* The teacher panel: the open/lock chips per group, each with a whole-group switch. */
