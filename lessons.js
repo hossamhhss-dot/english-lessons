@@ -297,6 +297,16 @@ window.LESSONS = [
     file: 'kg-37-weather-actions-review.html'
   },
   {
+    id: 'kg-test',
+    group: 'kg-h',
+    order: 41.5,
+    emoji: '🏁',
+    level: 'kg',
+    title: 'KG · End of Level Test',
+    titleAr: 'اختبار آخر مستوى KG',
+    file: 'kg-test.html'
+  },
+  {
     id: 'read-01-sounds-1',
     group: 'read-01',
     order: 42,
