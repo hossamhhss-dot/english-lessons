@@ -1549,6 +1549,96 @@ window.LESSONS = [
     title: 'Future Simple — Review',
     titleAr: 'المستقبل البسيط · مراجعة',
     file: 'future-simple-review.html'
+  },
+  {
+    id: 'l3-01-used-to',
+    group: 'l3-01',
+    order: 170,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Used To',
+    titleAr: 'قواعد B1 · Used To',
+    file: 'l3-01-used-to.html'
+  },,
+  {
+    id: 'l3-02-past-perfect',
+    group: 'l3-01',
+    order: 171,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Past Perfect',
+    titleAr: 'قواعد B1 · Past Perfect',
+    file: 'l3-02-past-perfect.html'
+  },,
+  {
+    id: 'l3-03-second-conditional',
+    group: 'l3-01',
+    order: 172,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Second Conditional',
+    titleAr: 'قواعد B1 · Second Conditional',
+    file: 'l3-03-second-conditional.html'
+  },,
+  {
+    id: 'l3-04-passive-voice',
+    group: 'l3-01',
+    order: 173,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Passive Voice',
+    titleAr: 'قواعد B1 · Passive Voice',
+    file: 'l3-04-passive-voice.html'
+  },,
+  {
+    id: 'l3-05-relative-clauses',
+    group: 'l3-01',
+    order: 174,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Relative Clauses',
+    titleAr: 'قواعد B1 · Relative Clauses',
+    file: 'l3-05-relative-clauses.html'
+  },,
+  {
+    id: 'l3-06-reported-speech',
+    group: 'l3-01',
+    order: 175,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Reported Speech',
+    titleAr: 'قواعد B1 · Reported Speech',
+    file: 'l3-06-reported-speech.html'
+  },,
+  {
+    id: 'l3-07-question-tags',
+    group: 'l3-01',
+    order: 176,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Question Tags',
+    titleAr: 'قواعد B1 · Question Tags',
+    file: 'l3-07-question-tags.html'
+  },,
+  {
+    id: 'l3-08-present-perfect-continuous',
+    group: 'l3-01',
+    order: 177,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Present Perfect Continuous',
+    titleAr: 'قواعد B1 · Present Perfect Continuous',
+    file: 'l3-08-present-perfect-continuous.html'
+  },,
+  {
+    id: 'l3-09-linking-words',
+    group: 'l3-01',
+    order: 178,
+    emoji: '📘',
+    level: 'l3',
+    title: 'Linking Words',
+    titleAr: 'قواعد B1 · Linking Words',
+    file: 'l3-09-linking-words.html'
   }
 ];
 
