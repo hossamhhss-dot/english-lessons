@@ -490,8 +490,8 @@
         var own = navEl.querySelectorAll('button');
         var covered = own.length > 0 && sections.length === own.length;
         if (covered) {
-          navEl.setAttribute('data-app-nav-hidden', '1');
-          css += '[data-app-nav-hidden]{display:none !important}';
+          /* the lesson repaints its own bar, so set the style every sync rather than once */
+          try { navEl.style.display = 'none'; } catch (e2) {}
         }
       }
       if (!css) return;
