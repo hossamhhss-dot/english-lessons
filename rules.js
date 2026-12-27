@@ -1,0 +1,189 @@
+/* One short Rule summary per lesson — the rule the lesson teaches, English then Arabic.
+   The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
+   same block and the same bar chip. */
+window.RULES = {
+  'connect-plus-2p-u1': {
+    en: 'Book Unit 1: Grandma\'s birthday — the words and questions of the unit.',
+    ar: 'الوحدة الأولى من الكتاب: عيد ميلاد الجدة — كلمات الوحدة والأسئلة بتاعتها.'
+  },
+  'connect-plus-2p-u2': {
+    en: 'Book Unit 1 review: practise the unit\'s words, questions and homework.',
+    ar: 'مراجعة الوحدة الأولى: تدريب على كلمات الوحدة وأسئلتها وواجبها.'
+  },
+  'present-simple': {
+    en: 'Present simple: I play · she plays · do you play? — habits and facts.',
+    ar: 'المضارع البسيط: بنحكي عن عادات وحقائق، وبنضيف s مع he / she / it.'
+  },
+  'present-simple-kids': {
+    en: 'Present simple: I like apples · we play · they read.',
+    ar: 'المضارع البسيط مع I / you / we / they: من غير s — I like apples.'
+  },
+  'present-continuous': {
+    en: 'Present continuous: am / is / are + verb-ing — happening now.',
+    ar: 'المضارع المستمر: am / is / are + الفعل + ing — بيحصل دلوقتي.'
+  },
+  'present-continuous-review': {
+    en: 'Present continuous review: am / is / are + verb-ing, and the -ing spelling.',
+    ar: 'مراجعة المضارع المستمر: am / is / are + الفعل + ing، وطريقة كتابة ing.'
+  },
+  'past-simple-1': {
+    en: 'Past simple: verb + ed · did for questions — finished actions.',
+    ar: 'الماضي البسيط: الفعل + ed، والسؤال بـ did — حاجة خلصت.'
+  },
+  'past-simple-review': {
+    en: 'Past simple review: -ed verbs, did / didn\'t, and yesterday words.',
+    ar: 'مراجعة الماضي البسيط: أفعال ed، و did / didn\'t، وكلمات زي yesterday.'
+  },
+  'past-continuous-kids': {
+    en: 'Past continuous: was / were + verb-ing — an action in progress in the past.',
+    ar: 'الماضي المستمر: was / were + الفعل + ing — حاجة كانت بتحصل في الماضي.'
+  },
+  'past-continuous-review': {
+    en: 'Past continuous review: was / were + verb-ing, and past simple with it.',
+    ar: 'مراجعة الماضي المستمر: was / were + ing، ومعه الماضي البسيط.'
+  },
+  'future-simple-1': {
+    en: 'Future simple: will + verb — plans and predictions.',
+    ar: 'المستقبل البسيط: will + الفعل — خطط وتوقعات.'
+  },
+  'future-simple-review': {
+    en: 'Future simple review: will + verb, won\'t, and questions with will.',
+    ar: 'مراجعة المستقبل البسيط: will + الفعل، و won\'t، والسؤال بـ will.'
+  },
+  'can-cant-kids': {
+    en: 'Can / can\'t + verb — what I am able to do.',
+    ar: 'can / can\'t + الفعل — أعرف أعمل إيه.'
+  },
+  'can-cant-review': {
+    en: 'Can / can\'t review: ability, and questions with can.',
+    ar: 'مراجعة can / can\'t: القدرة، والسؤال بـ Can you …?'
+  },
+  'comparatives': {
+    en: 'Comparatives: -er or more + adjective + than — bigger than, more beautiful than.',
+    ar: 'المقارنة: -er أو more + الصفة + than — bigger than · more beautiful than.'
+  },
+  'as-as-kids': {
+    en: 'As … as: the same — as tall as, not as fast as.',
+    ar: 'as … as: نفس الحاجة — as tall as، و not as fast as.'
+  },
+  'comparisons-review': {
+    en: 'Comparisons review: -er / more … than, as … as, and the best.',
+    ar: 'مراجعة المقارنة: -er / more … than، و as … as، والتفضيل.'
+  },
+  'there-is-are': {
+    en: 'There is / There are — one thing, or many things.',
+    ar: 'There is / There are — حاجة واحدة، أو حاجات كتير.'
+  },
+  'this-that-these-those': {
+    en: 'This / that / these / those — near and far, one and many.',
+    ar: 'this / that / these / those — قريب وبعيد، واحد وكتير.'
+  },
+  'magic-box': {
+    en: 'The Magic Box: a review of the words, questions and answers of the unit.',
+    ar: 'الصندوق السحري: مراجعة كلمات الوحدة وأسئلتها وإجاباتها.'
+  },
+  'prepositions': {
+    en: 'Prepositions of place: in · on · under · next to · behind.',
+    ar: 'حروف المكان: in · on · under · next to · behind.'
+  },
+  'wh-questions': {
+    en: 'Wh- questions: what · where · when · who · why · how.',
+    ar: 'كلمات السؤال: what · where · when · who · why · how.'
+  },
+  'wh-questions-review': {
+    en: 'Wh- questions review: ask with what, where, when, who and answer with a full sentence.',
+    ar: 'مراجعة كلمات السؤال: اسأل بـ what / where / when / who، وجاوب بجملة كاملة.'
+  },
+  'possessive-adjectives': {
+    en: 'Possessive adjectives: my · your · his · her · its · our · their.',
+    ar: 'صفات الملكية: my · your · his · her · its · our · their.'
+  },
+  'aan-some-any': {
+    en: 'a / an for one · some in positive · any in questions and negatives.',
+    ar: 'a / an لواحد · some في الإثبات · any في السؤال والنفي.'
+  },
+  'aan-some-any-review': {
+    en: 'a / an / some / any review: one thing, some things, and questions.',
+    ar: 'مراجعة a / an / some / any: حاجة واحدة، وحاجات، والأسئلة.'
+  },
+  'how-much-many': {
+    en: 'How much for things we can\'t count · How many for things we can count.',
+    ar: 'How much للحاجات اللي مش بنعدها · How many للحاجات اللي بنعدها.'
+  },
+  'much-many-a-lot-of': {
+    en: 'much with uncountable · many with countable · a lot of with both.',
+    ar: 'much مع اللي مش بنعده · many مع اللي بنعده · a lot of مع الاتنين.'
+  },
+  'quantities-review': {
+    en: 'Quantities review: some · any · much · many · a lot of · a few · a little.',
+    ar: 'مراجعة الكميات: some · any · much · many · a lot of · a few · a little.'
+  },
+  'must-mustnt': {
+    en: 'Must / mustn\'t — a rule we have to follow, and one we are not allowed to break.',
+    ar: 'must / mustn\'t — حاجة لازم نعملها، وحاجة ممنوع نعملها.'
+  },
+  'imperatives': {
+    en: 'Imperatives: sit down · don\'t run · let\'s go · please.',
+    ar: 'الأوامر: sit down · don\'t run · let\'s go · please.'
+  },
+  'have-got': {
+    en: 'Have got / has got — what someone has: I have got, she has got.',
+    ar: 'have got / has got — اللي عند حد: I have got · she has got.'
+  },
+  'should-shouldnt': {
+    en: 'Should / shouldn\'t + verb — advice: you should sleep early.',
+    ar: 'should / shouldn\'t + الفعل — نصيحة: you should sleep early.'
+  },
+  'review-more-words-1': {
+    en: 'Review: must · imperatives · have got · should — the four together.',
+    ar: 'مراجعة: must · الأوامر · have got · should — الأربعة مع بعض.'
+  },
+  'adverbs-of-frequency': {
+    en: 'Adverbs of frequency: always · usually · often · sometimes · rarely · never, before the verb.',
+    ar: 'ظروف التكرار: always · usually · often · sometimes · rarely · never، وقبل الفعل.'
+  },
+  'object-pronouns': {
+    en: 'Object pronouns: me · you · him · her · it · us · them — after the verb.',
+    ar: 'ضمائر المفعول: me · you · him · her · it · us · them — بعد الفعل.'
+  },
+  'possessive-pronouns': {
+    en: 'Possessive pronouns: mine · yours · his · hers · ours · theirs — no noun after them.',
+    ar: 'ضمائر الملكية: mine · yours · his · hers · ours · theirs — من غير اسم بعدها.'
+  },
+  'prepositions-of-time': {
+    en: 'Prepositions of time: at a time · on a day · in a month or year.',
+    ar: 'حروف الجر للزمن: at للساعة · on لليوم · in للشهر أو السنة.'
+  },
+  'going-to': {
+    en: 'Going to: am / is / are + going to + verb — a plan for the future.',
+    ar: 'going to: am / is / are + going to + الفعل — خطة للمستقبل.'
+  },
+  'present-perfect-review-2': {
+    en: 'Present perfect: have / has + past participle — with ever, never, just, already, yet.',
+    ar: 'المضارع التام: have / has + التصريف الثالث — مع ever · never · just · already · yet.'
+  },
+  'past-simple-irregular': {
+    en: 'Irregular past verbs: go → went · eat → ate · see → saw · have → had.',
+    ar: 'أفعال الماضي الشاذة: go → went · eat → ate · see → saw · have → had.'
+  },
+  'zero-conditional': {
+    en: 'Zero conditional: If + present simple, present simple — always true.',
+    ar: 'الحالة الصفرية: If + المضارع، والمضارع — حاجة صح دايماً.'
+  },
+  'first-conditional': {
+    en: 'First conditional: If + present simple, will + verb — a real plan.',
+    ar: 'الحالة الأولى: If + المضارع، و will + الفعل — خطة ممكنة.'
+  },
+  'gerund-infinitive': {
+    en: 'enjoy / like / love / hate / finish / mind + -ing · want / need / decide / hope / plan + to + verb.',
+    ar: 'enjoy / like / love / hate / finish / mind + ing · و want / need / decide / hope / plan + to + الفعل.'
+  },
+  'too-enough': {
+    en: 'Too + adjective (more than we want) · adjective + enough (as much as we need).',
+    ar: 'too + الصفة (أكتر من اللازم) · الصفة + enough (قد اللي محتاجينه).'
+  },
+  'review-more-words-2': {
+    en: 'Review of everything: frequency · pronouns · time prepositions · going to · present perfect · conditionals · -ing and to · too and enough.',
+    ar: 'مراجعة كل اللي فات: التكرار · الضمائر · حروف الزمن · going to · المضارع التام · الشرط · ing و to · too و enough.'
+  }
+};
