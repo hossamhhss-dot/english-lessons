@@ -138,3 +138,172 @@ window.POLL = function (fn, ms) {
     tick: tick
   };
 };
+/* ---------- lesson groups ----------
+   The course is one track (1..105) but it is shown in collapsible groups: the placement
+   test, level 1, then the twelve level 2 units. A lesson may name its group with a
+   `group: '<id>'` field in lessons.js; when it does not, the group is worked out from its
+   id, so a lesson added the usual way (file + one lessons.js entry) still lands somewhere
+   sensible instead of vanishing. */
+window.GROUPS = [
+  { id: 'start', emoji: '\u{1F3AF}', title: 'اختبار تحديد المستوى' },
+  { id: 'l1', emoji: '\u{1F4D7}', title: 'المستوى الأول' },
+  { id: 'l2-01', emoji: '\u{1F3E0}', title: 'الوحدة ١ · البيت' },
+  { id: 'l2-02', emoji: '\u{1F3EB}', title: 'الوحدة ٢ · المدرسة' },
+  { id: 'l2-03', emoji: '\u{23F0}', title: 'الوحدة ٣ · الوقت' },
+  { id: 'l2-04', emoji: '\u{1F3D9}\u{FE0F}', title: 'الوحدة ٤ · في المدينة' },
+  { id: 'l2-05', emoji: '\u{1F326}\u{FE0F}', title: 'الوحدة ٥ · الجو' },
+  { id: 'l2-06', emoji: '\u{1F4D6}', title: 'الوحدة ٦ · حكايتي' },
+  { id: 'l2-07', emoji: '\u{1FA7A}', title: 'الوحدة ٧ · الصحة والجسم' },
+  { id: 'l2-08', emoji: '\u{1F4BC}', title: 'الوحدة ٨ · الوظايف' },
+  { id: 'l2-09', emoji: '\u{1F60A}', title: 'الوحدة ٩ · المشاعر' },
+  { id: 'l2-10', emoji: '\u2708\u{FE0F}', title: 'الوحدة ١٠ · السفر' },
+  { id: 'l2-11', emoji: '\u{1F6D2}', title: 'الوحدة ١١ · التسوق' },
+  { id: 'l2-12', emoji: '\u{1F3C6}', title: 'الوحدة ١٢ · المراجعة الكبيرة' }
+];
+
+window.arNum = function (n) {
+  return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
+};
+
+window.groupKeyOf = function (l) {
+  if (l.group) return l.group;
+  if (l.book) return 'book:' + l.book;
+  if (l.id === 'placement-test') return 'start';
+  var m = /^l2-(\d\d)-/.exec(l.id);
+  if (m) {
+    var unit = Math.ceil(Number(m[1]) / 5);   /* lessons 01-05 -> unit 1, 06-10 -> unit 2, ... */
+    return 'l2-' + ('0' + unit).slice(-2);
+  }
+  return 'l1';
+};
+
+window.groupLessons = function (list) {
+  /* Split lessons into display groups, in GROUPS order, each group keeping the order it
+     was given. A book's lessons get a group named after the book; anything unrecognised
+     still shows up at the end instead of vanishing. */
+  var defs = window.GROUPS || [], books = window.BOOKS || [];
+  var out = [], byId = {};
+  function slot(key, def) {
+    if (!byId[key]) { byId[key] = { id: key, emoji: def.emoji || '\u{1F4D8}', title: def.title || 'دروس', lessons: [] }; out.push(byId[key]); }
+    return byId[key];
+  }
+  defs.forEach(function (d) { slot(d.id, d); });
+  (list || []).forEach(function (l) {
+    var key = window.groupKeyOf(l), def = null, i;
+    for (i = 0; i < defs.length; i++) if (defs[i].id === key) def = defs[i];
+    if (!def && l.book) {
+      var b = null;
+      for (i = 0; i < books.length; i++) if (books[i].id === l.book) b = books[i];
+      def = { emoji: (b && b.emoji) || '\u{1F4D8}', title: 'كتاب: ' + ((b && (b.titleAr || b.title)) || l.book) };
+    }
+    if (!def) def = { emoji: '\u{1F4D8}', title: 'دروس تانية' };
+    slot(key, def).lessons.push(l);
+  });
+  return out.filter(function (g) { return g.lessons.length; });
+};
+
+UI.arNum = window.arNum;
+UI.groupLessons = window.groupLessons;
+UI.groupKeyOf = window.groupKeyOf;
+
+/* The student page: the course as collapsible groups, the group she is in open. */
+UI.grouped = function (host, lessons, makeCard, opts) {
+  opts = opts || {};
+  var progress = opts.progress || [];
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(opts.openKey + opts.studentKey) || '{}') || {}; } catch (e) { saved = {}; }
+  var groups = UI.groupLessons(lessons);
+  var cur = null;
+  groups.forEach(function (g) { g.lessons.forEach(function (l) { if (l.id === opts.currentId) cur = g.id; }); });
+  if (!cur && groups.length) cur = groups[0].id;
+  groups.forEach(function (g) {
+    var finished = 0;
+    g.lessons.forEach(function (l) {
+      var p = UI.progressOf(progress, l.id);
+      var t = p ? (p.sections_total || 0) : 0;
+      if (t && UI.doneCount(p) >= t) finished++;
+    });
+    var wrap = document.createElement('details');
+    wrap.className = 'grp';
+    wrap.open = (g.id in saved) ? !!saved[g.id] : (g.id === cur);
+    var sum = document.createElement('summary');
+    sum.className = 'grphead';
+    sum.innerHTML = '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
+      '<span class="gname">' + UI.esc(g.title) + '</span>' +
+      (g.id === cur ? '<span class="here">هنا 📍</span>' : '') +
+      '<span class="gcount">' + (finished ? '✓ ' : '') + UI.arNum(finished) + ' من ' + UI.arNum(g.lessons.length) + '</span>' +
+      '<span class="gchev">▾</span>';
+    wrap.appendChild(sum);
+    var body = document.createElement('div');
+    body.className = 'grpbody';
+    g.lessons.forEach(function (l) { body.appendChild(makeCard(l)); });
+    wrap.appendChild(body);
+    wrap.addEventListener('toggle', function () {
+      saved[g.id] = wrap.open;
+      try { localStorage.setItem(opts.openKey + opts.studentKey, JSON.stringify(saved)); } catch (e) {}
+    });
+    host.appendChild(wrap);
+  });
+  return groups;
+};
+
+/* The teacher panel: one student's lesson rows, folded into the same groups. */
+UI.groupDetails = function (groups, items, curId) {
+  var byG = {};
+  items.forEach(function (it) { (byG[it.g] = byG[it.g] || []).push(it); });
+  return groups.map(function (g) {
+    var rows = byG[g.id] || [];
+    if (!rows.length) return '';
+    var started = 0, open = 0;
+    rows.forEach(function (it) { if (it.started) started++; if (it.open) open++; });
+    return '<details class="grp"' + (g.id === curId ? ' open' : '') + '>' +
+      '<summary class="grphead">' +
+        '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
+        '<span class="gname">' + UI.esc(g.title) + '</span>' +
+        '<span class="gcount">' + UI.arNum(started) + ' بدأت · ' + UI.arNum(open) + ' مفتوحة</span>' +
+        '<span class="gchev">▾</span>' +
+      '</summary>' +
+      '<ul class="plist">' + rows.map(function (it) { return it.html; }).join('') + '</ul>' +
+    '</details>';
+  }).join('');
+};
+
+/* The teacher panel: the open/lock chips per group, each with a whole-group switch. */
+UI.lockGroups = function (groups, unlocked, curId, stId) {
+  return groups.map(function (g) {
+    var openN = 0, chips = '';
+    g.lessons.forEach(function (l) {
+      var on = unlocked.indexOf(l.id) >= 0;
+      if (on) openN++;
+      chips += '<label class="' + (on ? 'on' : '') + '">' +
+        '<input type="checkbox" data-act="unlock" data-id="' + UI.esc(stId) + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
+        UI.esc(l.title) + '</label>';
+    });
+    return '<details class="grp"' + (g.id === curId ? ' open' : '') + '>' +
+      '<summary class="grphead">' +
+        '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
+        '<span class="gname">' + UI.esc(g.title) + '</span>' +
+        '<span class="gcount" data-gcount="' + UI.esc(g.id) + '">' + UI.arNum(openN) + ' من ' + UI.arNum(g.lessons.length) + ' مفتوحة</span>' +
+        '<span class="gbtns">' +
+          '<button type="button" class="gbtn" data-act="grpopen" data-id="' + UI.esc(stId) + '" data-group="' + UI.esc(g.id) + '">افتح الكل</button>' +
+          '<button type="button" class="gbtn off" data-act="grpclose" data-id="' + UI.esc(stId) + '" data-group="' + UI.esc(g.id) + '">اقفل الكل</button>' +
+        '</span>' +
+        '<span class="gchev">▾</span>' +
+      '</summary>' +
+      '<div class="grpbody chips">' + chips + '</div>' +
+    '</details>';
+  }).join('');
+};
+
+/* The teacher panel: the "current lesson" picker, grouped the same way. */
+UI.lessonOptions = function (currentId, list) {
+  var opts = '<option value="">— اختار درس —</option>';
+  UI.groupLessons(list || window.LESSONS).forEach(function (g) {
+    opts += '<optgroup label="' + UI.esc(g.title) + '">';
+    g.lessons.forEach(function (l) {
+      opts += '<option value="' + UI.esc(l.id) + '"' + (currentId === l.id ? ' selected' : '') + '>' + UI.esc(l.title) + '</option>';
+    });
+    opts += '</optgroup>';
+  });
+  return opts;
+};
