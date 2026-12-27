@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["💰","how much","بكام"],["🔢","how many","كام واحد"],["💵","money","فلوس"],["🏷️","price","سعر"],["⚖️","kilos","كيلو"],["🧴","litres","لتر"],["🍾","bottles","إزاز"],["🍎","apples","تفاح"],["🍬","sugar","سكر"],["💧","water","مية"],["💳","cost","يكلف"],["🏷️","cheap","رخيص"]]};</script>
 <script>
 /* App glue for How much? How many? (Milo and the Hungry Volcano). The lesson itself is the Meta artifact
    unchanged, stored as four gzipped base64 parts (hmm-p1.b64..hmm-p4.b64). Sections: story, words, talk, play,
@@ -118,6 +120,8 @@
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);

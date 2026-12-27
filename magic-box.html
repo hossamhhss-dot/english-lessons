@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["📦","box","صندوق"],["🔑","key","مفتاح"],["✨","magic","سحر"],["🚪","open","افتح"],["🔒","close","اقفل"],["📥","inside","جوه"],["📤","outside","بره"],["🤫","secret","سر"],["🎉","surprise","مفاجأة"],["🌟","shine","يلمع"],["🌠","wish","أمنية"],["💎","treasure","كنز"]]};</script>
 <script>
 /* App glue for The Magic Box (review of There is / There are + This · That · These · Those). The lesson
    itself is the Meta artifact unchanged, stored as four gzipped base64 parts (mbx-p1.b64..mbx-p4.b64).
@@ -131,6 +133,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     tagTitles();
     installCapture();
     var n = 0;
