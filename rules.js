@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-16-out-and-about': {
+    en: "Movement: into, out of, across, along, up, down — where someone moves.",
+    ar: "كلمات الحركة: into · out of · across · along."
+  },
+  'l2-17-excuse-me-where-is-it': {
+    en: "Asking the way politely: Could you tell me the way to ...? Go straight, turn left, turn right.",
+    ar: "اسأل عن الطريق: Could you tell me the way to ...?"
+  },
+  'l2-18-do-you-does-she': {
+    en: "Questions: Do + I/you/we/they, Does + he/she/it, with short answers Yes, I do / No, she doesn't.",
+    ar: "أسئلة do/does والردود القصيرة."
+  },
+  'l2-19-a-note-to-my-friend': {
+    en: "Writing a note: Hi ..., First ... Then ... After that ... See you! with movement words.",
+    ar: "اكتب ورقة فيها الطريق بالترتيب."
+  },
+  'l2-20-unit-4-review': {
+    en: "Unit 4 test: movement words, asking the way and do / does questions.",
+    ar: "اختبار الوحدة ٤: الحركة والطريق و do/does."
+  },
   'l2-11-what-time-is-it': {
     en: "Telling the time: seven o'clock, half past seven, quarter past seven, quarter to eight.",
     ar: "الساعة: كاملة · ونص · وربع · إلا ربع."
