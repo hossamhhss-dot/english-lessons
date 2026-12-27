@@ -27,6 +27,276 @@ window.LESSONS = [
     book: 'connect-plus-2p'
   },
   {
+    id: 'kg-08-numbers-1-6',
+    group: 'kg-b',
+    order: 12,
+    emoji: '🔢',
+    title: 'KG · Numbers 1–6',
+    titleAr: 'الأرقام من ١ لـ ٦',
+    file: 'kg-08-numbers-1-6.html'
+  },
+  {
+    id: 'kg-09-numbers-7-10',
+    group: 'kg-b',
+    order: 13,
+    emoji: '🔟',
+    title: 'KG · Numbers 7–10',
+    titleAr: 'الأرقام من ٧ لـ ١٠',
+    file: 'kg-09-numbers-7-10.html'
+  },
+  {
+    id: 'kg-10-colours-1',
+    group: 'kg-b',
+    order: 14,
+    emoji: '🎨',
+    title: 'KG · Colours 1',
+    titleAr: 'الألوان: أحمر · أصفر · أخضر · أزرق',
+    file: 'kg-10-colours-1.html'
+  },
+  {
+    id: 'kg-11-colours-2',
+    group: 'kg-b',
+    order: 15,
+    emoji: '🌈',
+    title: 'KG · Colours 2',
+    titleAr: 'الألوان: برتقاني · بنفسجي · بني · أسود · أبيض · بمبي',
+    file: 'kg-11-colours-2.html'
+  },
+  {
+    id: 'kg-12-how-many',
+    group: 'kg-b',
+    order: 16,
+    emoji: '🧮',
+    title: 'KG · How Many?',
+    titleAr: 'فيه كام؟ — عدد من ١ لـ ١٠',
+    file: 'kg-12-how-many.html'
+  },
+  {
+    id: 'kg-13-numbers-colours-review',
+    group: 'kg-b',
+    order: 17,
+    emoji: '🏆',
+    title: 'KG · Numbers and Colours Review',
+    titleAr: 'مراجعة الأرقام والألوان',
+    file: 'kg-13-numbers-colours-review.html'
+  },
+  {
+    id: 'kg-14-pets',
+    group: 'kg-c',
+    order: 18,
+    emoji: '🐱',
+    title: 'KG · Pets',
+    titleAr: 'الحيوانات اللي في البيت',
+    file: 'kg-14-pets.html'
+  },
+  {
+    id: 'kg-15-farm-animals',
+    group: 'kg-c',
+    order: 19,
+    emoji: '🐄',
+    title: 'KG · Farm Animals',
+    titleAr: 'حيوانات المزرعة',
+    file: 'kg-15-farm-animals.html'
+  },
+  {
+    id: 'kg-16-wild-animals',
+    group: 'kg-c',
+    order: 20,
+    emoji: '🦁',
+    title: 'KG · Wild Animals',
+    titleAr: 'الحيوانات في الجنينة',
+    file: 'kg-16-wild-animals.html'
+  },
+  {
+    id: 'kg-17-animals-review',
+    group: 'kg-c',
+    order: 21,
+    emoji: '🐾',
+    title: 'KG · Animals Review',
+    titleAr: 'مراجعة الحيوانات: كبير · صغير · بيطير · بيعوم',
+    file: 'kg-17-animals-review.html'
+  },
+  {
+    id: 'kg-18-fruit',
+    group: 'kg-d',
+    order: 22,
+    emoji: '🍎',
+    title: 'KG · Fruit',
+    titleAr: 'الفواكه',
+    file: 'kg-18-fruit.html'
+  },
+  {
+    id: 'kg-19-drinks',
+    group: 'kg-d',
+    order: 23,
+    emoji: '🥛',
+    title: 'KG · Drinks',
+    titleAr: 'المشروبات',
+    file: 'kg-19-drinks.html'
+  },
+  {
+    id: 'kg-20-food',
+    group: 'kg-d',
+    order: 24,
+    emoji: '🍞',
+    title: 'KG · Food',
+    titleAr: 'الأكل',
+    file: 'kg-20-food.html'
+  },
+  {
+    id: 'kg-21-food-review',
+    group: 'kg-d',
+    order: 25,
+    emoji: '🍽',
+    title: 'KG · Food Review',
+    titleAr: 'مراجعة الأكل: بحب · مش بحب',
+    file: 'kg-21-food-review.html'
+  },
+  {
+    id: 'kg-22-my-face',
+    group: 'kg-e',
+    order: 26,
+    emoji: '🙂',
+    title: 'KG · My Face',
+    titleAr: 'وشي: عين · مناخير · بق · ودن',
+    file: 'kg-22-my-face.html'
+  },
+  {
+    id: 'kg-23-my-body',
+    group: 'kg-e',
+    order: 27,
+    emoji: '💪',
+    title: 'KG · My Body',
+    titleAr: 'جسمي: إيد · رجل · دراع · رِجل',
+    file: 'kg-23-my-body.html'
+  },
+  {
+    id: 'kg-24-my-family',
+    group: 'kg-e',
+    order: 28,
+    emoji: '👪',
+    title: 'KG · My Family',
+    titleAr: 'عيلتي: ماما · بابا · أخت · أخ',
+    file: 'kg-24-my-family.html'
+  },
+  {
+    id: 'kg-25-body-family-review',
+    group: 'kg-e',
+    order: 29,
+    emoji: '🧑',
+    title: 'KG · Body and Family Review',
+    titleAr: 'مراجعة الجسم والعيلة',
+    file: 'kg-25-body-family-review.html'
+  },
+  {
+    id: 'kg-26-hello',
+    group: 'kg-f',
+    order: 30,
+    emoji: '👋',
+    title: 'KG · Hello and Goodbye',
+    titleAr: 'أهلاً · سلام · صباح الخير · تصبح على خير',
+    file: 'kg-26-hello.html'
+  },
+  {
+    id: 'kg-27-classroom',
+    group: 'kg-f',
+    order: 31,
+    emoji: '📚',
+    title: 'KG · In the Classroom',
+    titleAr: 'في الفصل: كتاب · قلم · شنطة · كرسي',
+    file: 'kg-27-classroom.html'
+  },
+  {
+    id: 'kg-28-class-actions',
+    group: 'kg-f',
+    order: 32,
+    emoji: '🧍',
+    title: 'KG · Sit, Stand, Open',
+    titleAr: 'اقعد · اقف · افتح · اقفل · اسمع · بص',
+    file: 'kg-28-class-actions.html'
+  },
+  {
+    id: 'kg-29-greetings-review',
+    group: 'kg-f',
+    order: 33,
+    emoji: '🏫',
+    title: 'KG · Greetings and Classroom Review',
+    titleAr: 'مراجعة: أهلاً وسلام وأدوات الفصل',
+    file: 'kg-29-greetings-review.html'
+  },
+  {
+    id: 'kg-30-toys',
+    group: 'kg-g',
+    order: 34,
+    emoji: '🧸',
+    title: 'KG · Toys',
+    titleAr: 'اللعب: كورة · عروسة · عربية · طيارة ورقية',
+    file: 'kg-30-toys.html'
+  },
+  {
+    id: 'kg-31-clothes',
+    group: 'kg-g',
+    order: 35,
+    emoji: '👕',
+    title: 'KG · Clothes',
+    titleAr: 'الهدوم: تيشيرت · فستان · بنطلون · جزمة',
+    file: 'kg-31-clothes.html'
+  },
+  {
+    id: 'kg-32-toys-clothes',
+    group: 'kg-g',
+    order: 36,
+    emoji: '🧥',
+    title: 'KG · Put It On',
+    titleAr: 'ألبس · اقلع · عندي لعبة',
+    file: 'kg-32-toys-clothes.html'
+  },
+  {
+    id: 'kg-33-toys-clothes-review',
+    group: 'kg-g',
+    order: 37,
+    emoji: '🎁',
+    title: 'KG · Toys and Clothes Review',
+    titleAr: 'مراجعة اللعب والهدوم',
+    file: 'kg-33-toys-clothes-review.html'
+  },
+  {
+    id: 'kg-34-weather',
+    group: 'kg-h',
+    order: 38,
+    emoji: '🌦',
+    title: 'KG · Weather',
+    titleAr: 'الجو: شمس · مطر · ريح · سحاب',
+    file: 'kg-34-weather.html'
+  },
+  {
+    id: 'kg-35-hot-cold',
+    group: 'kg-h',
+    order: 39,
+    emoji: '🧊',
+    title: 'KG · Hot and Cold',
+    titleAr: 'حر · برد',
+    file: 'kg-35-hot-cold.html'
+  },
+  {
+    id: 'kg-36-actions',
+    group: 'kg-h',
+    order: 40,
+    emoji: '🏃',
+    title: 'KG · Actions',
+    titleAr: 'أفعال: يجري · ينط · يعوم · يرقص',
+    file: 'kg-36-actions.html'
+  },
+  {
+    id: 'kg-37-weather-actions-review',
+    group: 'kg-h',
+    order: 41,
+    emoji: '🌈',
+    title: 'KG · Weather and Actions Review',
+    titleAr: 'مراجعة الجو والأفعال',
+    file: 'kg-37-weather-actions-review.html'
+  },
+  {
     id: 'present-simple',
     group: 'l1-01',
     order: 42,
