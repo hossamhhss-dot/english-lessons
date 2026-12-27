@@ -210,6 +210,8 @@ window.LEVELS = [
 
 window.levelKeyOf = function (l) {
   if (!l) return 'l1';
+  /* a school book sits outside the course: it is shown in its own section, never in a level */
+  if (l.book) return 'book';
   /* lessons.js already carries a level on some lessons, as 1 / 2 or kg; normalise it */
   if (l.level != null) {
     var v = String(l.level);
@@ -386,22 +388,29 @@ UI.groupDetails = function (groups, items, curId) {
   groups.forEach(function (g) { if (g.id === curId) curGroup = g; });
   var curLevel = curGroup ? window.levelOfGroup(curGroup) : null;
 
-  return (window.LEVELS || []).map(function (L) {
-    var gl = byLevel[L.id] || [];
+  function section(id, emoji, title, gl) {
     if (!gl.length) return '';
     var started = 0, total = 0;
     gl.forEach(function (g) { started += startedByGroup[g.id] || 0; total += countByGroup[g.id] || g.lessons.length; });
-    return '<details class="lvl"' + (L.id === curLevel ? ' open' : '') + '>' +
+    return '<details class="lvl' + (id === 'book' ? ' books' : '') + '"' + (id === curLevel ? ' open' : '') + '>' +
       '<summary class="lvlhead">' +
-        '<span class="lemoji">' + (L.emoji || '\u{1F4D8}') + '</span>' +
-        '<span class="lname">' + UI.esc(L.title) + '</span>' +
-        (L.id === curLevel ? '<span class="here">هنا 📍</span>' : '') +
+        '<span class="lemoji">' + emoji + '</span>' +
+        '<span class="lname">' + UI.esc(title) + '</span>' +
+        (id === curLevel ? '<span class="here">هنا 📍</span>' : '') +
         '<span class="lcount">' + UI.arNum(started) + ' بدأت من ' + UI.arNum(total) + '</span>' +
         '<span class="gchev">▾</span>' +
       '</summary>' +
       '<div class="lvlbody">' + gl.map(function (g) { return htmlByGroup[g.id] || ''; }).join('') + '</div>' +
     '</details>';
+  }
+
+  var levelsHtml = (window.LEVELS || []).map(function (L) {
+    return section(L.id, L.emoji || '\u{1F4D8}', L.title, byLevel[L.id] || []);
   }).join('');
+
+  /* the school book is not a level: it is a separate section under the course */
+  var booksHtml = section('book', '\u{1F4DA}', 'School Books', byLevel['book'] || []);
+  return levelsHtml + booksHtml;
 };
 
 /* The teacher panel: the open/lock chips per group, each with a whole-group switch. */
