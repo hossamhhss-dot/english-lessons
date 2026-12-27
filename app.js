@@ -273,7 +273,10 @@ UI.groupLessons = window.groupLessons;
    that do not exist yet must not show up as a jump in the list. `order` still decides the
    sequence; `num` is only what a person reads. */
 window.numberLessons = function (list) {
-  var i, k, sorted = (list || window.LESSONS || []).slice().sort(function (a, b) { return a.order - b.order; });
+  /* a lesson list with a hole in it (a stray comma in lessons.js) must never blank the page:
+     an empty slot is dropped instead of breaking the numbering. */
+  var i, k, sorted = (list || window.LESSONS || []).filter(function (l) { return !!l; })
+    .slice().sort(function (a, b) { return a.order - b.order; });
   var perLevel = {};
   for (i = 0; i < sorted.length; i++) {
     k = window.levelKeyOf(sorted[i]);
