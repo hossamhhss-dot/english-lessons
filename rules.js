@@ -2,6 +2,22 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-01-welcome-home': {
+    en: 'a / an for the first time, the for the thing we both know: This is a house. Look at the door.',
+    ar: 'a / an أول مرة، و the للحاجة المعروفة.'
+  },
+  'l2-02-where-is-it': {
+    en: 'the + place words: in · on · under · behind · next to.',
+    ar: 'the + كلمات المكان.'
+  },
+  'l2-03-my-room': {
+    en: 'the with the one thing we both know: the door, the floor, the sun.',
+    ar: 'the مع الحاجة الواحدة المعروفة.'
+  },
+  'l2-04-write-about-your-home': {
+    en: 'Write: a / an first, then the. Join with and.',
+    ar: 'اكتب: a / an في الأول، وبعدها the.'
+  },
   'connect-plus-2p-u1': {
     en: 'Book Unit 1: Grandma\'s birthday — the words and questions of the unit.',
     ar: 'الوحدة الأولى من الكتاب: عيد ميلاد الجدة — كلمات الوحدة والأسئلة بتاعتها.'
