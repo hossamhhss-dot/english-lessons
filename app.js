@@ -146,6 +146,14 @@ window.POLL = function (fn, ms) {
    sensible instead of vanishing. */
 window.GROUPS = [
   { id: 'start', emoji: '\u{1F3AF}', title: 'Placement Test' },
+  { id: 'kg-a', emoji: '🔤', title: 'KG · Letters and Sounds' },
+  { id: 'kg-b', emoji: '🎨', title: 'KG · Colours and Numbers' },
+  { id: 'kg-c', emoji: '🐾', title: 'KG · Animals' },
+  { id: 'kg-d', emoji: '🍎', title: 'KG · Food and Drink' },
+  { id: 'kg-e', emoji: '👀', title: 'KG · Body and Family' },
+  { id: 'kg-f', emoji: '👋', title: 'KG · Greetings and Classroom' },
+  { id: 'kg-g', emoji: '🧸', title: 'KG · Toys and Clothes' },
+  { id: 'kg-h', emoji: '🌦', title: 'KG · Weather and Actions' },
   { id: 'l1-01', emoji: '☀️', title: 'Present Tenses' },
   { id: 'l1-02', emoji: '\u{1F570}\u{FE0F}', title: 'Past Tenses' },
   { id: 'l1-03', emoji: '\u{1F52E}', title: 'Future' },
