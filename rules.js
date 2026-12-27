@@ -187,3 +187,15 @@ window.RULES = {
     ar: 'مراجعة كل اللي فات: التكرار · الضمائر · حروف الزمن · going to · المضارع التام · الشرط · ing و to · too و enough.'
   }
 };
+
+/* The section chips read left to right: the first section sits at the left edge. */
+(function () {
+  function add() {
+    if (document.getElementById('sec-chips-ltr')) return;
+    var st = document.createElement('style');
+    st.id = 'sec-chips-ltr';
+    st.textContent = '.sec-chips{direction:ltr}.sec-chips button{direction:ltr}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  if (document.head) add(); else document.addEventListener('DOMContentLoaded', add);
+})();
