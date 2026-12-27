@@ -400,6 +400,15 @@ window.LESSONS = [
     file: 'l2-05-unit-1-review.html'
   },
   {
+    id: 'placement-test',
+    order: 50,
+    emoji: '🎯',
+    level: 1,
+    title: 'Placement Test · Where Do I Start?',
+    titleAr: 'اختبار تحديد المستوى',
+    file: 'placement-test.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
