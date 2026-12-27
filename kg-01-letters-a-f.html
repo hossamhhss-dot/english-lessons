@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A–F</title>
+<link rel="stylesheet" href="lesson-kit.css?v=3">
+<style>
+  /* KG: one idea per screen, huge friendly type, a colour per part */
+  .step .bigpic{font-size:92px;line-height:1;margin:4px 0 10px;display:block}
+  @media (max-width:520px){.step .bigpic{font-size:74px}}
+  .step .en{font-size:2.1rem;font-weight:900;letter-spacing:.01em}
+  .step .ar{font-size:1.05rem}
+  #story .sechead{background:#FFE9F3}
+  #words .sechead{background:#E4F6FF}
+  #talk .sechead{background:#FFF3D6}
+  #games .sechead{background:#E7FBEF}
+  #homework .sechead{background:#F1E9FF}
+  .words{gap:14px}
+  .words .word{border-radius:22px;padding:14px 10px;border-width:3px}
+  .words .word .w{font-size:1.5rem;font-weight:900}
+  .words .word .m{font-size:1.02rem}
+  .qblock .opts button{font-size:2rem;padding:12px 16px;border-radius:20px;min-width:74px}
+  .qblock .stem{font-size:1.3rem}
+  .mcol button{font-size:1.5rem;padding:12px 14px}
+  .no{color:#E8A400 !important}
+  .qblock .opts button.no{border-color:#FFC531 !important;background:#FFF6E0 !important}
+  .line .bub{font-size:1.6rem}
+  .kg-hero .sub{font-size:1.05rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero kg-hero">
+    <p class="kicker">KG · Letters and Sounds</p>
+    <h1>A–F</h1>
+    <p class="sub">الحروف A · B · C · D · E · F — صوت وصورة</p>
+  </header>
+
+  <nav class="nav" aria-label="Lesson sections">
+    <a href="#story">Story</a>
+    <a href="#words">Words</a>
+    <a href="#talk">Talk</a>
+    <a href="#games">Games</a>
+    <a href="#homework">Homework</a>
+  </nav>
+  <section id="story">
+    <div class="sechead"><span class="ico">📖</span><h2>Story</h2></div>
+    <div class="step">
+      <div class="bigpic">🍎</div>
+      <span class="who">1</span>
+      <p class="en">Apple</p>
+      <p class="ar">تفاحة</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+    <div class="step">
+      <div class="bigpic">⚽</div>
+      <span class="who">2</span>
+      <p class="en">Ball</p>
+      <p class="ar">كورة</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+    <div class="step">
+      <div class="bigpic">🐱</div>
+      <span class="who">3</span>
+      <p class="en">Cat</p>
+      <p class="ar">قطة</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+    <div class="step">
+      <div class="bigpic">🐶</div>
+      <span class="who">4</span>
+      <p class="en">Dog</p>
+      <p class="ar">كلب</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+    <div class="step">
+      <div class="bigpic">🥚</div>
+      <span class="who">5</span>
+      <p class="en">Egg</p>
+      <p class="ar">بيضة</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+    <div class="step">
+      <div class="bigpic">🐟</div>
+      <span class="who">6</span>
+      <p class="en">Fish</p>
+      <p class="ar">سمكة</p>
+      <button class="tap" data-ar>Show Arabic</button>
+    </div>
+  </section>
+
+  <section id="words">
+    <div class="sechead"><span class="ico">🔊</span><h2>Words</h2></div>
+    <p>Tap a picture to hear it. 🔊</p>
+    <div class="words">
+      <div class="word" data-word><div class="w">apple</div><div class="m">تفاحة</div></div>
+      <div class="word" data-word><div class="w">ant</div><div class="m">نملة</div></div>
+      <div class="word" data-word><div class="w">ball</div><div class="m">كورة</div></div>
+      <div class="word" data-word><div class="w">bird</div><div class="m">عصفور</div></div>
+      <div class="word" data-word><div class="w">cat</div><div class="m">قطة</div></div>
+      <div class="word" data-word><div class="w">car</div><div class="m">عربية</div></div>
+      <div class="word" data-word><div class="w">dog</div><div class="m">كلب</div></div>
+      <div class="word" data-word><div class="w">duck</div><div class="m">بطة</div></div>
+      <div class="word" data-word><div class="w">egg</div><div class="m">بيضة</div></div>
+      <div class="word" data-word><div class="w">elephant</div><div class="m">فيل</div></div>
+      <div class="word" data-word><div class="w">fish</div><div class="m">سمكة</div></div>
+      <div class="word" data-word><div class="w">frog</div><div class="m">ضفدعة</div></div>
+    </div>
+  </section>
+
+  <section id="talk">
+    <div class="sechead"><span class="ico">💬</span><h2>Talk</h2></div>
+    <div class="line"><span class="av">A</span><div class="bub"><button class="tap" data-say="Apple">🍎 🔊</button></div></div>
+    <div class="line"><span class="av">B</span><div class="bub"><button class="tap" data-say="Ball">⚽ 🔊</button></div></div>
+    <div class="line"><span class="av">C</span><div class="bub"><button class="tap" data-say="Cat">🐱 🔊</button></div></div>
+    <div class="line"><span class="av">D</span><div class="bub"><button class="tap" data-say="Dog">🐶 🔊</button></div></div>
+  </section>
+
+  <section id="games">
+    <div class="sechead"><span class="ico">🎯</span><h2>Games</h2></div>
+    <h3>Game 1 · Match</h3>
+    <p>Tap a letter, then tap its picture.</p>
+    <div class="qblock" data-match>
+      <div class="mcols">
+        <div class="mcol">
+          <button data-key="apple">A</button>
+          <button data-key="ball">B</button>
+          <button data-key="cat">C</button>
+          <button data-key="dog">D</button>
+        </div>
+        <div class="mcol">
+          <button data-key="apple">🍎</button>
+          <button data-key="ball">⚽</button>
+          <button data-key="cat">🐱</button>
+          <button data-key="dog">🐶</button>
+        </div>
+      </div>
+      <p class="result" data-result></p>
+    </div>
+    <h3>Game 2 · Listen and tap</h3>
+    <p>Listen, then tap the picture.</p>
+    <div class="qblock" data-quiz>
+      <p class="stem"><button class="tap" data-say="apple">🔊 apple</button></p>
+      <div class="opts"><button>🍎</button><button>🐱</button><button>⚽</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz>
+      <p class="stem"><button class="tap" data-say="cat">🔊 cat</button></p>
+      <div class="opts"><button>🐶</button><button>🐱</button><button>🥚</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz>
+      <p class="stem"><button class="tap" data-say="fish">🔊 fish</button></p>
+      <div class="opts"><button>🐟</button><button>🍎</button><button>🐶</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz>
+      <p class="stem"><button class="tap" data-say="egg">🔊 egg</button></p>
+      <div class="opts"><button>⚽</button><button>🐱</button><button>🥚</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <h3>Game 3 · Sound hunt</h3>
+    <p>Which picture starts with this sound?</p>
+    <div class="qblock" data-quiz>
+      <p class="stem"><button class="tap" data-say="b">🔊 b</button></p>
+      <div class="opts"><button>⚽</button><button>🐱</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz>
+      <p class="stem"><button class="tap" data-say="d">🔊 d</button></p>
+      <div class="opts"><button>🥚</button><button>🐶</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+    <div class="qblock" data-quiz>
+      <p class="stem"><button class="tap" data-say="f">🔊 f</button></p>
+      <div class="opts"><button>🐟</button><button>🍎</button></div>
+      <button class="check" data-check>✓</button>
+      <p class="result" data-result></p>
+    </div>
+  </section>
+
+  <section id="homework">
+    <div class="sechead"><span class="ico">✏️</span><h2>Homework</h2></div>
+    <div data-hw>
+      <h3>Tap the right picture</h3>
+      <div class="qblock" data-q data-answer="🍎">
+        <p class="stem"><button class="tap" data-say="apple">🔊 apple</button></p>
+        <div class="opts"><button>🍎</button><button>🐶</button><button>🥚</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="🐶">
+        <p class="stem"><button class="tap" data-say="dog">🔊 dog</button></p>
+        <div class="opts"><button>🐱</button><button>🐶</button><button>⚽</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="🥚">
+        <p class="stem"><button class="tap" data-say="egg">🔊 egg</button></p>
+        <div class="opts"><button>🍎</button><button>🐟</button><button>🥚</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="⚽">
+        <p class="stem"><button class="tap" data-say="ball">🔊 ball</button></p>
+        <div class="opts"><button>⚽</button><button>🐱</button><button>🐟</button></div>
+      </div>
+      <div class="qblock" data-q data-answer="🐱">
+        <p class="stem"><button class="tap" data-say="cat">🔊 cat</button></p>
+        <div class="opts"><button>🐶</button><button>🍎</button><button>🐱</button></div>
+      </div>
+      <button class="check" data-check>✅ خلّصنا</button>
+      <p class="result" data-result></p>
+    </div>
+  </section>
+
+  <p class="foot">Great work today! ⭐</p>
+  <div class="tail"></div>
+</div>
+<script src="lesson-kit.js"></script>
+</body>
+</html>
