@@ -499,6 +499,51 @@ window.LESSONS = [
     file: 'l2-15-unit-3-review.html'
   },
   {
+    id: 'l2-16-out-and-about',
+    order: 61,
+    emoji: '🚶',
+    level: 2,
+    title: 'L2 · Out and About',
+    titleAr: 'المستوى ٢ · كلمات الحركة: into · out of · along',
+    file: 'l2-16-out-and-about.html'
+  },
+  {
+    id: 'l2-17-excuse-me-where-is-it',
+    order: 62,
+    emoji: '🧭',
+    level: 2,
+    title: 'L2 · Excuse Me, Where Is It?',
+    titleAr: 'المستوى ٢ · اسأل عن الطريق بأدب',
+    file: 'l2-17-excuse-me-where-is-it.html'
+  },
+  {
+    id: 'l2-18-do-you-does-she',
+    order: 63,
+    emoji: '❓',
+    level: 2,
+    title: 'L2 · Do You? Does She?',
+    titleAr: 'المستوى ٢ · أسئلة do / does',
+    file: 'l2-18-do-you-does-she.html'
+  },
+  {
+    id: 'l2-19-a-note-to-my-friend',
+    order: 64,
+    emoji: '✍️',
+    level: 2,
+    title: 'L2 · A Note to My Friend',
+    titleAr: 'المستوى ٢ · اكتب ورقة فيها الطريق',
+    file: 'l2-19-a-note-to-my-friend.html'
+  },
+  {
+    id: 'l2-20-unit-4-review',
+    order: 65,
+    emoji: '🏅',
+    level: 2,
+    title: 'L2 · Unit 4 Review & Test',
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٤',
+    file: 'l2-20-unit-4-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
