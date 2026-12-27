@@ -176,8 +176,8 @@ window.GROUPS = [
   { id: 'l2-10', emoji: '\u2708\u{FE0F}', title: 'Unit 10 · Travel' },
   { id: 'l2-11', emoji: '\u{1F6D2}', title: 'Unit 11 · Shopping' },
   { id: 'l2-12', emoji: '\u{1F3C6}', title: 'Unit 12 · Big Review' },
-  { id: 'l1-09', emoji: '\u{1F517}', title: 'Conditionals and More' },
-  { id: 'l1-10', emoji: '\u{1F389}', title: 'Big Review' },
+  { id: 'l1-09', emoji: '\u{1F517}', title: 'Present Perfect and Conditionals' },
+  { id: 'l1-10', emoji: '\u{1F389}', title: 'Final Reviews' },
 ];
 
 window.arNum = function (n) {
