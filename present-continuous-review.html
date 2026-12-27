@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["🎨","drawing","بيرسم"],["🖌️","painting","بيلون"],["🧗","climbing","بيتسلق"],["🦘","jumping","بينط"],["📺","watching","بيتفرج"],["🎧","listening","بيسمع"],["🗣️","talking","بيتكلم"],["⏳","waiting","مستني"],["🛒","shopping","بيتسوق"],["✈️","travelling","بيسافر"],["🚴","riding","بيركب"],["🏗️","building","بيبنى"]]};</script>
 <script>
 (function () {
   var parts = ['pc-rev2-p1.gz', 'pc-rev2-p2.gz', 'pc-rev2-p3.gz', 'pc-rev2-p4.gz'];
@@ -29,6 +31,8 @@
     var fix = '<scr'+'ipt>(function(){var s=document.querySelector("section");if(!s)return;if(!s.id)s.id="review";if(!s.querySelector("h2,h3")){var h=document.createElement("h2");h.textContent="Review Time";h.style.display="none";s.insertBefore(h,s.firstChild);}})();</scr'+'ipt>';
     document.write(texts.join('') + fix);
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
   }).catch(function (e) {
     var el = document.getElementById('ld');
     if (el) el.textContent = 'Could not load the lesson: ' + e.message;

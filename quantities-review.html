@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["⚖️","kilo","كيلو"],["🧴","litre","لتر"],["🛍️","packet","كيس"],["🍾","bottle","إزازة"],["🥫","tin","علبة صفيح"],["🫙","jar","برطمان"],["👝","bag","شنطة"],["📦","box","علبة"],["🍞","slice","شريحة"],["🧩","piece","قطعة"],["➗","half","نص"],["🔢","dozen","دستة"]]};</script>
 <script>
 /* App glue for Quantities Review (many · much · some · any · a few · a little). The lesson itself is the Meta
    artifact unchanged, stored as four gzipped base64 parts (qty-p1.b64..qty-p4.b64). Sections: words, story,
@@ -124,6 +126,8 @@
     document.open();
     document.write(texts.join('') + '<scr' + 'ipt>(' + BOOT.toString() + ')();</scr' + 'ipt>');
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     try { tagTitles(); } catch (e) { window.__preErr = 'title:' + e.message; }
     var n = 0;
     var iv = setInterval(function () { n++; tagTitles(); if (n > 900) clearInterval(iv); }, 700);

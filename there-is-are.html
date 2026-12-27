@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["1️⃣","there is","فيه"],["🔢","there are","فيهم"],["🚫","there isn't","مفيش"],["❌","there aren't","مفيش منهم"],["🪑","a table","ترابيزة"],["🪑","some chairs","كراسي"],["🪟","a window","شباك"],["🛏️","two beds","سريرين"],["🌳","a garden","جنينة"],["🍳","a kitchen","مطبخ"],["🚪","in the room","في الأوضة"],["🖼️","on the wall","على الحيطة"]]};</script>
 <script>
 /* App glue for There is / There are (Milo's tree house). The lesson itself is the Meta artifact
    unchanged, stored as four gzipped base64 parts (tia-p1.b64..tia-p4.b64). Its own <section id> blocks
@@ -131,6 +133,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     tagTitles();
     installCapture();
     var n = 0;

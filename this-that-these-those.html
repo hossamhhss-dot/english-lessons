@@ -7,6 +7,8 @@
 </head>
 <body>
 <p id="ld" style="font-family:system-ui;padding:24px;text-align:center">Loading…</p>
+<script src="wordbank.js?v=1"></script>
+<script>window.WB_DATA = {"title":"","words":[["📕","this book","الكتاب دا"],["📗","that book","الكتاب هناك"],["📚","these books","الكتب دي"],["📖","those books","الكتب هناك"],["📍","here","هنا"],["📌","there","هناك"],["↔️","near","قريب"],["🛣️","far","بعيد"],["🖊️","my pen","قلمي"],["🖋️","your pen","قلمك"],["👟","these shoes","الجزم دي"],["🥾","those shoes","الجزم هناك"]]};</script>
 <script>
 /* App glue for This · That · These · Those (The Red Kite Story). The lesson itself is the Meta artifact
    unchanged, stored as four gzipped base64 parts (ttt-p1.b64..ttt-p4.b64). It is a TAB lesson: its own
@@ -116,6 +118,8 @@
     document.open();
     document.write(texts.join(''));
     document.close();
+    if (window.WBmount) window.WBmount();
+    setTimeout(function () { if (window.WBmount) window.WBmount(); }, 1200);
     tagTitles();
     installCapture();
     var n = 0;
