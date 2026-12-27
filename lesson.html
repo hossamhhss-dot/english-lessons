@@ -65,8 +65,8 @@
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
-<script src="app.js?v=6"></script>
-<script src="lessons.js?v=69"></script>
+<script src="app.js?v=5"></script>
+<script src="lessons.js?v=68"></script>
 <script src="rules.js?v=7"></script>
 <script>
 (function () {
@@ -151,6 +151,9 @@
     if (!list) return;
     if (!sections.length) { if (bar) bar.hidden = true; return; }
     if (bar) bar.hidden = false;
+    /* a lesson that brings its own step bar (the KG lessons do) keeps it as the only one:
+       the app still tracks the sections, it just does not draw a second row above them */
+    if (doc && doc.querySelector('[data-own-nav]')) { if (bar) bar.hidden = true; return; }
     list.innerHTML = '';
     if (doc && doc.querySelector('[data-el-rule]')) {
       var rb = document.createElement('button');
