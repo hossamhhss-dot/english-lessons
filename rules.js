@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-56-the-big-review-story': {
+    en: "A review story that recycles the article, possessive 's, plurals, there was/were, feelings and jobs.",
+    ar: "قصة مراجعة لكل حاجة في المستوى ٢."
+  },
+  'l2-57-listen-and-choose': {
+    en: "Listening review: transport, prices, feelings and jobs.",
+    ar: "مراجعة سماع: مواصلات وأسعار وإحساس ومهن."
+  },
+  'l2-58-tell-me-about-you': {
+    en: "Speaking review: used to, could, have to, going to and feel, with because.",
+    ar: "مراجعة كلام: used to و could و have to و going to."
+  },
+  'l2-59-about-me': {
+    en: "Writing review: a paragraph with name and age, used to, could, have to and a plan.",
+    ar: "اكتب فقرة عنك بكل اللي اتعلمته."
+  },
+  'l2-60-final-test': {
+    en: "Final test of level 2: articles, plurals, 's, have to, there was/were, will or going to, do/does, prices, transport, feelings.",
+    ar: "الاختبار النهائي للمستوى ٢."
+  },
   'l2-51-at-the-shop': {
     en: "Shop words: buy, sell, price, cheap, expensive, change, receipt. How much is it? It is twenty pounds.",
     ar: "كلمات الشراء: price · cheap · expensive · change · receipt."
