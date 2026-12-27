@@ -366,10 +366,10 @@ window.LESSONS = [
   {
     id: 'l2-02-where-is-it',
     order: 46,
-    emoji: '🔎',
+    emoji: '🐾',
     level: 2,
-    title: 'L2 · Where Is It?',
-    titleAr: 'المستوى ٢ · فين؟ — the + in · on · under · behind · next to',
+    title: 'L2 · Whose Is It?',
+    titleAr: "المستوى ٢ · بتاعة مين؟ — 's",
     file: 'l2-02-where-is-it.html'
   },
   {
