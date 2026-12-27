@@ -373,3 +373,47 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
   margin:0 0 12px;color:var(--ink);
 }
 .bookrow select{font-family:inherit;font-weight:800;border:3px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
+/* ---------- lesson groups (student page + teacher panel) ---------- */
+.grp{
+  background:var(--surface);border:3px solid var(--line);border-radius:20px;
+  margin:0 0 14px;overflow:hidden;box-shadow:var(--shadow);
+}
+.grp>summary.grphead{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;
+  list-style:none;padding:13px 16px;background:#FFF1D2;font-weight:900;color:var(--ink);
+}
+.grp>summary.grphead::-webkit-details-marker{display:none}
+.grp>summary.grphead::marker{content:''}
+.grp[open]>summary.grphead{background:#FFE7B0;border-bottom:3px solid var(--line)}
+.grp .gemoji{font-size:1.3rem;line-height:1}
+.grp .gname{flex:1 1 9em;min-width:0;font-size:1.05rem}
+.grp .gcount{
+  background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 11px;
+  font-size:.86rem;font-weight:900;color:var(--muted);white-space:nowrap;
+}
+.grp .here{
+  background:var(--sun);border:2px solid #E9A400;border-radius:999px;padding:3px 11px;
+  font-size:.82rem;font-weight:900;color:#5A2E00;white-space:nowrap;
+}
+.grp .gchev{color:var(--muted);font-weight:900;transition:transform .15s ease}
+.grp[open] .gchev{transform:rotate(180deg)}
+.grp .grpbody{padding:14px 14px 6px}
+.grp .grpbody .lesson-card{margin:0 0 14px}
+.grp .grpbody.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.grp .gbtns{display:flex;gap:6px;flex-wrap:wrap}
+.grp .gbtn{
+  border:2px solid var(--green);background:#DEF7E6;color:#12603A;border-radius:999px;
+  padding:6px 12px;font:800 .84rem/1.2 system-ui,sans-serif;cursor:pointer;
+}
+.grp .gbtn.off{border-color:#E7A3A3;background:#FDE8E8;color:#8A1F1F}
+.grp .gbtn:disabled{opacity:.55;cursor:default}
+.grp .grpbody .plist{margin:14px}
+@media (max-width:560px){
+  .grp>summary.grphead{padding:12px 13px;gap:8px}
+  .grp .gemoji{order:0}
+  .grp .gname{font-size:1rem;flex:1 1 55%;order:1}
+  .grp .gchev{order:2;margin-inline-start:auto}
+  .grp .gcount,.grp .here{order:3}
+  .grp .gbtns{order:4;width:100%}
+  .grp .gbtn{flex:1;text-align:center}
+}
