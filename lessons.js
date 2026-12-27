@@ -65,7 +65,7 @@ window.LESSONS = [
   {
     id: 'past-simple-1',
     group: 'l1-02',
-    order: 6,
+    order: 8,
     emoji: '🪁',
     title: 'Past Simple — Lesson 1',
     titleAr: 'الماضي البسيط — الدرس ١',
@@ -74,7 +74,7 @@ window.LESSONS = [
   {
     id: 'past-simple-review',
     group: 'l1-02',
-    order: 7,
+    order: 9,
     emoji: '🦁',
     title: 'Past Simple — Review',
     titleAr: 'الماضي البسيط · مراجعة',
@@ -83,7 +83,7 @@ window.LESSONS = [
   {
     id: 'past-continuous-kids',
     group: 'l1-02',
-    order: 8,
+    order: 11,
     emoji: '🐱',
     title: 'Past Continuous — Lesson 1',
     titleAr: 'الماضي المستمر — الدرس ١',
@@ -92,7 +92,7 @@ window.LESSONS = [
   {
     id: 'past-continuous-review',
     group: 'l1-02',
-    order: 9,
+    order: 12,
     emoji: '🐶',
     title: 'Past Continuous — Review',
     titleAr: 'الماضي المستمر · مراجعة',
@@ -101,7 +101,7 @@ window.LESSONS = [
   {
     id: 'can-cant-kids',
     group: 'l1-04',
-    order: 12,
+    order: 16,
     emoji: '💪',
     title: "Can / Can't — Lesson 1",
     titleAr: 'أقدر / ما أقدرش — الدرس ١',
@@ -110,7 +110,7 @@ window.LESSONS = [
   {
     id: 'can-cant-review',
     group: 'l1-04',
-    order: 13,
+    order: 17,
     emoji: '🏆',
     title: "Can / Can't — Review",
     titleAr: 'أقدر / ما أقدرش · مراجعة',
@@ -119,7 +119,7 @@ window.LESSONS = [
   {
     id: 'comparatives',
     group: 'l1-05',
-    order: 14,
+    order: 22,
     emoji: '🐇',
     title: 'Comparatives',
     titleAr: 'المقارنة — الدرس ١',
@@ -128,7 +128,7 @@ window.LESSONS = [
   {
     id: 'as-as-kids',
     group: 'l1-05',
-    order: 15,
+    order: 23,
     emoji: '👧',
     title: 'As … as',
     titleAr: 'المقارنة — as … as',
@@ -137,7 +137,7 @@ window.LESSONS = [
   {
     id: 'comparisons-review',
     group: 'l1-05',
-    order: 16,
+    order: 24,
     emoji: '🐭',
     title: 'Comparisons — Review',
     titleAr: 'المقارنة · مراجعة',
@@ -146,7 +146,7 @@ window.LESSONS = [
   {
     id: 'there-is-are',
     group: 'l1-08',
-    order: 17,
+    order: 33,
     emoji: '🌳',
     title: 'There is / There are',
     titleAr: 'فيه واحد · فيه كتير',
@@ -155,7 +155,7 @@ window.LESSONS = [
   {
     id: 'this-that-these-those',
     group: 'l1-08',
-    order: 18,
+    order: 34,
     emoji: '🪁',
     title: 'This · That · These · Those',
     titleAr: 'ده · دهاك · دول · دولاك',
@@ -164,7 +164,7 @@ window.LESSONS = [
   {
     id: 'magic-box',
     group: 'l1-08',
-    order: 19,
+    order: 38,
     emoji: '🎁',
     title: 'The Magic Box — Review',
     titleAr: 'الصندوق السحري · مراجعة',
@@ -173,7 +173,7 @@ window.LESSONS = [
   {
     id: 'prepositions',
     group: 'l1-08',
-    order: 20,
+    order: 35,
     emoji: '🐱',
     title: 'Prepositions',
     titleAr: 'حروف المكان',
@@ -182,7 +182,7 @@ window.LESSONS = [
   {
     id: 'wh-questions',
     group: 'l1-08',
-    order: 21,
+    order: 36,
     emoji: '❓',
     title: 'Wh- Questions',
     titleAr: 'كلمات السؤال — What · Where · When · Who',
@@ -191,7 +191,7 @@ window.LESSONS = [
   {
     id: 'wh-questions-review',
     group: 'l1-08',
-    order: 22,
+    order: 37,
     emoji: '🔎',
     title: 'Wh- Questions Review',
     titleAr: 'كلمات السؤال · مراجعة',
@@ -200,7 +200,7 @@ window.LESSONS = [
   {
     id: 'possessive-adjectives',
     group: 'l1-06',
-    order: 23,
+    order: 27,
     emoji: '🎒',
     title: 'Possessive Adjectives',
     titleAr: 'صفات الملكية — my · your · his · her · its · our · their',
@@ -209,7 +209,7 @@ window.LESSONS = [
   {
     id: 'aan-some-any',
     group: 'l1-06',
-    order: 24,
+    order: 25,
     emoji: '🧺',
     title: 'a / an / some / any',
     titleAr: 'a · an · some · any — سلة ميلو ولينا',
@@ -218,7 +218,7 @@ window.LESSONS = [
   {
     id: 'aan-some-any-review',
     group: 'l1-06',
-    order: 25,
+    order: 26,
     emoji: '🦊',
     title: 'Review: a / an / some / any',
     titleAr: 'مراجعة a · an · some · any — سلة البيك نيك',
@@ -227,7 +227,7 @@ window.LESSONS = [
   {
     id: 'how-much-many',
     group: 'l1-07',
-    order: 26,
+    order: 31,
     emoji: '🌋',
     title: 'How much? How many?',
     titleAr: 'How much · How many — بركان جبل بوب',
@@ -236,7 +236,7 @@ window.LESSONS = [
   {
     id: 'much-many-a-lot-of',
     group: 'l1-07',
-    order: 27,
+    order: 30,
     emoji: '🐉',
     title: 'Much · Many · A Lot Of',
     titleAr: 'much · many · a lot of — قصة بيب',
@@ -245,7 +245,7 @@ window.LESSONS = [
   {
     id: 'quantities-review',
     group: 'l1-07',
-    order: 28,
+    order: 32,
     emoji: '🥭',
     title: 'Quantities Review',
     titleAr: 'مراجعة الكميات — many · much · some · any · a few · a little',
@@ -254,7 +254,7 @@ window.LESSONS = [
   {
     id: 'must-mustnt',
     group: 'l1-04',
-    order: 29,
+    order: 19,
     emoji: '🦓',
     title: "Must / Mustn't",
     titleAr: "must · mustn't — قواعد الحديقة",
@@ -263,7 +263,7 @@ window.LESSONS = [
   {
     id: 'imperatives',
     group: 'l1-04',
-    order: 30,
+    order: 21,
     emoji: '🐶',
     title: 'Imperatives',
     titleAr: "الأوامر — sit · don't · let's · please",
@@ -272,7 +272,7 @@ window.LESSONS = [
   {
     id: 'have-got',
     group: 'l1-04',
-    order: 31,
+    order: 18,
     emoji: '🗺️',
     title: 'Have Got / Has Got',
     titleAr: 'have got · has got — خريطة الكنز',
@@ -281,7 +281,7 @@ window.LESSONS = [
   {
     id: 'should-shouldnt',
     group: 'l1-04',
-    order: 32,
+    order: 20,
     emoji: '🩺',
     title: "Should / Shouldn't",
     titleAr: "should · shouldn't — نصايح لليو",
@@ -290,7 +290,7 @@ window.LESSONS = [
   {
     id: 'review-more-words-1',
     group: 'l1-10',
-    order: 33,
+    order: 44,
     emoji: '📝',
     title: 'Review — More Words',
     titleAr: 'مراجعة — كلمات أكتر: must · الأوامر · have got · should',
@@ -299,7 +299,7 @@ window.LESSONS = [
   {
     id: 'adverbs-of-frequency',
     group: 'l1-01',
-    order: 34,
+    order: 6,
     emoji: '⏰',
     title: 'Adverbs of Frequency',
     titleAr: 'ظروف التكرار — always · usually · often · sometimes · rarely · never',
@@ -308,7 +308,7 @@ window.LESSONS = [
   {
     id: 'object-pronouns',
     group: 'l1-06',
-    order: 35,
+    order: 29,
     emoji: '🐈',
     title: 'Object Pronouns',
     titleAr: 'ضمائر المفعول — me · him · her · us · them',
@@ -317,7 +317,7 @@ window.LESSONS = [
   {
     id: 'possessive-pronouns',
     group: 'l1-06',
-    order: 36,
+    order: 28,
     emoji: '🧣',
     title: 'Possessive Pronouns',
     titleAr: 'ضمائر الملكية — mine · yours · his · hers · ours · theirs',
@@ -326,7 +326,7 @@ window.LESSONS = [
   {
     id: 'prepositions-of-time',
     group: 'l1-01',
-    order: 37,
+    order: 7,
     emoji: '🎂',
     title: 'Prepositions of Time',
     titleAr: 'حروف الجر للزمن — at · on · in',
@@ -335,7 +335,7 @@ window.LESSONS = [
   {
     id: 'going-to',
     group: 'l1-03',
-    order: 38,
+    order: 15,
     emoji: '🗓️',
     title: 'Going To',
     titleAr: 'المستقبل القريب — going to',
@@ -353,7 +353,7 @@ window.LESSONS = [
   {
     id: 'past-simple-irregular',
     group: 'l1-02',
-    order: 40,
+    order: 10,
     emoji: '🚜',
     title: 'Past Simple — Irregular Verbs',
     titleAr: 'الماضي البسيط — أفعال شاذة',
@@ -362,7 +362,7 @@ window.LESSONS = [
   {
     id: 'zero-conditional',
     group: 'l1-09',
-    order: 41,
+    order: 40,
     emoji: '🧪',
     title: 'Zero Conditional',
     titleAr: 'الحالة الصفرية — If + مضارع',
@@ -371,7 +371,7 @@ window.LESSONS = [
   {
     id: 'first-conditional',
     group: 'l1-09',
-    order: 42,
+    order: 41,
     emoji: '⛅',
     title: 'First Conditional',
     titleAr: 'الحالة الأولى — If + will',
@@ -380,7 +380,7 @@ window.LESSONS = [
   {
     id: 'gerund-infinitive',
     group: 'l1-09',
-    order: 43,
+    order: 42,
     emoji: '🎨',
     title: 'Gerund and Infinitive',
     titleAr: 'المصدر — enjoy + ing · want + to',
@@ -389,7 +389,7 @@ window.LESSONS = [
   {
     id: 'too-enough',
     group: 'l1-09',
-    order: 44,
+    order: 43,
     emoji: '📦',
     title: 'Too and Enough',
     titleAr: 'too · enough — أكتر من اللازم وكفاية',
@@ -956,7 +956,7 @@ window.LESSONS = [
   {
     id: 'future-simple-1',
     group: 'l1-03',
-    order: 10,
+    order: 13,
     emoji: '🎈',
     title: 'Future Simple — Lesson 1',
     titleAr: 'المستقبل البسيط — الدرس ١',
@@ -965,7 +965,7 @@ window.LESSONS = [
   {
     id: 'future-simple-review',
     group: 'l1-03',
-    order: 11,
+    order: 14,
     emoji: '🌊',
     title: 'Future Simple — Review',
     titleAr: 'المستقبل البسيط · مراجعة',
