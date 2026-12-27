@@ -146,7 +146,17 @@ window.POLL = function (fn, ms) {
    sensible instead of vanishing. */
 window.GROUPS = [
   { id: 'start', emoji: '\u{1F3AF}', title: 'اختبار تحديد المستوى' },
-  { id: 'l1', emoji: '\u{1F4D7}', title: 'المستوى الأول' },
+  { id: 'l1-01', emoji: '☀️', title: 'الزمن الحاضر' },
+  { id: 'l1-02', emoji: '\u{1F570}\u{FE0F}', title: 'الزمن الماضى' },
+  { id: 'l1-03', emoji: '\u{1F52E}', title: 'المستقبل' },
+  { id: 'l1-04', emoji: '\u{1F4AA}', title: 'القدرة والطلب' },
+  { id: 'l1-05', emoji: '\u2696\u{FE0F}', title: 'المقارنة والوصف' },
+  { id: 'l1-06', emoji: '\u{1F524}', title: 'الضمائر والأدوات' },
+  { id: 'l1-07', emoji: '\u{1F9EE}', title: 'الكميات' },
+  { id: 'l1-08', emoji: '❓', title: 'الأسئلة والجملة' },
+  { id: 'l1-09', emoji: '\u{1F517}', title: 'الشرط والإكمال' },
+  { id: 'l1-10', emoji: '\u{1F389}', title: 'المراجعة الكبيرة' },
+  { id: 'l1', emoji: '\u{1F4D7}', title: 'المستوى الأول · دروس تانية' },
   { id: 'l2-01', emoji: '\u{1F3E0}', title: 'الوحدة ١ · البيت' },
   { id: 'l2-02', emoji: '\u{1F3EB}', title: 'الوحدة ٢ · المدرسة' },
   { id: 'l2-03', emoji: '\u{23F0}', title: 'الوحدة ٣ · الوقت' },
