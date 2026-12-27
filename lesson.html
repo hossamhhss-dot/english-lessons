@@ -152,10 +152,12 @@
   function chipKey(t) {
     return String(t == null ? '' : t).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
-  function ownSection(name) {
+  function ownSection(name, sectionsOnly) {
     if (!doc) return false;
     var want = chipKey(name), els;
-    try { els = doc.querySelectorAll('section[id], [data-lesson-section], nav button, nav a'); } catch (e) { return false; }
+    var sel = sectionsOnly ? 'section[id], [data-lesson-section]'
+                           : 'section[id], [data-lesson-section], nav button, nav a';
+    try { els = doc.querySelectorAll(sel); } catch (e) { return false; }
     for (var i = 0; i < els.length; i++) {
       var t = els[i].getAttribute('data-lesson-title') || els[i].textContent || '';
       if (chipKey(t) === want) return true;
@@ -165,7 +167,7 @@
   /* the word bank block is appended to the artifact lessons that have no word list of their
      own; when the lesson already has a Words station, that one is the one with the content. */
   function dropExtraWordbank() {
-    if (!doc || !ownSection('words')) return;
+    if (!doc || !ownSection('words', true)) return;
     var wb = doc.getElementById('wordbank');
     if (wb && wb.parentNode) wb.parentNode.removeChild(wb);
   }
@@ -181,7 +183,7 @@
     if (doc && doc.querySelector('[data-own-nav]')) { if (bar) bar.hidden = true; return; }
     list.innerHTML = '';
     var seen = {};
-    if (doc && doc.querySelector('[data-el-rule]') && !ownSection('rule')) {
+    if (doc && doc.querySelector('[data-el-rule]')) {
       var rb = document.createElement('button');
       rb.type = 'button';
       rb.className = 'rule';
@@ -218,7 +220,6 @@
      Injected by the app so a Meta lesson and an authored one look the same. */
   function injectRule() {
     if (!doc || !doc.body || doc.querySelector('[data-el-rule]')) return;
-    if (ownSection('rule')) return;   /* the lesson already shows its own Rule station */
     var r = (window.RULES || {})[lesson.id];
     if (!r) return;
     var box = doc.createElement('div');
