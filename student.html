@@ -6,7 +6,7 @@
 <title>Mrs Asmaa — دروسي</title>
 <meta name="theme-color" content="#1E2A5A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -23,7 +23,7 @@
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script src="lessons.js?v=64"></script>
 <script>
 (function () {
@@ -232,7 +232,7 @@
       main.appendChild(back);
     }
 
-    shown.forEach(function (lesson) {
+    function lessonCardEl(lesson) {
       var p = UI.progressOf(progress, lesson.id);
       var done = UI.doneCount(p);
       var total = p ? (p.sections_total || 0) : 0;
@@ -266,7 +266,13 @@
         : '<p class="locked-note">الدرس ده مقفول. كلّم المدرس عشان يفتحه.</p>';
 
       card.innerHTML = head + bar + meta + hwDetailHtml(p) + notesHtml(notes, lesson.id) + btn;
-      main.appendChild(card);
+      return card;
+    }
+
+    /* the course is shown in collapsible groups: level 1, then the twelve level 2 units.
+       The group she is working in opens by itself; the rest she opens when she wants. */
+    UI.grouped(main, shown, lessonCardEl, {
+      studentKey: student.id, currentId: currentId, progress: progress, openKey: 'el.grp.'
     });
   }
 
