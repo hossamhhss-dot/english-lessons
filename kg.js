@@ -105,7 +105,7 @@
       return '<button class="kgtab" data-step="' + t[0] + '"' + (i === 0 ? ' aria-current="true"' : '') +
         '><span class="i" aria-hidden="true">' + t[1] + '</span><span class="l">' + t[2] + '</span></button>';
     }).join('') +
-    '</div><span class="kgpill">' + h(K.title) + '</span></nav>';
+    '</div><span class="kgpill">' + h(K.pill || K.title) + '</span></nav>';
 
   var panes = '';
   panes += '<section class="kgpane on" data-pane="cards">' +
