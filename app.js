@@ -211,6 +211,7 @@ window.groupKeyOf = function (l) {
    whole track. The order inside is untouched; only what a person reads changes: the lesson
    number restarts inside each level. */
 window.LEVELS = [
+  { id: 'start', emoji: '\u{1F3AF}', title: 'Placement Test' },
   { id: 'kg', emoji: '\u{1F9F8}', title: 'KG' },
   { id: 'read', emoji: '\u{1F4D6}', title: 'First Reading' },
   { id: 'l1', emoji: '\u{1F4D7}', title: 'Level 1' },
@@ -222,9 +223,12 @@ window.levelKeyOf = function (l) {
   if (!l) return 'l1';
   /* a school book sits outside the course: it is shown in its own section, never in a level */
   if (l.book) return 'book';
+  /* the placement test comes before everything else, in its own section */
+  if (l.id === 'placement-test') return 'start';
   /* lessons.js already carries a level on some lessons, as 1 / 2 or kg; normalise it */
   if (l.level != null) {
     var v = String(l.level);
+    if (v === 'start') return 'start';
     if (v === 'kg') return 'kg';
     if (v === 'read') return 'read';
     if (v === '1' || v === 'l1') return 'l1';
