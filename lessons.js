@@ -28,7 +28,7 @@ window.LESSONS = [
   },
   {
     id: 'present-simple',
-    order: 1,
+    order: 2,
     emoji: '☀️',
     title: 'Present Simple — Review',
     titleAr: 'المضارع البسيط',
@@ -36,7 +36,7 @@ window.LESSONS = [
   },
   {
     id: 'present-continuous',
-    order: 3,
+    order: 4,
     emoji: '🌤️',
     title: 'Present Continuous Kids',
     titleAr: 'المضارع المستمر',
@@ -44,7 +44,7 @@ window.LESSONS = [
   },
   {
     id: 'present-continuous-review',
-    order: 4,
+    order: 5,
     emoji: '🌈',
     title: 'Present Continuous — Review',
     titleAr: 'المضارع المستمر · مراجعة',
@@ -52,7 +52,7 @@ window.LESSONS = [
   },
   {
     id: 'present-simple-kids',
-    order: 2,
+    order: 3,
     emoji: '🎈',
     title: 'Present Simple Kids',
     titleAr: 'المضارع البسيط · لينا وميمى',
@@ -60,7 +60,7 @@ window.LESSONS = [
   },
   {
     id: 'past-simple-1',
-    order: 5,
+    order: 6,
     emoji: '🪁',
     title: 'Past Simple — Lesson 1',
     titleAr: 'الماضي البسيط — الدرس ١',
@@ -68,7 +68,7 @@ window.LESSONS = [
   },
   {
     id: 'past-simple-review',
-    order: 6,
+    order: 7,
     emoji: '🦁',
     title: 'Past Simple — Review',
     titleAr: 'الماضي البسيط · مراجعة',
@@ -76,7 +76,7 @@ window.LESSONS = [
   },
   {
     id: 'past-continuous-kids',
-    order: 7,
+    order: 8,
     emoji: '🐱',
     title: 'Past Continuous — Lesson 1',
     titleAr: 'الماضي المستمر — الدرس ١',
@@ -84,7 +84,7 @@ window.LESSONS = [
   },
   {
     id: 'past-continuous-review',
-    order: 8,
+    order: 9,
     emoji: '🐶',
     title: 'Past Continuous — Review',
     titleAr: 'الماضي المستمر · مراجعة',
@@ -92,7 +92,7 @@ window.LESSONS = [
   },
   {
     id: 'can-cant-kids',
-    order: 11,
+    order: 12,
     emoji: '💪',
     title: "Can / Can't — Lesson 1",
     titleAr: 'أقدر / ما أقدرش — الدرس ١',
@@ -100,7 +100,7 @@ window.LESSONS = [
   },
   {
     id: 'can-cant-review',
-    order: 12,
+    order: 13,
     emoji: '🏆',
     title: "Can / Can't — Review",
     titleAr: 'أقدر / ما أقدرش · مراجعة',
@@ -108,7 +108,7 @@ window.LESSONS = [
   },
   {
     id: 'comparatives',
-    order: 13,
+    order: 14,
     emoji: '🐇',
     title: 'Comparatives',
     titleAr: 'المقارنة — الدرس ١',
@@ -116,7 +116,7 @@ window.LESSONS = [
   },
   {
     id: 'as-as-kids',
-    order: 14,
+    order: 15,
     emoji: '👧',
     title: 'As … as',
     titleAr: 'المقارنة — as … as',
@@ -124,7 +124,7 @@ window.LESSONS = [
   },
   {
     id: 'comparisons-review',
-    order: 15,
+    order: 16,
     emoji: '🐭',
     title: 'Comparisons — Review',
     titleAr: 'المقارنة · مراجعة',
@@ -132,7 +132,7 @@ window.LESSONS = [
   },
   {
     id: 'there-is-are',
-    order: 16,
+    order: 17,
     emoji: '🌳',
     title: 'There is / There are',
     titleAr: 'فيه واحد · فيه كتير',
@@ -140,7 +140,7 @@ window.LESSONS = [
   },
   {
     id: 'this-that-these-those',
-    order: 17,
+    order: 18,
     emoji: '🪁',
     title: 'This · That · These · Those',
     titleAr: 'ده · دهاك · دول · دولاك',
@@ -148,7 +148,7 @@ window.LESSONS = [
   },
   {
     id: 'magic-box',
-    order: 18,
+    order: 19,
     emoji: '🎁',
     title: 'The Magic Box — Review',
     titleAr: 'الصندوق السحري · مراجعة',
@@ -156,7 +156,7 @@ window.LESSONS = [
   },
   {
     id: 'prepositions',
-    order: 19,
+    order: 20,
     emoji: '🐱',
     title: 'Prepositions',
     titleAr: 'حروف المكان',
@@ -164,7 +164,7 @@ window.LESSONS = [
   },
   {
     id: 'wh-questions',
-    order: 20,
+    order: 21,
     emoji: '❓',
     title: 'Wh- Questions',
     titleAr: 'كلمات السؤال — What · Where · When · Who',
@@ -172,7 +172,7 @@ window.LESSONS = [
   },
   {
     id: 'wh-questions-review',
-    order: 21,
+    order: 22,
     emoji: '🔎',
     title: 'Wh- Questions Review',
     titleAr: 'كلمات السؤال · مراجعة',
@@ -180,7 +180,7 @@ window.LESSONS = [
   },
   {
     id: 'possessive-adjectives',
-    order: 22,
+    order: 23,
     emoji: '🎒',
     title: 'Possessive Adjectives',
     titleAr: 'صفات الملكية — my · your · his · her · its · our · their',
@@ -188,7 +188,7 @@ window.LESSONS = [
   },
   {
     id: 'aan-some-any',
-    order: 23,
+    order: 24,
     emoji: '🧺',
     title: 'a / an / some / any',
     titleAr: 'a · an · some · any — سلة ميلو ولينا',
@@ -196,7 +196,7 @@ window.LESSONS = [
   },
   {
     id: 'aan-some-any-review',
-    order: 24,
+    order: 25,
     emoji: '🦊',
     title: 'Review: a / an / some / any',
     titleAr: 'مراجعة a · an · some · any — سلة البيك نيك',
@@ -204,7 +204,7 @@ window.LESSONS = [
   },
   {
     id: 'how-much-many',
-    order: 25,
+    order: 26,
     emoji: '🌋',
     title: 'How much? How many?',
     titleAr: 'How much · How many — بركان جبل بوب',
@@ -212,7 +212,7 @@ window.LESSONS = [
   },
   {
     id: 'much-many-a-lot-of',
-    order: 26,
+    order: 27,
     emoji: '🐉',
     title: 'Much · Many · A Lot Of',
     titleAr: 'much · many · a lot of — قصة بيب',
@@ -220,7 +220,7 @@ window.LESSONS = [
   },
   {
     id: 'quantities-review',
-    order: 27,
+    order: 28,
     emoji: '🥭',
     title: 'Quantities Review',
     titleAr: 'مراجعة الكميات — many · much · some · any · a few · a little',
@@ -228,7 +228,7 @@ window.LESSONS = [
   },
   {
     id: 'must-mustnt',
-    order: 28,
+    order: 29,
     emoji: '🦓',
     title: "Must / Mustn't",
     titleAr: "must · mustn't — قواعد الحديقة",
@@ -236,7 +236,7 @@ window.LESSONS = [
   },
   {
     id: 'imperatives',
-    order: 29,
+    order: 30,
     emoji: '🐶',
     title: 'Imperatives',
     titleAr: "الأوامر — sit · don't · let's · please",
@@ -244,7 +244,7 @@ window.LESSONS = [
   },
   {
     id: 'have-got',
-    order: 30,
+    order: 31,
     emoji: '🗺️',
     title: 'Have Got / Has Got',
     titleAr: 'have got · has got — خريطة الكنز',
@@ -252,7 +252,7 @@ window.LESSONS = [
   },
   {
     id: 'should-shouldnt',
-    order: 31,
+    order: 32,
     emoji: '🩺',
     title: "Should / Shouldn't",
     titleAr: "should · shouldn't — نصايح لليو",
@@ -260,7 +260,7 @@ window.LESSONS = [
   },
   {
     id: 'review-more-words-1',
-    order: 32,
+    order: 33,
     emoji: '📝',
     title: 'Review — More Words',
     titleAr: 'مراجعة — كلمات أكتر: must · الأوامر · have got · should',
@@ -268,7 +268,7 @@ window.LESSONS = [
   },
   {
     id: 'adverbs-of-frequency',
-    order: 33,
+    order: 34,
     emoji: '⏰',
     title: 'Adverbs of Frequency',
     titleAr: 'ظروف التكرار — always · usually · often · sometimes · rarely · never',
@@ -276,7 +276,7 @@ window.LESSONS = [
   },
   {
     id: 'object-pronouns',
-    order: 34,
+    order: 35,
     emoji: '🐈',
     title: 'Object Pronouns',
     titleAr: 'ضمائر المفعول — me · him · her · us · them',
@@ -284,7 +284,7 @@ window.LESSONS = [
   },
   {
     id: 'possessive-pronouns',
-    order: 35,
+    order: 36,
     emoji: '🧣',
     title: 'Possessive Pronouns',
     titleAr: 'ضمائر الملكية — mine · yours · his · hers · ours · theirs',
@@ -292,7 +292,7 @@ window.LESSONS = [
   },
   {
     id: 'prepositions-of-time',
-    order: 36,
+    order: 37,
     emoji: '🎂',
     title: 'Prepositions of Time',
     titleAr: 'حروف الجر للزمن — at · on · in',
@@ -300,7 +300,7 @@ window.LESSONS = [
   },
   {
     id: 'going-to',
-    order: 37,
+    order: 38,
     emoji: '🗓️',
     title: 'Going To',
     titleAr: 'المستقبل القريب — going to',
@@ -308,7 +308,7 @@ window.LESSONS = [
   },
   {
     id: 'present-perfect-review-2',
-    order: 38,
+    order: 39,
     emoji: '🏅',
     title: 'Present Perfect Review — More Words',
     titleAr: 'مراجعة المضارع التام — كلمات أكتر',
@@ -316,7 +316,7 @@ window.LESSONS = [
   },
   {
     id: 'past-simple-irregular',
-    order: 39,
+    order: 40,
     emoji: '🚜',
     title: 'Past Simple — Irregular Verbs',
     titleAr: 'الماضي البسيط — أفعال شاذة',
@@ -324,7 +324,7 @@ window.LESSONS = [
   },
   {
     id: 'zero-conditional',
-    order: 40,
+    order: 41,
     emoji: '🧪',
     title: 'Zero Conditional',
     titleAr: 'الحالة الصفرية — If + مضارع',
@@ -332,7 +332,7 @@ window.LESSONS = [
   },
   {
     id: 'first-conditional',
-    order: 41,
+    order: 42,
     emoji: '⛅',
     title: 'First Conditional',
     titleAr: 'الحالة الأولى — If + will',
@@ -340,7 +340,7 @@ window.LESSONS = [
   },
   {
     id: 'gerund-infinitive',
-    order: 42,
+    order: 43,
     emoji: '🎨',
     title: 'Gerund and Infinitive',
     titleAr: 'المصدر — enjoy + ing · want + to',
@@ -348,7 +348,7 @@ window.LESSONS = [
   },
   {
     id: 'too-enough',
-    order: 43,
+    order: 44,
     emoji: '📦',
     title: 'Too and Enough',
     titleAr: 'too · enough — أكتر من اللازم وكفاية',
@@ -356,7 +356,7 @@ window.LESSONS = [
   },
   {
     id: 'l2-01-welcome-home',
-    order: 45,
+    order: 46,
     emoji: '🏠',
     level: 2,
     title: 'L2 · Welcome Home',
@@ -365,7 +365,7 @@ window.LESSONS = [
   },
   {
     id: 'l2-02-where-is-it',
-    order: 46,
+    order: 47,
     emoji: '🐾',
     level: 2,
     title: 'L2 · Whose Is It?',
@@ -374,7 +374,7 @@ window.LESSONS = [
   },
   {
     id: 'l2-03-my-room',
-    order: 47,
+    order: 48,
     emoji: '🛏️',
     level: 2,
     title: 'L2 · My Room',
@@ -383,7 +383,7 @@ window.LESSONS = [
   },
   {
     id: 'l2-04-write-about-your-home',
-    order: 48,
+    order: 49,
     emoji: '✍️',
     level: 2,
     title: 'L2 · Write About Your Home',
@@ -392,7 +392,7 @@ window.LESSONS = [
   },
   {
     id: 'l2-05-unit-1-review',
-    order: 49,
+    order: 50,
     emoji: '🏅',
     level: 2,
     title: 'L2 · Unit 1 Review & Test',
@@ -401,7 +401,7 @@ window.LESSONS = [
   },
   {
     id: 'placement-test',
-    order: 50,
+    order: 1,
     emoji: '🎯',
     level: 1,
     title: 'Placement Test · Where Do I Start?',
@@ -905,7 +905,7 @@ window.LESSONS = [
   },
   {
     id: 'review-more-words-2',
-    order: 44,
+    order: 45,
     emoji: '🏆',
     title: 'Review — More Words (All of It)',
     titleAr: 'مراجعة كبيرة — كل اللي فات',
@@ -913,7 +913,7 @@ window.LESSONS = [
   },
   {
     id: 'future-simple-1',
-    order: 9,
+    order: 10,
     emoji: '🎈',
     title: 'Future Simple — Lesson 1',
     titleAr: 'المستقبل البسيط — الدرس ١',
@@ -921,7 +921,7 @@ window.LESSONS = [
   },
   {
     id: 'future-simple-review',
-    order: 10,
+    order: 11,
     emoji: '🌊',
     title: 'Future Simple — Review',
     titleAr: 'المستقبل البسيط · مراجعة',
