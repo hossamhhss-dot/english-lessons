@@ -212,7 +212,7 @@
       p_sections_total: totalSections,
       p_titles: sectionTitles()
     }).catch(function (e) {
-      if (e && e.message === 'lesson_locked') { showLocked(); return; }
+      if (e && e.message === 'lesson_locked') { if (!hasWork()) showLocked(); return; }
       console.error('save failed', e);
     });
   }
@@ -692,9 +692,19 @@
     pushAchievement(true);
     var o = document.createElement('div');
     o.className = 'celebrate';
+    var nextLine = '';
+    try {
+      var open = (window.__lastLessons || []);
+      var gen = window.LESSONS.filter(function (l) { return !l.book; }).slice().sort(function (a, b) { return a.order - b.order; });
+      var mine = gen.filter(function (l) { return l.id === lesson.id; })[0];
+      var after = mine ? gen.filter(function (l) { return l.order > mine.order; })[0] : null;
+      if (after && open.indexOf(after.id) < 0) nextLine = '<p style="margin-top:-6px">الدرس اللي بعده لسه المدرس ما فتحهوش 💛 هيجيلك قريب.</p>';
+      else if (!after) nextLine = '<p style="margin-top:-6px">ده آخر درس في الكورس — مبروك! 🏆</p>';
+    } catch (e) {}
     o.innerHTML = '<div class="box"><div class="big">🎉</div><h2>خلصتي الدرس!</h2>' +
       '<p>' + (lesson.title || '') + '</p>' +
       '<div class="row">⭐ ' + stars + ' &nbsp; 🪙 ' + coinLesson() + '</div>' +
+      nextLine +
       '<button type="button">تمام</button></div>';
     document.body.appendChild(o);
     var conf = document.createElement('div');
@@ -789,24 +799,46 @@
     }
   }
 
+  /* A closed lesson is never a wall: a small note at the top, the lesson still readable.
+     Anything she has already worked in stays open for good. */
+  function softNote(text) {
+    var bar = document.getElementById('softnote');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'softnote';
+      bar.style.cssText = 'margin:8px auto;max-width:900px;background:#FFF7E0;border:2px solid #F0C64A;' +
+        'border-radius:14px;padding:10px 14px;font-weight:800;color:#6B4E00;text-align:center';
+      var wrap = document.querySelector('.frame-wrap');
+      wrap.parentNode.insertBefore(bar, wrap);
+    }
+    bar.textContent = text;
+    bar.hidden = false;
+  }
+
   function showLocked() {
+    softNote('الدرس ده لسه المدرس ما فتحهوش 💛 كلّمه وهو هيفتحهولك.');
     document.querySelector('.hwstrip').hidden = true;
     document.getElementById('secbox').hidden = true;
-    document.querySelector('.frame-wrap').innerHTML =
-      '<div class="locked-screen"><div class="big">🔒</div>' +
-      '<h2>الدرس ده مقفول</h2>' +
-      '<p class="sub">المدرس لسه ما فتحهولكش. كلّمه عشان يفتحه.</p>' +
-      '<p><a class="btn ghost" href="student.html">رجوع لدروسي</a></p></div>';
   }
 
   var locked = false;
+  var myProgress = null;
+
+  function hasWork() {
+    var p = myProgress;
+    if (!p) return false;
+    return !!((p.sections_done || []).length || (p.stars || 0) || (p.homework_state && p.homework_state !== 'none'));
+  }
 
   /* Fold a server state into the page WITHOUT touching the lesson frame, so the
      student never loses her place when another device changes something. */
   function applyState(state) {
+    window.__lastLessons = state.lessons || [];
+    myProgress = UI.progressOf(state.progress, lesson.id);
     if ((state.lessons || []).indexOf(lesson.id) < 0) {
-      if (!locked) { locked = true; showLocked(); }
-      return;
+      if (hasWork()) { locked = false; }          /* her own work keeps the lesson open */
+      else if (!locked) { locked = true; showLocked(); return; }
+      else { return; }
     }
     if (locked) { location.reload(); return; }   /* she was on the locked screen and it just opened */
     totalStars = sumStars(state);
@@ -831,7 +863,9 @@
   SB.rpc('student_state', { p_token: session.token }).then(function (state) {
     UI.setSession({ studentId: state.student.id, name: state.student.name, token: session.token });
     document.getElementById('sname').textContent = state.student.name;
-    if ((state.lessons || []).indexOf(lesson.id) < 0) { locked = true; showLocked(); return; }
+    window.__lastLessons = state.lessons || [];
+    myProgress = UI.progressOf(state.progress, lesson.id);
+    if ((state.lessons || []).indexOf(lesson.id) < 0 && !hasWork()) { locked = true; showLocked(); return; }
     totalStars = sumStars(state);
     var p = UI.progressOf(state.progress, lesson.id);
     if (p) {
