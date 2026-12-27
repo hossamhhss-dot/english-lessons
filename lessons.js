@@ -578,6 +578,7 @@ window.LESSONS = [
   },
   {
     id: 'review-more-words-1',
+    level: 'l3',
     group: 'l1-10',
     order: 146,
     emoji: '📝',
@@ -632,6 +633,7 @@ window.LESSONS = [
   },
   {
     id: 'present-perfect-review-2',
+    level: 'l3',
     group: 'l1-09',
     order: 141,
     emoji: '🏅',
@@ -650,6 +652,7 @@ window.LESSONS = [
   },
   {
     id: 'zero-conditional',
+    level: 'l3',
     group: 'l1-09',
     order: 142,
     emoji: '🧪',
@@ -659,6 +662,7 @@ window.LESSONS = [
   },
   {
     id: 'first-conditional',
+    level: 'l3',
     group: 'l1-09',
     order: 143,
     emoji: '⛅',
@@ -668,6 +672,7 @@ window.LESSONS = [
   },
   {
     id: 'gerund-infinitive',
+    level: 'l3',
     group: 'l1-09',
     order: 144,
     emoji: '🎨',
@@ -677,6 +682,7 @@ window.LESSONS = [
   },
   {
     id: 'too-enough',
+    level: 'l3',
     group: 'l1-09',
     order: 145,
     emoji: '📦',
@@ -1298,6 +1304,7 @@ window.LESSONS = [
   },
   {
     id: 'review-more-words-2',
+    level: 'l3',
     group: 'l1-10',
     order: 147,
     emoji: '🏆',

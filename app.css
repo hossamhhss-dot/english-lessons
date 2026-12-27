@@ -418,3 +418,39 @@ iframe#frame{display:block;width:100%;border:0;background:#FFF6E5}
   .grp .gbtns{order:4;width:100%}
   .grp .gbtn{flex:1;text-align:center}
 }
+
+/* ---------- levels: KG / Level 1 / Level 2 / Level 3 ----------
+   The course list opens on four headings, each holding its groups. A level is a step up,
+   so it reads heavier than a group: darker head, bigger name, and the same counts. */
+.lvl{
+  background:#F3F6FF;border:3px solid #1E2A5A;border-radius:24px;
+  margin:0 0 18px;overflow:hidden;box-shadow:0 6px 18px rgba(30,42,90,.12);
+}
+.lvl>summary.lvlhead{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;
+  list-style:none;padding:15px 16px;background:#1E2A5A;color:#fff;font-weight:900;
+}
+.lvl>summary.lvlhead::-webkit-details-marker{display:none}
+.lvl>summary.lvlhead::marker{content:''}
+.lvl[open]>summary.lvlhead{background:#16204A}
+.lvl .lemoji{font-size:1.4rem;line-height:1}
+.lvl .lname{flex:1 1 8em;min-width:0;font-size:1.15rem;letter-spacing:.2px}
+.lvl .lcount{
+  background:#fff;border:2px solid #fff;border-radius:999px;padding:3px 11px;
+  font-size:.86rem;font-weight:900;color:#1E2A5A;white-space:nowrap;
+}
+.lvl .here{
+  background:var(--sun);border:2px solid #E9A400;border-radius:999px;padding:3px 11px;
+  font-size:.82rem;font-weight:900;color:#5A2E00;white-space:nowrap;
+}
+.lvl .gchev{color:#fff;font-weight:900;transition:transform .15s ease}
+.lvl[open] .gchev{transform:rotate(180deg)}
+.lvl .lvlbody{padding:14px 12px 2px}
+.lvl .lvlbody .grp{margin:0 0 12px}
+@media (max-width:560px){
+  .lvl>summary.lvlhead{padding:13px 13px;gap:8px}
+  .lvl .lname{font-size:1.05rem;flex:1 1 55%;order:1}
+  .lvl .lemoji{order:0}
+  .lvl .gchev{order:2;margin-inline-start:auto}
+  .lvl .lcount,.lvl .here{order:3}
+}

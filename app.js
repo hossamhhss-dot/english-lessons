@@ -196,6 +196,31 @@ window.groupKeyOf = function (l) {
   return 'l1';
 };
 
+/* ---------- levels ----------
+   The whole course is four steps: KG, Level 1, Level 2, Level 3. A level is shown as one
+   collapsible block holding its groups, so the page opens on four headings instead of the
+   whole track. The order inside is untouched; only what a person reads changes: the lesson
+   number restarts inside each level. */
+window.LEVELS = [
+  { id: 'kg', emoji: '\u{1F9F8}', title: 'KG' },
+  { id: 'l1', emoji: '\u{1F4D7}', title: 'Level 1' },
+  { id: 'l2', emoji: '\u{1F4D8}', title: 'Level 2' },
+  { id: 'l3', emoji: '\u{1F680}', title: 'Level 3' }
+];
+
+window.levelKeyOf = function (l) {
+  if (!l) return 'l1';
+  if (l.level) return l.level;
+  if (/^kg-/.test(l.id)) return 'kg';
+  if (/^l2-/.test(l.id)) return 'l2';
+  return 'l1';
+};
+
+window.levelOfGroup = function (g) {
+  if (!g || !g.lessons || !g.lessons.length) return 'l1';
+  return window.levelKeyOf(g.lessons[0]);
+};
+
 window.groupLessons = function (list) {
   /* Split lessons into display groups, in GROUPS order, each group keeping the order it
      was given. A book's lessons get a group named after the book; anything unrecognised
@@ -228,14 +253,21 @@ UI.groupLessons = window.groupLessons;
    that do not exist yet must not show up as a jump in the list. `order` still decides the
    sequence; `num` is only what a person reads. */
 window.numberLessons = function (list) {
-  var i, sorted = (list || window.LESSONS || []).slice().sort(function (a, b) { return a.order - b.order; });
-  for (i = 0; i < sorted.length; i++) sorted[i].num = i + 1;
+  var i, k, sorted = (list || window.LESSONS || []).slice().sort(function (a, b) { return a.order - b.order; });
+  var perLevel = {};
+  for (i = 0; i < sorted.length; i++) {
+    k = window.levelKeyOf(sorted[i]);
+    perLevel[k] = (perLevel[k] || 0) + 1;
+    sorted[i].num = perLevel[k];      /* what a person reads: 1, 2, 3 inside its own level */
+    sorted[i].numGlobal = i + 1;      /* its place in the whole track, kept for reference */
+  }
   return sorted;
 };
 UI.numberLessons = window.numberLessons;
 UI.groupKeyOf = window.groupKeyOf;
 
-/* The student page: the course as collapsible groups, the group she is in open. */
+/* The student page: the course as four levels, each holding its groups, the group she is
+   working in open. A level shows how many of its lessons she has finished. */
 UI.grouped = function (host, lessons, makeCard, opts) {
   opts = opts || {};
   var progress = opts.progress || [];
@@ -245,47 +277,89 @@ UI.grouped = function (host, lessons, makeCard, opts) {
   var cur = null;
   groups.forEach(function (g) { g.lessons.forEach(function (l) { if (l.id === opts.currentId) cur = g.id; }); });
   if (!cur && groups.length) cur = groups[0].id;
-  groups.forEach(function (g) {
-    var finished = 0;
-    g.lessons.forEach(function (l) {
+
+  function finishedIn(list) {
+    var n = 0;
+    list.forEach(function (l) {
       var p = UI.progressOf(progress, l.id);
       var t = p ? (p.sections_total || 0) : 0;
-      if (t && UI.doneCount(p) >= t) finished++;
+      if (t && UI.doneCount(p) >= t) n++;
     });
-    var wrap = document.createElement('details');
-    wrap.className = 'grp';
-    wrap.open = (g.id in saved) ? !!saved[g.id] : (g.id === cur);
+    return n;
+  }
+
+  var byLevel = {};
+  groups.forEach(function (g) {
+    var k = window.levelOfGroup(g);
+    (byLevel[k] = byLevel[k] || []).push(g);
+  });
+
+  (window.LEVELS || []).forEach(function (L) {
+    var gl = byLevel[L.id] || [];
+    if (!gl.length) return;
+    var all = [];
+    gl.forEach(function (g) { all = all.concat(g.lessons); });
+    var hasCur = gl.some(function (g) { return g.id === cur; });
+    var lvKey = 'lvl:' + L.id;
+    var lv = document.createElement('details');
+    lv.className = 'lvl';
+    lv.open = (lvKey in saved) ? !!saved[lvKey] : hasCur;
     var sum = document.createElement('summary');
-    sum.className = 'grphead';
-    sum.innerHTML = '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
-      '<span class="gname">' + UI.esc(g.title) + '</span>' +
-      (g.id === cur ? '<span class="here">هنا 📍</span>' : '') +
-      '<span class="gcount">' + (finished ? '✓ ' : '') + UI.arNum(finished) + ' من ' + UI.arNum(g.lessons.length) + '</span>' +
+    sum.className = 'lvlhead';
+    sum.innerHTML = '<span class="lemoji">' + (L.emoji || '\u{1F4D8}') + '</span>' +
+      '<span class="lname">' + UI.esc(L.title) + '</span>' +
+      (hasCur ? '<span class="here">هنا 📍</span>' : '') +
+      '<span class="lcount">' + UI.arNum(finishedIn(all)) + ' من ' + UI.arNum(all.length) + '</span>' +
       '<span class="gchev">▾</span>';
-    wrap.appendChild(sum);
-    var body = document.createElement('div');
-    body.className = 'grpbody';
-    g.lessons.forEach(function (l) { body.appendChild(makeCard(l)); });
-    wrap.appendChild(body);
-    wrap.addEventListener('toggle', function () {
-      saved[g.id] = wrap.open;
+    lv.appendChild(sum);
+    var lvBody = document.createElement('div');
+    lvBody.className = 'lvlbody';
+    gl.forEach(function (g) {
+      var finished = finishedIn(g.lessons);
+      var wrap = document.createElement('details');
+      wrap.className = 'grp';
+      wrap.open = (g.id in saved) ? !!saved[g.id] : (g.id === cur);
+      var gsum = document.createElement('summary');
+      gsum.className = 'grphead';
+      gsum.innerHTML = '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
+        '<span class="gname">' + UI.esc(g.title) + '</span>' +
+        (g.id === cur ? '<span class="here">هنا 📍</span>' : '') +
+        '<span class="gcount">' + (finished ? '✓ ' : '') + UI.arNum(finished) + ' من ' + UI.arNum(g.lessons.length) + '</span>' +
+        '<span class="gchev">▾</span>';
+      wrap.appendChild(gsum);
+      var body = document.createElement('div');
+      body.className = 'grpbody';
+      g.lessons.forEach(function (l) { body.appendChild(makeCard(l)); });
+      wrap.appendChild(body);
+      wrap.addEventListener('toggle', function () {
+        saved[g.id] = wrap.open;
+        try { localStorage.setItem(opts.openKey + opts.studentKey, JSON.stringify(saved)); } catch (e) {}
+      });
+      lvBody.appendChild(wrap);
+    });
+    lv.appendChild(lvBody);
+    lv.addEventListener('toggle', function () {
+      saved[lvKey] = lv.open;
       try { localStorage.setItem(opts.openKey + opts.studentKey, JSON.stringify(saved)); } catch (e) {}
     });
-    host.appendChild(wrap);
+    host.appendChild(lv);
   });
   return groups;
 };
 
-/* The teacher panel: one student's lesson rows, folded into the same groups. */
+/* The teacher panel: one student's lesson rows, folded into the same levels and groups. */
 UI.groupDetails = function (groups, items, curId) {
   var byG = {};
   items.forEach(function (it) { (byG[it.g] = byG[it.g] || []).push(it); });
-  return groups.map(function (g) {
+  var htmlByGroup = {}, startedByGroup = {}, openByGroup = {}, countByGroup = {};
+  groups.forEach(function (g) {
     var rows = byG[g.id] || [];
-    if (!rows.length) return '';
+    countByGroup[g.id] = g.lessons.length;
+    if (!rows.length) { htmlByGroup[g.id] = ''; startedByGroup[g.id] = 0; openByGroup[g.id] = 0; return; }
     var started = 0, open = 0;
     rows.forEach(function (it) { if (it.started) started++; if (it.open) open++; });
-    return '<details class="grp"' + (g.id === curId ? ' open' : '') + '>' +
+    startedByGroup[g.id] = started; openByGroup[g.id] = open;
+    htmlByGroup[g.id] = '<details class="grp"' + (g.id === curId ? ' open' : '') + '>' +
       '<summary class="grphead">' +
         '<span class="gemoji">' + (g.emoji || '\u{1F4D8}') + '</span>' +
         '<span class="gname">' + UI.esc(g.title) + '</span>' +
@@ -293,6 +367,32 @@ UI.groupDetails = function (groups, items, curId) {
         '<span class="gchev">▾</span>' +
       '</summary>' +
       '<ul class="plist">' + rows.map(function (it) { return it.html; }).join('') + '</ul>' +
+    '</details>';
+  });
+
+  var byLevel = {};
+  groups.forEach(function (g) {
+    var k = window.levelOfGroup(g);
+    (byLevel[k] = byLevel[k] || []).push(g);
+  });
+  var curGroup = null;
+  groups.forEach(function (g) { if (g.id === curId) curGroup = g; });
+  var curLevel = curGroup ? window.levelOfGroup(curGroup) : null;
+
+  return (window.LEVELS || []).map(function (L) {
+    var gl = byLevel[L.id] || [];
+    if (!gl.length) return '';
+    var started = 0, total = 0;
+    gl.forEach(function (g) { started += startedByGroup[g.id] || 0; total += countByGroup[g.id] || g.lessons.length; });
+    return '<details class="lvl"' + (L.id === curLevel ? ' open' : '') + '>' +
+      '<summary class="lvlhead">' +
+        '<span class="lemoji">' + (L.emoji || '\u{1F4D8}') + '</span>' +
+        '<span class="lname">' + UI.esc(L.title) + '</span>' +
+        (L.id === curLevel ? '<span class="here">هنا 📍</span>' : '') +
+        '<span class="lcount">' + UI.arNum(started) + ' بدأت من ' + UI.arNum(total) + '</span>' +
+        '<span class="gchev">▾</span>' +
+      '</summary>' +
+      '<div class="lvlbody">' + gl.map(function (g) { return htmlByGroup[g.id] || ''; }).join('') + '</div>' +
     '</details>';
   }).join('');
 };
