@@ -6,7 +6,7 @@
 <title>Mrs Asmaa — لوحة المدرس</title>
 <meta name="theme-color" content="#1E2A5A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -39,7 +39,7 @@
 
 <script src="config.js"></script>
 <script src="sb.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script src="lessons.js?v=64"></script>
 <script>
 (function () {
@@ -221,20 +221,25 @@
     var card = document.createElement('article');
     card.className = 'scard';
 
-    var opts = '<option value="">— اختار درس —</option>';
-    lessonsSorted().forEach(function (l) {
-      opts += '<option value="' + UI.esc(l.id) + '"' + (st.current_lesson === l.id ? ' selected' : '') + '>' +
-        UI.esc(l.title) + '</option>';
-    });
-
+    var allSorted = lessonsSorted();
+    var groupsAll = window.groupLessons(allSorted);
     var unlocked = st.lessons || [];
-    var locks = '';
-    lessonsSorted().forEach(function (l) {
-      var on = unlocked.indexOf(l.id) >= 0;
-      locks += '<label class="' + (on ? 'on' : '') + '">' +
-        '<input type="checkbox" data-act="unlock" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
-        UI.esc(l.title) + '</label>';
+    var curGroupId = null;
+    groupsAll.forEach(function (g) {
+      g.lessons.forEach(function (l) { if (l.id === st.current_lesson) curGroupId = g.id; });
     });
+    if (!curGroupId) {
+      /* no current lesson set: show the group of the first lesson she has open */
+      for (var gi = 0; gi < groupsAll.length && !curGroupId; gi++) {
+        for (var gj = 0; gj < groupsAll[gi].lessons.length; gj++) {
+          if (unlocked.indexOf(groupsAll[gi].lessons[gj].id) >= 0) { curGroupId = groupsAll[gi].id; break; }
+        }
+      }
+    }
+    if (!curGroupId && groupsAll.length) curGroupId = groupsAll[0].id;
+
+    var opts = UI.lessonOptions(st.current_lesson, allSorted);
+    var locks = UI.lockGroups(groupsAll, unlocked, curGroupId, st.id);
 
     var head = '<div class="head">' +
       '<span class="av" style="background:' + UI.avatarColor(st.name) + '">' + UI.esc(UI.initial(st.name)) + '</span>' +
@@ -268,8 +273,8 @@
       notesByLesson[n.lesson_id].push(n);
     });
 
-    var plist = '<ul class="plist">';
-    lessonsSorted().forEach(function (l) {
+    var rows = [];
+    allSorted.forEach(function (l) {
       var p = UI.progressOf(st.progress, l.id);
       var open = unlocked.indexOf(l.id) >= 0;
       var hw = hwResult(p);
@@ -277,7 +282,7 @@
       var total = (p && p.sections_total) || 0;
       var titles = (p && p.section_titles) || {};
       var tags = done.map(function (id) { return '<span>' + UI.esc(titles[id] || id) + '</span>'; }).join('');
-      plist += '<li class="lrow' + (open ? '' : ' shut') + '">' +
+      rows.push({ g: window.groupKeyOf(l), started: !!p, open: open, html: '<li class="lrow' + (open ? '' : ' shut') + '">' +
         '<div class="prow">' +
         '<span class="lt">' + (open ? '' : '🔒 ') + UI.esc(l.title) + '</span>' +
         '<span class="chip stars">⭐ ' + ((p && p.stars) || 0) + '</span>' +
@@ -288,9 +293,9 @@
         hwDetail(p) +
         noteBox(st.id, l.id, notesByLesson[l.id] || []) +
         '<div class="acts"><button type="button" data-act="reset" data-id="' + st.id + '" data-lesson="' + UI.esc(l.id) + '">تصفير الدرس</button></div>' +
-        '</li>';
+        '</li>' });
     });
-    plist += '</ul>';
+    var plist = UI.groupDetails(groupsAll, rows, curGroupId);
 
     var acts = '<div class="acts">' +
       ((st.progress || []).length ? '<button type="button" class="danger" data-act="resetall" data-id="' + st.id + '">تصفير كل التقدّم</button>' : '') +
@@ -382,6 +387,40 @@
     return out;
   }
 
+  /* Open or lock every lesson of one group for one student, in a single save. */
+  function setWholeGroup(studentId, groupId, on, btn) {
+    var g = null;
+    window.groupLessons(lessonsSorted()).forEach(function (x) { if (x.id === groupId) g = x; });
+    if (!g) return;
+    var set = {};
+    currentUnlocked(studentId).forEach(function (x) { set[x] = 1; });
+    g.lessons.forEach(function (l) { if (on) set[l.id] = 1; else delete set[l.id]; });
+    var list = Object.keys(set);
+    if (btn) btn.disabled = true;
+    SB.rpc('teacher_set_lessons', { p_token: auth.token, p_student: studentId, p_lessons: list })
+      .then(function () {
+        /* show it at once, then let the next refresh confirm it from the server */
+        g.lessons.forEach(function (l) {
+          var cb = studentsBox.querySelector('input[data-act="unlock"][data-id="' + studentId +
+            '"][data-lesson="' + l.id + '"]');
+          if (cb) { cb.checked = on; cb.closest('label').classList.toggle('on', on); }
+        });
+        var openN = 0;
+        g.lessons.forEach(function (l) { if (list.indexOf(l.id) >= 0) openN++; });
+        var cnt = studentsBox.querySelector('[data-gcount="' + groupId + '"]');
+        if (cnt) cnt.textContent = window.arNum(openN) + ' من ' + window.arNum(g.lessons.length) + ' مفتوحة';
+        toast(on ? ('اتفتح ' + g.lessons.length + ' دروس') : ('اتقفل ' + g.lessons.length + ' دروس'));
+        if (btn) btn.disabled = false;
+        lastSig = null;
+        load(true);
+      })
+      .catch(function (e) {
+        if (btn) btn.disabled = false;
+        toast('مش قادر أحفظ');
+        console.error(e);
+      });
+  }
+
   studentsBox.addEventListener('change', function (ev) {
     var el = ev.target;
     var act = el.getAttribute('data-act');
@@ -407,6 +446,7 @@
   studentsBox.addEventListener('click', function (ev) {
     var el = ev.target.closest('button[data-act]');
     if (!el) return;
+    ev.preventDefault();   /* a button in a group header must not fold the group */
     var act = el.getAttribute('data-act');
     var id = el.getAttribute('data-id');
     if (act === 'togglepw') {
@@ -449,6 +489,10 @@
     }
     if (act === 'addstudent') {
       addStudent();
+      return;
+    }
+    if (act === 'grpopen' || act === 'grpclose') {
+      setWholeGroup(id, el.getAttribute('data-group'), act === 'grpopen', el);
       return;
     }
     if (act === 'reset') {
