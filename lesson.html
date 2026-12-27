@@ -483,17 +483,23 @@
     try {
       var css = '';
       if (mode === 'scroll') css = 'nav[aria-label*="section" i]{display:none !important}';
-      /* a lesson whose own station bar is a plain row of buttons keeps it visible, which puts a
-         second copy of the same names under the app strip. When the app's chips already carry
-         every one of those stations, the lesson's own row is redundant and is hidden. */
-      if (mode === 'tabs' && navEl && sections.length) {
-        var own = navEl.querySelectorAll('button');
-        var covered = own.length > 0 && sections.length === own.length;
-        if (covered) {
-          /* the lesson repaints its own bar, so set the style every sync rather than once */
-          try { navEl.style.display = 'none'; } catch (e2) {}
+      /* A lesson can carry its own row of station buttons under the app strip, which puts a
+         second copy of the same names on the screen. When every one of those stations is
+         already a chip in the app strip, the lesson's own row is redundant and is hidden. */
+      try {
+        var ownBars = doc.querySelectorAll('nav');
+        var chipNames = {};
+        for (var ci = 0; ci < sections.length; ci++) chipNames[chipKey(sections[ci].title)] = 1;
+        for (var ni = 0; ni < ownBars.length; ni++) {
+          var ob = ownBars[ni], obs = ob.querySelectorAll('button');
+          if (!obs.length) continue;
+          var allThere = true;
+          for (var bi = 0; bi < obs.length; bi++) {
+            if (!chipNames[chipKey(obs[bi].textContent)]) { allThere = false; break; }
+          }
+          if (allThere) { try { ob.style.display = 'none'; } catch (e3) {} }
         }
-      }
+      } catch (e4) {}
       if (!css) return;
       var had = doc.getElementById('app-nav-off');
       if (had) { if (had.textContent !== css) had.textContent = css; return; }
