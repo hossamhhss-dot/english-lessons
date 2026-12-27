@@ -355,6 +355,42 @@ window.LESSONS = [
     file: 'too-enough.html'
   },
   {
+    id: 'l2-01-welcome-home',
+    order: 45,
+    emoji: '🏠',
+    level: 2,
+    title: 'L2 · Welcome Home',
+    titleAr: 'المستوى ٢ · أهلاً بالبيت — a · an · the',
+    file: 'l2-01-welcome-home.html'
+  },
+  {
+    id: 'l2-02-where-is-it',
+    order: 46,
+    emoji: '🔎',
+    level: 2,
+    title: 'L2 · Where Is It?',
+    titleAr: 'المستوى ٢ · فين؟ — the + in · on · under · behind · next to',
+    file: 'l2-02-where-is-it.html'
+  },
+  {
+    id: 'l2-03-my-room',
+    order: 47,
+    emoji: '🛏️',
+    level: 2,
+    title: 'L2 · My Room',
+    titleAr: 'المستوى ٢ · أوضتي — the مع الحاجات المعروفة',
+    file: 'l2-03-my-room.html'
+  },
+  {
+    id: 'l2-04-write-about-your-home',
+    order: 48,
+    emoji: '✍️',
+    level: 2,
+    title: 'L2 · Write About Your Home',
+    titleAr: 'المستوى ٢ · اكتب عن بيتك',
+    file: 'l2-04-write-about-your-home.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
