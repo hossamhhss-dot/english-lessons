@@ -190,7 +190,7 @@
     big.querySelector('.w').textContent = words[wi][1];
     big.querySelector('.m').textContent = words[wi][2];
   }
-  function sayNow() { speak(words[wi][1]); ding(); }
+  function sayNow() { speak(String(words[wi][1]).replace(/\s*\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()); ding(); }
   wrap.querySelector('#kgnextword').addEventListener('click', function () { wi = (wi + 1) % words.length; paint(); sayNow(); });
   wrap.querySelector('#kgprev').addEventListener('click', function () { wi = (wi + words.length - 1) % words.length; paint(); sayNow(); });
   wrap.querySelector('#kgplay').addEventListener('click', sayNow);

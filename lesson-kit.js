@@ -69,7 +69,7 @@
     if (word) {
       word.classList.toggle('open');
       var en = word.querySelector('.w');
-      if (en) speak(en.textContent.trim());
+      if (en) speak(en.textContent.replace(/\s*\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim());
       ding();
     }
     var say = e.target.closest('[data-say]');
