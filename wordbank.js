@@ -45,10 +45,11 @@
   function ownWordsSection() {
     var els;
     try {
-      els = document.querySelectorAll('section[id], [data-lesson-section], nav button, nav a, [role="tab"]');
+      els = document.querySelectorAll('section[id], [data-lesson-section], nav button, nav a, button, a, [role="tab"]');
     } catch (e) { return false; }
     for (var i = 0; i < els.length; i++) {
       if (els[i].id === 'wordbank') continue;
+      if (els[i].closest && els[i].closest('#wordbank')) continue;
       var t = els[i].getAttribute('data-lesson-title') || els[i].textContent || '';
       if (wbNorm(t) === 'words') return true;
     }
