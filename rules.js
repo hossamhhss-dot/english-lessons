@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-36-jobs': {
+    en: "Job words and what people do: What does he do? He is a teacher. He works in a school.",
+    ar: "المهن: بيشتغل إيه؟ وفين؟"
+  },
+  'l2-37-a-job-advert': {
+    en: "Reading an advert for the four facts: the job, the place, the time, the number to call.",
+    ar: "اقرا الإعلان: الشغل والمكان والوقت والرقم."
+  },
+  'l2-38-who-is-it': {
+    en: "Listening for clues about a job: where they work, what they do, who they help.",
+    ar: "اسمع التلميح واعرف المهنة."
+  },
+  'l2-39-the-job-i-want': {
+    en: "Writing about the job you want: I want to be a ... because ... and where you want to work.",
+    ar: "اكتب عن الشغل اللي عايزه وليه."
+  },
+  'l2-40-unit-8-review': {
+    en: "Unit 8 test: jobs, adverts and the job you want.",
+    ar: "اختبار الوحدة ٨: المهن والإعلانات."
+  },
   'l2-31-my-body': {
     en: "Body parts and illness: What's the matter? I have a headache / a sore throat / a stomach ache.",
     ar: "أجزاء الجسم: فيه إيه؟ عندي صداع."
