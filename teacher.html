@@ -375,8 +375,17 @@
     }).then(function (res) {
       nameEl.value = '';
       pinEl.value = '';
-      toast('اتضاف ' + res.name + ' — رقمه السرّي: ' + res.pin);
-      load();
+      /* every new student starts with the placement test open, alongside her first lesson,
+         so she can find her level on day one. The teacher can lock it from her page. */
+      var start = [];
+      if (first) start.push(first.id);
+      start.push('placement-test');
+      return SB.rpc('teacher_set_lessons', { p_token: auth.token, p_student: res.id, p_lessons: start })
+        .catch(function () {})
+        .then(function () {
+          toast('اتضاف ' + res.name + ' — رقمه السرّي: ' + res.pin);
+          load();
+        });
     }).catch(function (e) { toast('مش قادر أضيف الطالب'); console.error(e); });
   }
 
