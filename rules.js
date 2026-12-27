@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-46-how-do-you-travel': {
+    en: "Transport with by: by bus, by train, by plane, by bike, and on foot for walking.",
+    ar: "المواصلات: by bus / by train و on foot للمشي."
+  },
+  'l2-47-my-journey': {
+    en: "Reading a ticket and a journey plan: from, to, time, platform, price, seat.",
+    ar: "اقرا التذكرة: من وإلى والوقت والرصيف والسعر."
+  },
+  'l2-48-the-announcement': {
+    en: "Listening to announcements: the place, the time and the transport.",
+    ar: "اسمع الإعلان: المكان والوقت والوسيلة."
+  },
+  'l2-49-my-trip': {
+    en: "Writing about a trip: where, how, when and how long it takes.",
+    ar: "اكتب عن رحلتك: فين وإزاي وإمتى وقد إيه."
+  },
+  'l2-50-unit-10-review': {
+    en: "Unit 10 test: transport, tickets and my trip.",
+    ar: "اختبار الوحدة ١٠: المواصلات والتذاكر."
+  },
   'l2-41-how-do-you-feel': {
     en: "Feelings with feel + adjective: How do you feel? I feel happy. She feels sad. Why? Because ...",
     ar: "الإحساس: I feel happy / she feels sad."
