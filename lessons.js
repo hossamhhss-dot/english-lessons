@@ -409,6 +409,51 @@ window.LESSONS = [
     file: 'placement-test.html'
   },
   {
+    id: 'l2-06-one-and-many',
+    order: 51,
+    emoji: '🧸',
+    level: 2,
+    title: 'L2 · One and Many',
+    titleAr: 'المستوى ٢ · الجمع: s · es · ies · children',
+    file: 'l2-06-one-and-many.html'
+  },
+  {
+    id: 'l2-07-at-school',
+    order: 52,
+    emoji: '🏫',
+    level: 2,
+    title: 'L2 · At School',
+    titleAr: 'المستوى ٢ · المدرسة: المواد والأماكن',
+    file: 'l2-07-at-school.html'
+  },
+  {
+    id: 'l2-08-i-have-to',
+    order: 53,
+    emoji: '✅',
+    level: 2,
+    title: 'L2 · I Have To',
+    titleAr: 'المستوى ٢ · لازم: have to / has to',
+    file: 'l2-08-i-have-to.html'
+  },
+  {
+    id: 'l2-09-my-school-day',
+    order: 54,
+    emoji: '✍️',
+    level: 2,
+    title: 'L2 · My School Day',
+    titleAr: 'المستوى ٢ · اكتب عن يومك في المدرسة',
+    file: 'l2-09-my-school-day.html'
+  },
+  {
+    id: 'l2-10-unit-2-review',
+    order: 55,
+    emoji: '🏅',
+    level: 2,
+    title: 'L2 · Unit 2 Review & Test',
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٢',
+    file: 'l2-10-unit-2-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
