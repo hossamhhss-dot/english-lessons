@@ -589,6 +589,51 @@ window.LESSONS = [
     file: 'l2-25-unit-5-review.html'
   },
   {
+    id: 'l2-26-when-i-was-little',
+    order: 71,
+    emoji: '🧒',
+    level: 2,
+    title: "L2 · When I Was Little",
+    titleAr: 'المستوى ٢ · used to: لما كنت صغير',
+    file: 'l2-26-when-i-was-little.html'
+  },
+  {
+    id: 'l2-27-i-couldnt-then',
+    order: 72,
+    emoji: '💪',
+    level: 2,
+    title: "L2 · I Couldn't Then",
+    titleAr: "المستوى ٢ · could / couldn't",
+    file: 'l2-27-i-couldnt-then.html'
+  },
+  {
+    id: 'l2-28-the-red-one',
+    order: 73,
+    emoji: '🛍️',
+    level: 2,
+    title: "L2 · The Red One",
+    titleAr: 'المستوى ٢ · one / ones: أنهي واحدة؟',
+    file: 'l2-28-the-red-one.html'
+  },
+  {
+    id: 'l2-29-my-story',
+    order: 74,
+    emoji: '📖',
+    level: 2,
+    title: "L2 · My Story",
+    titleAr: 'المستوى ٢ · اكتب قصتك',
+    file: 'l2-29-my-story.html'
+  },
+  {
+    id: 'l2-30-unit-6-review',
+    order: 75,
+    emoji: '🏅',
+    level: 2,
+    title: "L2 · Unit 6 Review & Test",
+    titleAr: 'المستوى ٢ · اختبار الوحدة ٦',
+    file: 'l2-30-unit-6-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
