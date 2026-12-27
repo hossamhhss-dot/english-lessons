@@ -391,6 +391,15 @@ window.LESSONS = [
     file: 'l2-04-write-about-your-home.html'
   },
   {
+    id: 'l2-05-unit-1-review',
+    order: 49,
+    emoji: '🏅',
+    level: 2,
+    title: 'L2 · Unit 1 Review & Test',
+    titleAr: 'المستوى ٢ · اختبار الوحدة ١',
+    file: 'l2-05-unit-1-review.html'
+  },
+  {
     id: 'review-more-words-2',
     order: 44,
     emoji: '🏆',
