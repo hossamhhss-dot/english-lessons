@@ -2,6 +2,26 @@
    The app injects it at the top of the lesson, so every lesson (Meta or authored) shows the
    same block and the same bar chip. */
 window.RULES = {
+  'l2-21-whats-the-weather-like': {
+    en: "Weather: What is the weather like? It is sunny / cloudy / windy / rainy / snowy, and it is raining now.",
+    ar: "الجو: sunny · cloudy · windy · rainy · snowy."
+  },
+  'l2-22-four-seasons': {
+    en: "Four seasons: spring, summer, autumn, winter, and what we wear in each one.",
+    ar: "الفصول الأربعة واللبس في كل فصل."
+  },
+  'l2-23-now-or-always': {
+    en: "Now takes am/is/are + -ing; always and every day take the plain verb.",
+    ar: "دلوقتي: -ing · دايمًا: الفعل العادي."
+  },
+  'l2-24-my-weather-diary': {
+    en: "Writing a weather diary: day + weather + what I did, in the past.",
+    ar: "اكتب يوميات الجو: اليوم + الجو + عملت إيه."
+  },
+  'l2-25-unit-5-review': {
+    en: "Unit 5 test: weather, seasons and now versus always.",
+    ar: "اختبار الوحدة ٥: الجو والفصول و now/always."
+  },
   'l2-16-out-and-about': {
     en: "Movement: into, out of, across, along, up, down — where someone moves.",
     ar: "كلمات الحركة: into · out of · across · along."
