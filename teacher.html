@@ -316,7 +316,7 @@
       bookOpts += '<option value="' + UI.esc(b.id) + '"' + (st.book === b.id ? ' selected' : '') + '>' +
         UI.esc(b.title) + '</option>';
     });
-    return '<div class="lockrow bookrow"><span class="pinlbl">الكتاب:</span>' +
+    return '<div class="lockrow bookrow"><span class="pinlbl">الكتاب المسند للطالب:</span>' +
       '<select data-act="setbook" data-id="' + st.id + '" aria-label="الكتاب">' + bookOpts + '</select></div>';
   }
 
@@ -344,9 +344,40 @@
       if (shown[k]) return;
       var gl = byLevel[k];
       if (!gl.length) return;
-      out += block('📘', gl[0].title || 'School Books', gl);
+      out += bookBlock(gl, ctx, stId);
     });
     return out;
+  }
+
+  /* A book is not a level: the block is that book's lessons, so it says so once and lists the
+     lessons under it, the way a level says its name once and then shows its groups. */
+  function bookBlock(gl, ctx, stId) {
+    var book = null;
+    (window.BOOKS || []).forEach(function (b) { if (gl[0] && b.id === gl[0].lessons[0].book) book = b; });
+    var title = (book && (book.titleAr || book.title)) || gl[0].title || 'الكتاب';
+    var g = gl[0];
+    var openN = 0, chips = '';
+    g.lessons.forEach(function (l) {
+      var on = ctx.unlocked.indexOf(l.id) >= 0;
+      if (on) openN++;
+      chips += '<label class="' + (on ? 'on' : '') + '">' +
+        '<input type="checkbox" data-act="unlock" data-id="' + UI.esc(stId) + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
+        UI.esc(l.title) + '</label>';
+    });
+    return '<details class="lvl"><summary class="lvlhead">' +
+      '<span class="lemoji">📘</span>' +
+      '<span class="lname">دروس الكتاب: ' + UI.esc(title) + '</span>' +
+      '<span class="gchev">▾</span></summary>' +
+      '<div class="lvlbody">' +
+      '<div class="grphead" style="cursor:default">' +
+      '<span class="gname">' + UI.esc(title) + '</span>' +
+      '<span class="gcount" data-gcount="' + UI.esc(g.id) + '">' + UI.arNum(openN) + ' من ' + UI.arNum(g.lessons.length) + ' مفتوحة</span>' +
+      '<span class="gbtns">' +
+      '<button type="button" class="gbtn" data-act="grpopen" data-id="' + UI.esc(stId) + '" data-group="' + UI.esc(g.id) + '">افتح الكل</button>' +
+      '<button type="button" class="gbtn off" data-act="grpclose" data-id="' + UI.esc(stId) + '" data-group="' + UI.esc(g.id) + '">اقفل الكل</button>' +
+      '</span></div>' +
+      '<div class="grpbody chips">' + chips + '</div>' +
+      '</div></details>';
   }
 
   /* ---------- panel 1: opening the lessons ---------- */
