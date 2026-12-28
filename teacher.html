@@ -276,6 +276,19 @@
     return back;
   }
 
+  function switchBarEl(mode, label) {
+    var bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;justify-content:flex-end;margin:-4px 0 10px';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link';
+    b.setAttribute('data-act', 'switchpanel');
+    b.setAttribute('data-mode', mode);
+    b.textContent = label;
+    bar.appendChild(b);
+    return bar;
+  }
+
   function headHtml(st, withSelect) {
     var opts = withSelect ? UI.lessonOptions(st.current_lesson, lessonsSorted()) : '';
     return '<div class="head">' +
@@ -340,6 +353,7 @@
   function renderLessonsPanel(st) {
     var ctx = contextFor(st);
     studentsBox.appendChild(backBarEl());
+    studentsBox.appendChild(switchBarEl('activity', '\u{1F4CA} نشاط وتقييمات الطالب ←'));
     var card = document.createElement('article');
     card.className = 'scard';
     card.innerHTML = headHtml(st, true) + bookRowHtml(st) + pinRowHtml(st) +
@@ -352,6 +366,7 @@
   function renderActivityPanel(st) {
     var ctx = contextFor(st);
     studentsBox.appendChild(backBarEl());
+    studentsBox.appendChild(switchBarEl('lessons', '\u{1F4DA} الدروس المفتوحة للطالب ←'));
     var card = document.createElement('article');
     card.className = 'scard';
 
@@ -575,6 +590,12 @@
     if (act === 'openless' || act === 'openact' || act === 'open') {
       openId = id;
       openMode = act === 'openact' ? 'activity' : 'lessons';
+      render(lastData);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (act === 'switchpanel') {
+      openMode = el.getAttribute('data-mode') === 'activity' ? 'activity' : 'lessons';
       render(lastData);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
