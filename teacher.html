@@ -340,22 +340,13 @@
       var gl = byLevel[L.id] || [];
       if (gl.length) out += block(L.emoji || '📘', L.title, gl);
     });
-    Object.keys(byLevel).forEach(function (k) {
-      if (shown[k]) return;
-      var gl = byLevel[k];
-      if (!gl.length) return;
-      out += bookBlock(gl, ctx, stId);
-    });
     return out;
   }
 
-  /* A book is not a level: the block is that book's lessons, so it says so once and lists the
-     lessons under it, the way a level says its name once and then shows its groups. */
-  function bookBlock(gl, ctx, stId) {
-    var book = null;
-    (window.BOOKS || []).forEach(function (b) { if (gl[0] && b.id === gl[0].lessons[0].book) book = b; });
-    var title = (book && (book.titleAr || book.title)) || gl[0].title || 'الكتاب';
-    var g = gl[0];
+  /* The book opens in one place only: the picker at the top. Picking the book shows the whole
+     book for that student right there, its lessons listed under the picker with the same
+     open/lock controls a level block has. */
+  function bookBlock(g, title, ctx, stId, note) {
     var openN = 0, chips = '';
     g.lessons.forEach(function (l) {
       var on = ctx.unlocked.indexOf(l.id) >= 0;
@@ -364,20 +355,50 @@
         '<input type="checkbox" data-act="unlock" data-id="' + UI.esc(stId) + '" data-lesson="' + UI.esc(l.id) + '"' + (on ? ' checked' : '') + '>' +
         UI.esc(l.title) + '</label>';
     });
-    return '<details class="lvl"><summary class="lvlhead">' +
-      '<span class="lemoji">📘</span>' +
-      '<span class="lname">دروس الكتاب: ' + UI.esc(title) + '</span>' +
-      '<span class="gchev">▾</span></summary>' +
-      '<div class="lvlbody">' +
+    return (note ? '<p class="sub" style="margin:8px 0 0">' + UI.esc(note) + '</p>' : '') +
+      '<div class="grp" style="border:0;background:transparent;margin:0;padding:0">' +
       '<div class="grphead" style="cursor:default">' +
-      '<span class="gname">' + UI.esc(title) + '</span>' +
+      '<span class="gname">دروس الكتاب</span>' +
       '<span class="gcount" data-gcount="' + UI.esc(g.id) + '">' + UI.arNum(openN) + ' من ' + UI.arNum(g.lessons.length) + ' مفتوحة</span>' +
       '<span class="gbtns">' +
       '<button type="button" class="gbtn" data-act="grpopen" data-id="' + UI.esc(stId) + '" data-group="' + UI.esc(g.id) + '">افتح الكل</button>' +
       '<button type="button" class="gbtn off" data-act="grpclose" data-id="' + UI.esc(stId) + '" data-group="' + UI.esc(g.id) + '">اقفل الكل</button>' +
       '</span></div>' +
       '<div class="grpbody chips">' + chips + '</div>' +
-      '</div></details>';
+      '</div>';
+  }
+
+  /* the book section: the picker, and under it that book's lessons */
+  function bookSectionHtml(st, ctx) {
+    var chosen = null;
+    (window.BOOKS || []).forEach(function (b) { if (b.id === st.book) chosen = b; });
+    var html = bookRowHtml(st);
+    var group = null, title = '', note = '';
+    if (chosen) {
+      window.groupLessons(ctx.allSorted).forEach(function (g) {
+        if (!group && g.lessons.length && g.lessons[0].book === chosen.id) group = g;
+      });
+      title = chosen.titleAr || chosen.title;
+    } else {
+      /* no book recorded: show the lessons of a book the teacher has already opened, so she
+         can still open and lock them, and say that the book itself is not set */
+      ctx.groupsAll.forEach(function (g) {
+        if (group || !g.lessons.length || !g.lessons[0].book) return;
+        for (var i = 0; i < g.lessons.length; i++) {
+          if (ctx.unlocked.indexOf(g.lessons[i].id) >= 0) {
+            group = g;
+            var bk = null;
+            (window.BOOKS || []).forEach(function (b) { if (b.id === g.lessons[0].book) bk = b; });
+            title = bk ? (bk.titleAr || bk.title) : g.lessons[0].book;
+            note = 'الكتاب مش مسجل على الطالب — الدروس دي مفتوحة، ولو عايز تسجله اختاره من القائمة.';
+            break;
+          }
+        }
+      });
+    }
+    if (group) html += bookBlock(group, title, ctx, st.id, note);
+    else html += '<p class="sub" style="margin:8px 0 0">مفيش كتاب مسند للطالب ده.</p>';
+    return html;
   }
 
   /* ---------- panel 1: opening the lessons ---------- */
@@ -387,7 +408,9 @@
     studentsBox.appendChild(switchBarEl('activity', '\u{1F4CA} نشاط وتقييمات الطالب ←'));
     var card = document.createElement('article');
     card.className = 'scard';
-    card.innerHTML = headHtml(st, true) + bookRowHtml(st) + pinRowHtml(st) +
+    card.innerHTML = headHtml(st, true) +
+      '<div class="lockrow" style="display:block">' + bookSectionHtml(st, ctx) + '</div>' +
+      pinRowHtml(st) +
       '<div class="lockrow" style="display:block"><span class="pinlbl" style="display:block;margin-bottom:8px">الدروس المفتوحة:</span>' +
       locksByLevel(ctx, st.id) + '</div>';
     studentsBox.appendChild(card);
