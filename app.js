@@ -324,8 +324,7 @@ UI.grouped = function (host, lessons, makeCard, opts) {
     (byLevel[k] = byLevel[k] || []).push(g);
   });
 
-  (window.LEVELS || []).forEach(function (L) {
-    var gl = byLevel[L.id] || [];
+  function sectionBlock(L, gl) {
     if (!gl.length) return;
     var all = [];
     gl.forEach(function (g) { all = all.concat(g.lessons); });
@@ -379,6 +378,23 @@ UI.grouped = function (host, lessons, makeCard, opts) {
       try { localStorage.setItem(opts.openKey + opts.studentKey, JSON.stringify(saved)); } catch (e) {}
     });
     host.appendChild(lv);
+  }
+
+  var shownLevels = {};
+  (window.LEVELS || []).forEach(function (L) {
+    shownLevels[L.id] = 1;
+    sectionBlock(L, byLevel[L.id] || []);
+  });
+
+  /* A book sits outside the course, so it has no level of its own. Anything whose level is not
+     in the course list is drawn in its own block instead of being dropped: a lesson the teacher
+     opened must never disappear from her page. */
+  Object.keys(byLevel).forEach(function (k) {
+    if (shownLevels[k]) return;
+    var gl = byLevel[k] || [];
+    if (!gl.length) return;
+    var first = gl[0];
+    sectionBlock({ id: k, emoji: first.emoji || '\u{1F4D8}', title: first.title || 'School Books' }, gl);
   });
   return groups;
 };
