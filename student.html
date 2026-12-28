@@ -199,8 +199,23 @@
 
     /* her book (set by the teacher) — only she sees it */
     var books = window.BOOKS || [];
-    var myBook = null;
-    for (var bi = 0; bi < books.length; bi++) if (books[bi].id === student.book) myBook = books[bi];
+    function bookById(id) {
+      for (var i = 0; i < books.length; i++) if (books[i].id === id) return books[i];
+      return null;
+    }
+    var myBook = bookById(student.book);
+    /* The teacher can open a book's lessons without setting the book on the student. The opened
+       lesson still belongs to that book, so the book must show instead of disappearing. */
+    if (!myBook) {
+      var unlockedIds = allowed || [];
+      for (var ui = 0; ui < unlockedIds.length && !myBook; ui++) {
+        var hit = null;
+        for (var li = 0; li < lessons.length; li++) if (lessons[li].id === unlockedIds[ui]) { hit = lessons[li]; break; }
+        if (hit && hit.book) {
+          myBook = bookById(hit.book) || { id: hit.book, title: hit.book, titleAr: hit.book, emoji: '📘' };
+        }
+      }
+    }
     var bookLessons = myBook ? lessons.filter(function (l) { return l.book === myBook.id; }) : [];
     var generalLessons = lessons.filter(function (l) { return !l.book; });
     var hasChooser = !!(myBook && bookLessons.length);
